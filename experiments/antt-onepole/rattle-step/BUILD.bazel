@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: 0BSD
+load("@rattle//bazel:rules.bzl", "rattle_library")
+rattle_library(name = "onepole_step", deps = ["@rattle//library/std"])

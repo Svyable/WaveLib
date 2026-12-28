@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: 0BSD
+// UNVERIFIED experimental Rattle contract candidate.
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn step(y: u32, scale: u32, input: bool) -> (u32, u32)
+    requires { scale ≤ 100000000 }
+    requires { y ≤ 5 * scale }
+    ensures { result.0 ≡ specs.next_numerator input y scale }
+    ensures { result.1 ≡ 5 * scale }
+    ensures { result.0 ≤ 5 * result.1 }
+{
+    let next_scale = 5 * scale;
+    let next_y = if input { 4 * y + next_scale } else { 4 * y };
+    (next_y, next_scale)
+}

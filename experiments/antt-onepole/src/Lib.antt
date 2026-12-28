@@ -1,0 +1,30 @@
+-- SPDX-License-Identifier: 0BSD
+-- Experimental independent natural-number model of the rational 4/5 one-pole.
+-- Decode sample n as numerator input n / (10 * scale n).
+-- input n = false means 0, true means 1/10.
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌*◌, ◌≤◌
+from std.Bool use Bool, false, true
+from std.Path use refl, ◌≡◌
+
+abbrev pub scale : ℕ → ℕ
+scale zero = 1
+scale (suc n) = 5 * scale n
+
+abbrev pub step : Bool → ℕ → ℕ → ℕ
+step false y p = 4 * y
+step true y p = 4 * y + 5 * p
+
+abbrev pub numerator : (ℕ → Bool) → ℕ → ℕ
+numerator input zero = 0
+numerator input (suc n) = step (input n) (numerator input n) (scale n)
+
+pub step-bound : (b : Bool) (y p : ℕ) → y ≤ 5 * p → step b y p ≤ 5 * (5 * p)
+step-bound false y p h = omega
+step-bound true y p h = omega
+
+pub numerator-bound : (input : ℕ → Bool) (n : ℕ) → numerator input n ≤ 5 * scale n
+numerator-bound input zero = omega
+numerator-bound input (suc n) = step-bound (input n) (numerator input n) (scale n) (numerator-bound input n)
+
+pub reference-two : numerator (λ n. true) 2 ≡ 45
+reference-two = refl

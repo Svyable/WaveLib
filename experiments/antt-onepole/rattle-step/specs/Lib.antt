@@ -1,0 +1,7 @@
+-- SPDX-License-Identifier: 0BSD
+from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌
+from std.Bool use Bool, false, true
+
+abbrev pub next_numerator : Bool → ℕ → ℕ → ℕ
+next_numerator false y p = 4 * y
+next_numerator true y p = 4 * y + 5 * p
