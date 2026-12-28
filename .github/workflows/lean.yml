@@ -43,10 +43,10 @@ jobs:
           lake exe cache get
           lake build WaveLib.OnePole WaveLib WaveLib.Seed.Regression
           lake env lean -DwarningAsError=true WaveLib/OnePole.lean
-          for source in WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/Seed/*.lean; do
+          for source in WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/Seed/*.lean; do
             lake env lean -DwarningAsError=true "$source"
           done
-          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/Seed/*.lean; then exit 1; fi
+          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/Seed/*.lean; then exit 1; fi
       - name: Named axiom audit and independent kernel replay
         run: |
           set -euxo pipefail
@@ -96,6 +96,14 @@ jobs:
           #print axioms WaveLib.Cascade.Stage.fir_echo_iff
           #print axioms WaveLib.Cascade.Stage.middle_cancel
           #print axioms WaveLib.Cascade.Stage
+          #print axioms WaveLib.Quantization.rounding_window
+          #print axioms WaveLib.Quantization.clip_enclosure
+          #print axioms WaveLib.Quantization.clip_fixed
+          #print axioms WaveLib.Quantization.clip_idempotent
+          #print axioms WaveLib.Quantization.loss_exact
+          #print axioms WaveLib.Quantization.clipped_error_le
+          #print axioms WaveLib.Quantization.clipped_peak_iff
+          #print axioms WaveLib.Quantization.asymmetric_rails
           LEAN
           python3 - <<'PY'
           import json
@@ -109,13 +117,13 @@ jobs:
           python3 - <<'PY'
           import re
           rows=re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",open("audit.log").read())
-          assert len(rows)==143,rows
+          assert len(rows)==151,rows
           for n,a in rows:
               assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
           PY
           # The umbrella only re-exports modules; replay every theorem-bearing module.
           lake env leanchecker --verbose WaveLib.OnePole
-          for source in WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/Seed/*.lean; do
+          for source in WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/Seed/*.lean; do
             module="${source%.lean}"
             lake env leanchecker --verbose "${module//\//.}"
           done
