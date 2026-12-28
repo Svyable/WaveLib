@@ -41,12 +41,14 @@ jobs:
           print('Pinned dependency closure matched')
           PY
           lake exe cache get
-          lake build WaveLib.OnePole WaveLib WaveLib.Seed.Regression
+          lake build WaveLib.OnePole WaveLib WaveLib.Seed.Regression WaveLib.FIR.PeakBound WaveLib.FIR.PeakBoundRegression
           lake env lean -DwarningAsError=true WaveLib/OnePole.lean
           for source in WaveLib/Seed/*.lean; do
             lake env lean -DwarningAsError=true "$source"
           done
-          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean WaveLib/Seed/*.lean; then exit 1; fi
+          lake env lean -DwarningAsError=true WaveLib/FIR/PeakBound.lean
+          lake env lean -DwarningAsError=true WaveLib/FIR/PeakBoundRegression.lean
+          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean WaveLib/Seed/*.lean WaveLib/FIR/*.lean; then exit 1; fi
       - name: Named axiom audit and independent kernel replay
         run: |
           set -euxo pipefail
@@ -59,6 +61,24 @@ jobs:
           #print axioms onePole_fixed
           #print axioms fourFifths_peak
           #print axioms fourFifths_gain_two
+          #print axioms WaveLib.FIR.mul_sign_eq_abs
+          #print axioms WaveLib.FIR.abs_sign_le_one
+          #print axioms WaveLib.FIR.abs_delay_le
+          #print axioms WaveLib.FIR.abs_tapOutput_le_tapBudget
+          #print axioms WaveLib.FIR.abs_signAlignedInput_le
+          #print axioms WaveLib.FIR.delay_signAlignedInput
+          #print axioms WaveLib.FIR.exists_signAligned_input_attains
+          #print axioms WaveLib.FIR.tapOutput_gainContract
+          #print axioms WaveLib.FIR.scaled_tapOutput_no_clip
+          #print axioms WaveLib.FIR.highpassTaps_budget
+          #print axioms WaveLib.FIR.highpassTaps_dcGain
+          #print axioms WaveLib.FIR.highpass_alternating_attains
+          #print axioms WaveLib.FIR.abs_highpassAlternating_le
+          #print axioms WaveLib.FIR.empty_taps_output_zero
+          #print axioms WaveLib.FIR.zero_bound_output_zero
+          #print axioms WaveLib.FIR.highpass_startup_gap
+          #print axioms WaveLib.FIR.unit_tap_ramp_exceeds
+          #print axioms WaveLib.FIR.highpass_dcGain_trap
           LEAN
           python3 - <<'PY'
           import json
@@ -72,7 +92,7 @@ jobs:
           python3 - <<'PY'
           import re
           rows=re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",open("audit.log").read())
-          assert len(rows)==106,rows
+          assert len(rows)==124,rows
           for n,a in rows:
               assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
           PY
@@ -82,3 +102,5 @@ jobs:
             module="${source%.lean}"
             lake env leanchecker --verbose "${module//\//.}"
           done
+          lake env leanchecker --verbose WaveLib.FIR.PeakBound
+          lake env leanchecker --verbose WaveLib.FIR.PeakBoundRegression

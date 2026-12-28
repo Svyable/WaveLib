@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: 0BSD; original page text CC0-1.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="description" content="WaveLib: exact FIR peak bound, with a silent interactive tap-budget waveform.">
+<title>WaveLib — FIR peak bound</title><link rel="stylesheet" href="../style.css"><link rel="icon" href="../mark.svg" type="image/svg+xml">
+</head><body>
+<header class="top"><a class="brand" href="../" aria-label="WaveLib home"><img class="mark" src="../mark.svg" width="42" height="42" alt=""> Wave<span>Lib</span></a><nav><a href="../">One-pole</a><a href="../#catalog">Catalog</a><a href="../tasks/">100 proof tasks</a><a href="https://github.com/Svyable/WaveLib">Source ↗</a></nav></header>
+<main>
+<section class="intro"><p class="eyebrow"><span class="dot"></span> OPEN DIGITAL SIGNAL MATHEMATICS · LEAN 4</p><h1>FIR peak <em>bound.</em></h1><p>What can a finite-tap filter <i>never</i> exceed? The tap budget Σ|hᵢ| times the input bound, attained by a sign-aligned input once the causal window is full.</p></section>
+<section class="lab" aria-labelledby="lab-title"><div class="labhead"><div><p class="eyebrow">01 / FIR</p><h2 id="lab-title">Tap budget &amp; headroom</h2></div><span class="tag">Silent simulation</span></div>
+<div class="panel">
+<div class="plot-wrap"><svg id="plot" viewBox="0 0 800 340" role="img" aria-label="Waveform showing input, gain-scaled FIR output, peak envelope and startup marker" preserveAspectRatio="xMidYMid meet">
+<g id="grid"></g><path id="clipping" class="clipline"/><path id="envelope" class="boundline"/><path id="input" class="inputline"/><path id="output" class="outputline"/><g id="labels"></g>
+</svg><div class="legend"><span><i class="inputkey"></i> Input</span><span><i class="outputkey"></i> Output × gain</span><span><i class="boundkey"></i> Envelope</span><span><i class="clipkey"></i> ±1 clipping threshold</span><span><i class="startupkey"></i> Startup n = K−1</span></div><p id="plot-note" class="small">128 discrete samples · causal zero padding · illustrative JavaScript arithmetic</p></div>
+<form class="controls" id="controls" aria-label="FIR waveform controls">
+<label for="preset">Preset</label><select id="preset"><option value="highpass">High-pass [1, −1]</option><option value="average">Moving average</option><option value="echo">Echo</option><option value="empty">Empty []</option></select>
+<p class="small">Taps <span id="tap-count">2</span> / 8 · each −2.00 to 2.00</p>
+<div id="taps"></div>
+<button type="button" id="add-tap">Add tap</button>
+<button type="button" id="remove-tap">Remove last tap</button>
+<label for="bound-b">Input bound B <output id="b-value" for="bound-b">0.50</output></label><input id="bound-b" type="range" min="0" max="100" value="50" step="1">
+<label for="gain">Output gain <output id="g-value" for="gain">1.00</output></label><input id="gain" type="range" min="0" max="400" value="100" step="1">
+<label for="fs">Sample rate fs (Hz) <output id="fs-value" for="fs">48000</output></label><input id="fs" type="range" min="8000" max="96000" value="48000" step="1000">
+<label for="shape">Input shape</label><select id="shape"><option value="sign-aligned">Worst-case sign-aligned</option><option value="step">Step</option><option value="impulse">Impulse</option><option value="alternating">Alternating</option><option value="sine">Sine (illustrative)</option></select>
+<button type="button" id="reset">Reset reference example</button>
+</form></div>
+<div class="stats"><div><small>TAP BUDGET Σ|hᵢ|</small><strong id="budget">2.000</strong></div><div><small>DC GAIN Σhᵢ</small><strong id="dc">0.000</strong></div><div><small>PEAK BOUND Σ|hᵢ|·B</small><strong id="peak-bound">1.000</strong></div><div><small>GAIN-SCALED BOUND</small><strong id="scaled">1.000</strong></div></div>
+<div class="stats"><div><small>OBSERVED PEAK</small><strong id="peak">—</strong></div><div><small>STARTUP LATENCY (K−1)/fs</small><strong id="latency">—</strong></div><div id="status-box"><small>EXACT BOUND CONDITION</small><strong id="status" aria-live="polite">—</strong></div><div><small>WINDOW FILL</small><strong>n ≥ K−1</strong></div></div>
+</section>
+<section id="theorem" class="section"><p class="eyebrow">02 / FORMAL CORE</p><h2>A theorem, not a test.</h2><div class="formula"><span>y[n] = Σᵢ hᵢ x[n−i]</span><span>|y[n]| ≤ (Σᵢ |hᵢ|) B</span></div><p>For real input samples with |x[n]| ≤ B and B ≥ 0, every causal FIR output sample is bounded by the tap budget times B. When the window is full, K ≤ n+1, a sign-aligned input attains that envelope. Empty taps and B = 0 give the zero output. A nonnegative gain g satisfying g · (Σ|hᵢ|) · B ≤ 1 keeps every exact scaled sample inside [−1,1].</p><p>The default taps [1, −1] with B = 0.50 give bound 1.00, attained for n ≥ 1. At n = 0 the delayed tap is still zero-padded, so the peak is at most 0.50. DC gain Σhᵢ = 0 does not certify the peak: the alternating input still reaches the tap-budget envelope.</p><div class="links"><a href="https://github.com/Svyable/WaveLib/blob/main/WaveLib/FIR/PeakBound.lean">Read the Lean source ↗</a><a href="https://github.com/Svyable/WaveLib/blob/main/WaveLib/FIR/PeakBoundRegression.lean">Read the regressions ↗</a><a href="https://github.com/Svyable/WaveLib/actions/workflows/lean.yml">View verification runs ↗</a></div><aside><strong>Scope.</strong> This theorem concerns exact real samples only. There is no claim about floating-point roundoff, coefficient quantization, intersample or true peaks, analog reconstruction, or a compiled DSP/Faust graph. The browser plot uses approximate floating-point arithmetic. A failed sufficient gain condition is not proof of clipping.</aside></section>
+</main><footer><span>WaveLib · Svyable · <a href="https://github.com/Svyable/WaveLib/blob/main/LIBLICENSE.md">LibLicense</a></span><span>Exact proof / silent visual model</span></footer><script type="module" src="app.mjs"></script></body></html>
