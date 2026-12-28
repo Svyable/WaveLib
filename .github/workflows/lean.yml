@@ -12,7 +12,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -176,3 +176,35 @@ jobs:
             module="${source%.lean}"
             lake env leanchecker --verbose "${module//\//.}"
           done
+      - name: Overlap-save native port audit and independent replay
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/conjure-overlap-save-adapter' }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          lake env lean -DwarningAsError=true WaveLib/FIR/OverlapSave.lean
+          ! grep -En '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/FIR/OverlapSave.lean
+          cat > /tmp/OverlapSaveAudit.lean <<'LEAN'
+          import WaveLib.FIR.OverlapSave
+          #print axioms WaveLib.FIR.OverlapSave.wrappedIndex
+          #print axioms WaveLib.FIR.OverlapSave.retainedIndex
+          #print axioms WaveLib.FIR.OverlapSave.inputFrame
+          #print axioms WaveLib.FIR.OverlapSave.circularBlock
+          #print axioms WaveLib.FIR.OverlapSave.wrapped_retained
+          #print axioms WaveLib.FIR.OverlapSave.retained_exact
+          #print axioms WaveLib.FIR.OverlapSave.partitionOutput
+          #print axioms WaveLib.FIR.OverlapSave.partition_exact
+          #print axioms WaveLib.FIR.OverlapSave.all_partitions_exact
+          #print axioms WaveLib.FIR.OverlapSave.partition_error_budget
+          #print axioms WaveLib.FIR.OverlapSave.partition_accumulator_error
+          #print axioms WaveLib.FIR.OverlapSave.first_half_wrap_falsifier
+          #print axioms WaveLib.FIR.OverlapSave.two_partition_impulse
+          LEAN
+          lake env lean -DwarningAsError=true /tmp/OverlapSaveAudit.lean | tee overlap-audit.log
+          python3 - <<'PY'
+          import re
+          rows=re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",open("overlap-audit.log").read())
+          assert len(rows)==13 and len({n for n,a in rows})==13,rows
+          for n,a in rows:
+              assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
+          PY
+          lake env leanchecker --fresh WaveLib.FIR.OverlapSave

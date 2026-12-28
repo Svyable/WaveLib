@@ -22,3 +22,4 @@ public import WaveLib.InternalRails
 public import WaveLib.Seed.NativeFourier
 public import WaveLib.Chain
 public import WaveLib.Windows
+public import WaveLib.FIR.OverlapSave
