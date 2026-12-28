@@ -43,10 +43,10 @@ jobs:
           lake exe cache get
           lake build WaveLib.OnePole WaveLib WaveLib.Seed.Regression
           lake env lean -DwarningAsError=true WaveLib/OnePole.lean
-          for source in WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Seed/*.lean; do
+          for source in WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/Seed/*.lean; do
             lake env lean -DwarningAsError=true "$source"
           done
-          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Seed/*.lean; then exit 1; fi
+          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/Seed/*.lean; then exit 1; fi
       - name: Named axiom audit and independent kernel replay
         run: |
           set -euxo pipefail
@@ -82,6 +82,20 @@ jobs:
           #print axioms WaveLib.Channels.multipath_all_safe_iff
           #print axioms WaveLib.Channels.multipath_cancel
           #print axioms WaveLib.Channels.multipath_empty
+          #print axioms WaveLib.Cascade.Stage.run
+          #print axioms WaveLib.Cascade.Stage.fir
+          #print axioms WaveLib.Cascade.Stage.run_fir
+          #print axioms WaveLib.Cascade.Stage.series
+          #print axioms WaveLib.Cascade.Stage.run_series
+          #print axioms WaveLib.Cascade.Stage.output
+          #print axioms WaveLib.Cascade.Stage.peak
+          #print axioms WaveLib.Cascade.Stage.output_le
+          #print axioms WaveLib.Cascade.Stage.output_attains
+          #print axioms WaveLib.Cascade.Stage.safe_iff
+          #print axioms WaveLib.Cascade.Stage.all_safe_iff
+          #print axioms WaveLib.Cascade.Stage.fir_echo_iff
+          #print axioms WaveLib.Cascade.Stage.middle_cancel
+          #print axioms WaveLib.Cascade.Stage
           LEAN
           python3 - <<'PY'
           import json
@@ -95,13 +109,13 @@ jobs:
           python3 - <<'PY'
           import re
           rows=re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",open("audit.log").read())
-          assert len(rows)==129,rows
+          assert len(rows)==143,rows
           for n,a in rows:
               assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
           PY
           # The umbrella only re-exports modules; replay every theorem-bearing module.
           lake env leanchecker --verbose WaveLib.OnePole
-          for source in WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Seed/*.lean; do
+          for source in WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/Seed/*.lean; do
             module="${source%.lean}"
             lake env leanchecker --verbose "${module//\//.}"
           done
