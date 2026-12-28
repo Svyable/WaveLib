@@ -1,0 +1,22 @@
+name: Window Desk browser
+on:
+  pull_request:
+    paths: ['docs/windows/**', 'test_windows.py', '.github/workflows/windows.yml']
+  push:
+    branches: [main]
+    paths: ['docs/windows/**', 'test_windows.py', '.github/workflows/windows.yml']
+permissions:
+  contents: read
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          python3 -m pip install playwright==1.56.0
+          python3 test_windows.py
