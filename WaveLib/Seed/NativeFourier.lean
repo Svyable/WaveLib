@@ -7,6 +7,9 @@ module
 
 public import WaveLib.Seed.Spectrum
 public import Mathlib.Analysis.Fourier.ZMod
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
+import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Native Fourier interoperability

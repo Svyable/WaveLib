@@ -5,7 +5,9 @@ Authors: Sven Hardy Benson
 -/
 module
 
-public import Mathlib
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.Order.Ring.Abs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # IIR & recurrence

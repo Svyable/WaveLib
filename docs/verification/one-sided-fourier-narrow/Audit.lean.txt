@@ -1,0 +1,24 @@
+module
+import WaveLib.Seed.OneSidedFourier
+#print axioms WaveLib.Spectrum.mirrorBin
+#print axioms WaveLib.Spectrum.dftBin_real_conj
+#print axioms WaveLib.Spectrum.mirrorBin_involutive
+#print axioms WaveLib.Spectrum.mirrorBin_val
+#print axioms WaveLib.Spectrum.mirrorBin_dc
+#print axioms WaveLib.Spectrum.oneSidedBins
+#print axioms WaveLib.Spectrum.oneSidedWeight
+#print axioms WaveLib.Spectrum.oneSidedEnergy
+#print axioms WaveLib.Spectrum.sum_eq_oneSidedEnergy
+#print axioms WaveLib.Spectrum.oneSided_parseval
+#print axioms WaveLib.Spectrum.storedBin
+#print axioms WaveLib.Spectrum.readoutEnergy
+#print axioms WaveLib.Spectrum.oneSidedEnergy_eq_readout
+#print axioms WaveLib.Spectrum.readout_parseval
+#print axioms WaveLib.Spectrum.readout_sample_energy
+#print axioms WaveLib.Spectrum.same_stored_count
+#print axioms WaveLib.Spectrum.impulse_dft
+#print axioms WaveLib.Spectrum.oneSided_one
+#print axioms WaveLib.Spectrum.oneSided_four
+#print axioms WaveLib.Spectrum.oneSided_five
+#print axioms WaveLib.Spectrum.impulse_count_ambiguity
+#print axioms WaveLib.Spectrum.raw_half_sum_ambiguity

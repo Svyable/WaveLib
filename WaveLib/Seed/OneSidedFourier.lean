@@ -5,6 +5,10 @@ Authors: Sven Hardy Benson
 -/
 module
 public import WaveLib.Seed.NativeFourier
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
+import Mathlib.Data.Fin.VecNotation
+import Lean.Elab.Tactic.Omega
 
 /-!
 # Real-input one-sided Fourier energy

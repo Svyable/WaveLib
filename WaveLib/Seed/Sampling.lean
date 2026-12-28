@@ -5,7 +5,9 @@ Authors: Sven Hardy Benson
 -/
 module
 
-public import Mathlib
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Sampling & finite signals

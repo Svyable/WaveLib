@@ -6,6 +6,8 @@ Authors: Sven Hardy Benson
 module
 
 public import WaveLib.Seed.FIR
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Frequency & phase

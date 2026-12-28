@@ -5,7 +5,12 @@ Authors: Sven Hardy Benson
 -/
 module
 
-public import Mathlib
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Ring.Abs
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
 
 /-!
 # Exact one-pole peak bounds

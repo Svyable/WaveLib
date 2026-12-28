@@ -6,6 +6,7 @@ Authors: Sven Hardy Benson
 module
 
 public import WaveLib.Seed.Sampling
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 # Original mathematical waveforms
