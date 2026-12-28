@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: 0BSD -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cascade Desk · WaveLib</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102229;color:#f2f3e4;font:16px/1.5 system-ui}main{max-width:1100px;margin:auto;padding:clamp(15px,4vw,48px)}
+nav,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav,small,summary,a{color:#88e6cc}nav,small{font:600 13px monospace;letter-spacing:.07em}h1{font-size:clamp(36px,6vw,68px);line-height:1.02;letter-spacing:-.06em;margin:.7em 0 .3em}
+p{color:#bdd1d5;max-width:70ch}section{display:grid;grid-template-columns:2fr 3fr;gap:14px;margin:22px 0}article,aside{padding:clamp(16px,2.4vw,26px);border-radius:18px;min-width:0;background:#203944}
+aside{background:#f7f3e1;color:#132e35}label{display:block;font-size:14px;margin-top:11px;min-width:0}input,button{font:inherit;color:inherit;border:1px solid #65818d;border-radius:8px;padding:9px;background:#132931}
+input{width:100%;font-size:16px;margin-top:3px}button{cursor:pointer;margin:3px 1px;font-size:14px}button:hover,button:focus{background:#315960}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+strong{display:block;font-size:clamp(28px,4vw,48px);letter-spacing:-.05em;overflow-wrap:anywhere}#status{font-weight:700;color:#056753}#status.hot{color:#9e3415}
+hr{border:0;border-top:1px solid #80949766;margin:19px 0}.track{height:10px;background:#dfddce;margin:5px 0 13px}.track div{height:100%;background:#107b70}.line{font-size:14px}
+#bars{margin-top:20px}#caption,#why{font-size:14px;margin:12px 0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{text-align:right;border-bottom:1px solid #c7c5b7;padding:7px 1px;overflow-wrap:anywhere}td:first-child,th:first-child{text-align:left}.zero{color:#836042}summary{cursor:pointer}footer{margin:24px 0;font-size:14px;color:#bed1d2}
+@media(max-width:730px){section{grid-template-columns:1fr}table{table-layout:fixed}td,th{font-size:13px}}
+</style>
+<main><nav>WAVE LIB / CASCADE <a href="https://svyable.github.io/lightcone/libs/field/#wave">Field Desk ↗</a></nav>
+<h1>Will the full chain clip?</h1>
+<p>Two filters feed an echo bank, followed by signed gain and output noise. Try moving the second echo by one sample. The gain stays fixed, but the worst peak almost doubles.</p>
+<button id="cancel">Aligned echoes</button><button id="apart">One sample later</button><button id="start">Startup</button><button id="silent">Noise only</button>
+<section><article><small>01 / SIGNAL CHAIN</small>
+<label>Filter A · taps from delay 0<input id="a" value="1, 1"></label>
+<label>Filter B · taps from delay 0<input id="b" value="1, -1"></label>
+<label>Echo delays · samples<input id="d" value="0, 2"></label>
+<label>Echo gains · same order<input id="c" value="1, 1"></label>
+<div class="pair"><label>Input peak · mV<input id="x" value="200"></label><label>Master gain · ×<input id="g" value="-2"></label></div>
+<div class="pair"><label>Noise peak · mV<input id="m" value="50"></label><label>Limit · mV<input id="l" value="1000"></label></div>
+<label>Inspect sample n · starts at 0<input id="n" value="5"></label>
+<hr><small>02 / ENTRY GUIDE</small>
+<p>Comma-separated lists, up to 12 entries each. Use 1 for a bypass filter. Enter 0 delay and 1 gain for a dry path. Clear both echo lists for no paths.</p>
+<p>Use whole mV up to 100,000, sample indices 0–1,000,000, and gains or taps from −20 to 20 with up to two decimal places.</p>
+</article>
+<aside aria-live="polite"><div id="status"></div><div id="results"><strong id="peak"></strong><div id="margin"></div>
+<div id="bars"></div><div id="why"></div><hr>
+<b id="target"></b><div id="caption"></div>
+<table><thead><tr><th>Delay</th><th>Net coefficient</th><th>Input index</th><th>Input mV</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="note"></div></div></aside></section>
+<details open><summary>What the numbers mean</summary>
+<p>Multiply coefficients along each route through A, B and the echo bank. Add coefficients with the same total delay. Multiply the sum of their magnitudes by the input peak and the magnitude of the master gain, then add the noise peak. At sample n, omit delays greater than n.</p>
+<p>The table gives one input reaching the selected peak. Set all unlisted samples to zero. A dash means the path is reading zero padding. A different sample can require a different input. The limit is inclusive. A peak above the limit means an overload is possible.</p>
+<p>One shared real input, zero initial state, fixed gains, integer delays and freely selectable bounded output noise. Intermediate stages have unlimited headroom. No feedback, band limits, quantization, saturation or intersample peaks. Use peak bounds, not RMS. Browser arithmetic uses scaled integers. Bars are approximate. Lean verifies the model separately.</p></details>
+<footer>WaveLib.Cascade.Stage · fir_echo_iff · all_safe_iff<br>Silent instrument · AI assistance from OpenAI Codex</footer></main>
+<script>
+const $=id=>document.getElementById(id), abs=z=>z<0n?-z:z
+function decimal(v,p){
+ const s=abs(v).toString().padStart(p+1,'0')
+ return (v<0n?'-':'')+s.slice(0,-p)+(('.'+s.slice(-p)).replace(/0+$/,'').replace(/\.$/,''))
+}
+function whole(v,max=1000000){
+ if(!/^\d{1,7}$/.test(v)||Number(v)>max)throw Error('Use whole numbers in the stated range.')
+ return Number(v)
+}
+function gain(v){
+ if(!/^-?(?:\d{1,2}(?:\.\d{1,2})?|\.\d{1,2})$/.test(v))throw Error('Use signed gains with up to two decimals.')
+ const [i,f='']=v.replace('-','').split('.')
+ const k=BigInt((i||'0')+f.padEnd(2,'0'))
+ if(k>2000n)throw Error('Gains and taps must be between −20 and 20.')
+ return v.startsWith('-')?-k:k
+}
+function list(id,parse){
+ const v=$(id).value.trim(),a=v?v.split(','):[]
+ if(a.length>12)throw Error('Use at most 12 entries per list.')
+ return a.map(s=>parse(s.trim()))
+}
+function compute(a,b,d,c,g,B,M,n){
+ const net=new Map()
+ let raw=0n,total=0n,at=0n
+ a.forEach((u,i)=>b.forEach((v,j)=>c.forEach((w,k)=>{
+   const t=i+j+d[k],h=u*v*w
+   raw+=abs(h);net.set(t,(net.get(t)||0n)+h)
+ })))
+ const rows=[...net].sort((u,v)=>u[0]-v[0])
+ for(const [t,h] of rows){total+=abs(h);if(t<=n)at+=abs(h)}
+ const budget=h=>h*abs(g)*B+M*100000000n
+ return {raw:budget(raw),total:budget(total),at:budget(at),rows}
+}
+function update(){
+ try{
+  const a=list('a',gain),b=list('b',gain),d=list('d',whole),c=list('c',gain)
+  if(d.length!==c.length)throw Error('Match each echo delay with one gain.')
+  if(!a.length||!b.length)throw Error('Enter taps for both filters. Use 1 for bypass.')
+  const level=id=>BigInt(whole($(id).value.trim(),100000))
+  const g=gain($('g').value.trim()),n=whole($('n').value.trim()),B=level('x'),M=level('m'),L=level('l')*100000000n
+  const {raw,total,at,rows}=compute(a,b,d,c,g,B,M,n),mv=z=>decimal(z,8)+' mV'
+  $('results').hidden=false
+  $('status').className=total>L?'hot':''
+  $('status').textContent=total>L?'Can exceed limit':total===L?'Exactly at limit':'Within limit at every sample'
+  $('peak').textContent=mv(total)
+  $('margin').textContent='Worst peak · '+mv(abs(L-total))+(total>L?' over':' spare')
+  $('bars').replaceChildren()
+  for(const [label,v] of [['Stage-by-stage bound',raw],['After cancellation',total],['At sample '+n,at]]){
+    const el=document.createElement('div')
+    el.innerHTML='<div class="line"><span></span><b></b></div><div class="track"><div></div></div>'
+    el.querySelector('span').textContent=label;el.querySelector('b').textContent=mv(v)
+    el.lastChild.firstChild.style.width=(100*Number(v)/Number(raw||1n))+'%'
+    if(label.startsWith('Stage'))el.lastChild.firstChild.style.background='#879698'
+    $('bars').append(el)
+  }
+  $('why').textContent='Cancellation removes '+mv(raw-total)+' from the stage-by-stage bound.'
+  $('target').textContent='Reach +'+mv(at)+' at sample '+n
+  $('caption').textContent='Use the input below and add +'+M+' mV of output noise. Net coefficients exclude master gain.'
+  $('rows').replaceChildren()
+  for(const [t,h] of rows){
+    const tr=$('rows').insertRow(),v=h*g
+    if(!h)tr.className='zero'
+    for(const z of [t,decimal(h,6),t<=n?n-t:'—',t<=n?(v>0n?B:v<0n?-B:0n):'—'])tr.insertCell().textContent=String(z)
+  }
+  $('note').textContent=rows.length?'':'No paths. Only noise remains.'
+ }catch(e){$('results').hidden=true;$('status').textContent=e.message}
+}
+function preset(d,n,g){
+ for(const [k,v] of Object.entries({a:'1, 1',b:'1, -1',d:'0, '+d,c:'1, 1',x:200,g,m:50,l:1000,n}))$(k).value=v
+ update()
+}
+$('cancel').onclick=()=>preset(2,5,-2)
+$('apart').onclick=()=>preset(3,5,-2)
+$('start').onclick=()=>preset(2,0,-2)
+$('silent').onclick=()=>preset(2,5,0)
+document.addEventListener('input',update);update()
+</script></html>
