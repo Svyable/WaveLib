@@ -3,7 +3,9 @@ Copyright (c) 2026 Sven Hardy Benson. All rights reserved.
 SPDX-License-Identifier: 0BSD
 Authors: Sven Hardy Benson
 -/
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Exact one-pole peak bounds
@@ -12,6 +14,8 @@ A scalar first-order discrete feedback recurrence with rational coefficients,
 inputs and initial state. The bounds are for exact arithmetic, not floating
 point, intersample peaks or a compiled DSP graph.
 -/
+
+@[expose] public section
 
 namespace WaveLib
 

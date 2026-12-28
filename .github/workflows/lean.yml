@@ -49,7 +49,7 @@ jobs:
           for n,a in rows:
               assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
           PY
+          # The umbrella only re-exports modules; replay every theorem-bearing module.
           lake env leanchecker --verbose WaveLib.OnePole
-          lake env leanchecker --verbose WaveLib
       - name: Browser-model controls (numerical, separate from Lean)
         run: node --test docs/model.test.mjs

@@ -1,2 +1,4 @@
 -- SPDX-License-Identifier: 0BSD
-import WaveLib.OnePole
+module
+
+public import WaveLib.OnePole
