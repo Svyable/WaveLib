@@ -72,7 +72,7 @@ theorem retained_exact {B : ℕ} (h : Fin B → ℝ) (x : ℕ → ℝ) (j : ℕ)
   have hm := m.isLt
   by_cases hs : m.val ≤ j * B + i.val
   · have ht : B ≤ j * B + (B + i.val - m.val) := by omega
-    rw [WaveLib.Sampling.delay, ite_eq_left ht, WaveLib.Sampling.delay, ite_eq_left hs,
+    rw [WaveLib.Sampling.delay, if_pos ht, WaveLib.Sampling.delay, if_pos hs,
       show j * B + (B + i.val - m.val) - B = j * B + i.val - m.val by omega]
   · have ht : ¬ B ≤ j * B + (B + i.val - m.val) := by omega
     simp [WaveLib.Sampling.delay, ht, hs]
@@ -92,19 +92,19 @@ theorem partition_exact {B : ℕ} (h x : ℕ → ℝ) (j p : ℕ) (i : Fin B) :
         WaveLib.Sampling.delay (p * B + m.val) x (j * B + i.val) := by
   unfold partitionOutput
   by_cases hp : p ≤ j
-  · rw [ite_eq_left hp, retained_exact, tapOutput]
+  · rw [if_pos hp, retained_exact, tapOutput]
     have hj : j * B = (j - p) * B + p * B := by
       rw [← Nat.add_mul, Nat.sub_add_cancel hp]
     refine sum_congr rfl fun m _ => ?_
     rw [hj]
     by_cases hm : m.val ≤ (j - p) * B + i.val
     · have hh : p * B + m.val ≤ (j - p) * B + p * B + i.val := by omega
-      rw [WaveLib.Sampling.delay, ite_eq_left hm, WaveLib.Sampling.delay, ite_eq_left hh,
+      rw [WaveLib.Sampling.delay, if_pos hm, WaveLib.Sampling.delay, if_pos hh,
         show (j - p) * B + p * B + i.val - (p * B + m.val) =
           (j - p) * B + i.val - m.val by omega]
     · have hh : ¬ p * B + m.val ≤ (j - p) * B + p * B + i.val := by omega
       simp [WaveLib.Sampling.delay, hm, hh]
-  · rw [ite_eq_right hp]
+  · rw [if_neg hp]
     symm
     refine sum_eq_zero fun m _ => ?_
     have hj := Nat.mul_le_mul_right B (show j + 1 ≤ p by omega)
@@ -158,7 +158,7 @@ theorem partition_error_budget {B : ℕ} (P : ℕ) (h x : ℕ → ℝ) (j : ℕ)
   rw [← all_partitions_exact P h x j i, ← sum_sub_distrib]
   refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun p hp => ?_)
   by_cases ha : p ≤ j
-  · simpa only [partitionOutput, ite_eq_left ha] using herr p (mem_range.mp hp) ha
+  · simpa only [partitionOutput, if_pos ha] using herr p (mem_range.mp hp) ha
   · simp [partitionOutput, ha]
 
 /-- An error in the final accumulator can be added separately to the active
