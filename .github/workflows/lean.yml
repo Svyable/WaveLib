@@ -43,10 +43,10 @@ jobs:
           lake exe cache get
           lake build WaveLib.OnePole WaveLib WaveLib.Seed.Regression
           lake env lean -DwarningAsError=true WaveLib/OnePole.lean
-          for source in WaveLib/Seed/*.lean; do
+          for source in WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/Seed/*.lean; do
             lake env lean -DwarningAsError=true "$source"
           done
-          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean WaveLib/Seed/*.lean; then exit 1; fi
+          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/Seed/*.lean; then exit 1; fi
       - name: Named axiom audit and independent kernel replay
         run: |
           set -euxo pipefail
@@ -57,8 +57,53 @@ jobs:
           #print axioms abs_onePole_le
           #print axioms scaled_onePole_no_clip
           #print axioms onePole_fixed
+          #print axioms WaveLib.Recurrence.realOnePole_invariant
+          #print axioms WaveLib.Recurrence.envelope_balance
+          #print axioms WaveLib.Recurrence.trace_error
+          #print axioms WaveLib.Recurrence.initial_difference
+          #print axioms WaveLib.Recurrence.identify_trace
+          #print axioms WaveLib.Recurrence.trace_bound
           #print axioms fourFifths_peak
           #print axioms fourFifths_gain_two
+          #print axioms WaveLib.Channels.additiveChannel_peak
+          #print axioms WaveLib.Channels.additiveChannel_attains
+          #print axioms WaveLib.Channels.additiveChannel_safe_iff
+          #print axioms WaveLib.Channels.noiseBudget_gain_iff
+          #print axioms WaveLib.Channels.noiseBudget_silent
+          #print axioms WaveLib.Channels.inverted_millivolts
+          #print axioms WaveLib.Channels.gainAtDelay
+          #print axioms WaveLib.Channels.multipathPeak
+          #print axioms WaveLib.Channels.multipath_grouped
+          #print axioms WaveLib.Channels.multipath_peak_le
+          #print axioms WaveLib.Channels.multipath_attains
+          #print axioms WaveLib.Channels.multipath_safe_iff
+          #print axioms WaveLib.Channels.multipathPeak_le_tapBudget
+          #print axioms WaveLib.Channels.multipath_tap_bound
+          #print axioms WaveLib.Channels.multipath_all_safe_iff
+          #print axioms WaveLib.Channels.multipath_cancel
+          #print axioms WaveLib.Channels.multipath_empty
+          #print axioms WaveLib.Cascade.Stage.run
+          #print axioms WaveLib.Cascade.Stage.fir
+          #print axioms WaveLib.Cascade.Stage.run_fir
+          #print axioms WaveLib.Cascade.Stage.series
+          #print axioms WaveLib.Cascade.Stage.run_series
+          #print axioms WaveLib.Cascade.Stage.output
+          #print axioms WaveLib.Cascade.Stage.peak
+          #print axioms WaveLib.Cascade.Stage.output_le
+          #print axioms WaveLib.Cascade.Stage.output_attains
+          #print axioms WaveLib.Cascade.Stage.safe_iff
+          #print axioms WaveLib.Cascade.Stage.all_safe_iff
+          #print axioms WaveLib.Cascade.Stage.fir_echo_iff
+          #print axioms WaveLib.Cascade.Stage.middle_cancel
+          #print axioms WaveLib.Cascade.Stage
+          #print axioms WaveLib.Quantization.rounding_window
+          #print axioms WaveLib.Quantization.clip_enclosure
+          #print axioms WaveLib.Quantization.clip_fixed
+          #print axioms WaveLib.Quantization.clip_idempotent
+          #print axioms WaveLib.Quantization.loss_exact
+          #print axioms WaveLib.Quantization.clipped_error_le
+          #print axioms WaveLib.Quantization.clipped_peak_iff
+          #print axioms WaveLib.Quantization.asymmetric_rails
           LEAN
           python3 - <<'PY'
           import json
@@ -77,14 +122,14 @@ jobs:
           tasks=json.load(open('docs/tasks.json'))['tasks']
           expected={t['declaration'] for t in tasks}|{name for t in tasks for name in t.get('solution',{}).get('auditNames',[])}
           rows=re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",open("audit.log").read())
-          assert len(rows)==len(expected)+6,rows
+          assert len(rows)==len(expected)+51,rows
           assert expected <= {n for n,_ in rows}
           for n,a in rows:
               assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
           PY
           # The umbrella only re-exports modules; replay every theorem-bearing module.
           lake env leanchecker --verbose WaveLib.OnePole
-          for source in WaveLib/Seed/*.lean; do
+          for source in WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/Seed/*.lean; do
             module="${source%.lean}"
             lake env leanchecker --verbose "${module//\//.}"
           done

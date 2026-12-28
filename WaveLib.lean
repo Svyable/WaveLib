@@ -7,9 +7,14 @@ public import WaveLib.Seed.Waveforms
 public import WaveLib.Seed.Metrics
 public import WaveLib.Seed.FIR
 public import WaveLib.Seed.Recurrence
+public import WaveLib.Seed.Residual
 public import WaveLib.Seed.Frequency
 public import WaveLib.Seed.Spectrum
-public import WaveLib.Seed.NativeFourier
 public import WaveLib.Seed.Quantization
 public import WaveLib.Seed.Channels
 public import WaveLib.Seed.Verification
+public import WaveLib.Headroom
+public import WaveLib.Multipath
+public import WaveLib.Cascade
+public import WaveLib.ClipRound
+public import WaveLib.Seed.NativeFourier
