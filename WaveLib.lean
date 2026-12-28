@@ -20,3 +20,5 @@ public import WaveLib.ClipRound
 public import WaveLib.RailChannel
 public import WaveLib.InternalRails
 public import WaveLib.Seed.NativeFourier
+public import WaveLib.FIR.PeakBound
+public import WaveLib.FIR.PeakBoundRegression
