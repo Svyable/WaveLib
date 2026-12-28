@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: 0BSD · prose CC0-1.0 -->
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Rail check · WaveLib</title>
+<style>
+*{box-sizing:border-box}body{background:#101d27;color:#f6f1df;font:16px/1.5 system-ui;margin:0}main{max-width:880px;margin:auto;padding:5vw 22px}header,small,label{color:#a4bfc9}header{letter-spacing:.17em;font:bold 12px monospace}h1{font:normal clamp(46px,8vw,82px)/1 Georgia;margin:24px 0 10px}button,input{border:1px solid #496377;border-radius:8px;background:#182e40;color:inherit;font:inherit;padding:9px 12px}button{cursor:pointer;margin:3px 4px 3px 0}button:hover,button:focus{border-color:#65e1c4}input{width:100%;font:23px monospace;margin-top:5px}.row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}section{padding:20px;background:#1a3040;border-radius:16px}b,strong,a{color:#71ead0}b{display:block;font:24px monospace}#flag{font-size:20px}#chart{width:100%;display:block;margin:14px 0}p{max-width:70ch}footer{border-top:1px solid #405363;margin-top:24px;padding-top:14px;color:#afc5cf} @media(max-width:520px){.row{gap:6px}input,b{font-size:17px;padding:5px 0}label,small{font-size:13px}section{padding:12px}}
+</style>
+<main><header>WAVELIB / 075 &nbsp; • &nbsp; SIGNAL LAB</header>
+<h1>Rail check</h1>
+<p>Clip a sample, then round to the nearest level. Can the output cross the rail? All values are in millivolts.</p>
+<button onclick="set(-12,5,2)">Negative overload</button><button onclick="set(12,5,2)">Positive overload</button><button onclick="set(12,4,2)">Aligned rail</button>
+<div class=row><label>Sample<input id=x inputmode=decimal value=-12></label><label>Clip limit ±<input id=l inputmode=decimal value=5></label><label>Step<input id=s inputmode=decimal value=2></label></div>
+<div id=err role=alert></div>
+<section id=results aria-live=polite>
+<strong id=flag></strong>
+<svg id=chart viewBox="0 0 340 122" role=img aria-label="Sample, clipped and rounded values on a common axis. Dashed lines mark clip limits."></svg>
+<div class=row><div><small>Clipped</small><b id=c></b></div><div><small>Rounded</small><b id=q></b></div><div><small>Peak |out|</small><b id=p></b></div></div>
+<div id=detail></div></section>
+<p>Try switching the overload sign. Halfway ties go toward +∞. At a 5 mV limit and 2 mV step, −5 rounds to −4 while +5 rounds to +6. To test every possible input, round the positive limit once and compare it with your output budget.</p>
+<footer>Exact decimal demo · up to 3 decimal places and ±9999 mV. Ideal real samples, symmetric clipping, unlimited integer codes. No analog tolerances, finite-word overflow, device or audio safety claims. Lean covers the mathematics. The interface is separately tested.<p><a href="https://svyable.github.io/lightcone/libs/field/">Lightcone Field Desk</a> · <a href="https://svyable.github.io/WaveLib/tasks/">W075 task board</a></p></footer></main>
+<script>
+const el=id=>document.getElementById(id), fields=['x','l','s'].map(el)
+function set(...v){fields.forEach((a,i)=>a.value=v[i]);render()}
+function render(){
+ const [x,l,s]=fields.map(a=>/^-?\d{1,4}(\.\d{1,3})?$/.test(a.value)?Math.round(Number(a.value)*1000):NaN)
+ const bad=![x,l,s].every(n=>Math.abs(n)<=9999000)||l<0||s<=0
+ el('results').hidden=bad;el('err').textContent=bad?'Enter decimals up to 9999 mV with at most three decimal places. Limit ≥ 0 and step > 0.':''
+ if(bad)return
+ const round=v=>Math.floor((2*v+s)/(2*s))*s,c=Math.min(l,Math.max(-l,x)),q=round(c),p=round(l),loss=Math.abs(x-c),f=n=>String(n/1000)
+ for(const [k,v] of Object.entries({c,q,p}))el(k).textContent=f(v)
+ el('flag').textContent=p>l?'Peak exceeds rail by '+f(p-l)+' mV':'Every output stays within the rails'
+ el('flag').style.color=p>l?'#ffbf79':'#71ead0'
+ el('detail').textContent='Absolute error '+f(Math.abs(q-x))+' mV ≤ '+f(loss+s/2)+' mV (clip loss '+f(loss)+' + half step '+f(s/2)+').'
+ const pos=v=>200+119*v/Math.max(1,l,Math.abs(x),p)
+ el('chart').innerHTML='<rect x="'+pos(-l)+'" width="'+(pos(l)-pos(-l))+'" height="118" fill="#234551"/>'+[-l,l].map(v=>'<path d="M'+pos(v)+' 0v118" stroke="#ffbf79" stroke-dasharray="3 4"/>').join('')+
+ [x,c,q].map((v,i)=>'<g transform="translate(0 '+(20+i*39)+')"><text fill="#d6e4e9" y="4" font-size="11">'+['Sample','Clipped','Rounded'][i]+'</text><path d="M75 0H325" stroke="#547280"/><path d="M200 0H'+pos(v)+'" stroke="#6bdac0" stroke-width="3"/><circle cx="'+pos(v)+'" r="5" fill="#faf2d9"/></g>').join('')
+}
+fields.forEach(a=>a.oninput=render);render()
+</script></html>
