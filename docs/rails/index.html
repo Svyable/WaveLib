@@ -1,0 +1,148 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: 0BSD -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drive Desk · WaveLib</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102229;color:#f2f3e4;font:16px/1.5 system-ui}main{max-width:1100px;margin:auto;padding:clamp(15px,4vw,48px)}
+nav,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav,small,summary,a{color:#88e6cc}nav,small{font:600 13px monospace;letter-spacing:.07em}h1{font-size:clamp(36px,6vw,68px);line-height:1.02;letter-spacing:-.06em;margin:.7em 0 .3em}
+p{color:#bdd1d5;max-width:70ch}section{display:grid;grid-template-columns:2fr 3fr;gap:14px;margin:22px 0}article,aside{padding:clamp(16px,2.4vw,26px);border-radius:18px;min-width:0;background:#203944}
+aside{background:#f7f3e1;color:#132e35}label{display:block;font-size:14px;margin-top:11px;min-width:0}input,button{font:inherit;color:inherit;border:1px solid #65818d;border-radius:8px;padding:9px;background:#132931}
+input{width:100%;font-size:16px;margin-top:3px}button{cursor:pointer;margin:3px 1px;font-size:14px}button:hover,button:focus{background:#315960}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+strong{display:block;font-size:clamp(28px,4vw,48px);letter-spacing:-.05em;overflow-wrap:anywhere}#status{font-weight:700;color:#056753}#status.hot{color:#9e3415}
+hr{border:0;border-top:1px solid #80949766;margin:19px 0}.track{height:10px;background:#dfddce;margin:5px 0 13px}.track div{height:100%;background:#107b70}.line{font-size:14px}
+#bars{margin-top:20px}#caption,#why{font-size:14px;margin:12px 0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{text-align:right;border-bottom:1px solid #c7c5b7;padding:7px 1px;overflow-wrap:anywhere}td:first-child,th:first-child{text-align:left}.zero{color:#836042}summary{cursor:pointer}footer{margin:24px 0;font-size:14px;color:#bed1d2}
+@media(max-width:730px){section{grid-template-columns:1fr}table{table-layout:fixed}td,th{font-size:13px}}
+</style>
+<main><nav>WAVE LIB / DRIVE <a href="https://svyable.github.io/WaveLib/cascade/">Cascade Desk ↗</a></nav>
+<h1>Where does clipping start?</h1>
+<p>A clean final meter can hide distortion upstream. Set a limit after each filter, then find the highest common input gain that keeps every stage clean for every allowed signal.</p>
+<button id="reset">Hidden overload</button><button id="tie">Two limiting stages</button><button id="zero">Silent chain</button>
+<section><article><small>01 / FILTERS &amp; LIMITS</small>
+<label>Filter A · taps from sample 0<input id="a" value="1, 1"></label>
+<label>Limit after A · mV<input id="la" value="300"></label>
+<label>Filter B · taps from sample 0<input id="b" value="1, -1"></label>
+<label>Limit after B · mV<input id="lb" value="800"></label>
+<label>Echo delays · samples<input id="d" value="0, 2"></label>
+<label>Echo gains · same order<input id="c" value="1, 1"></label>
+<label>Limit after echoes · mV<input id="lc" value="1000"></label>
+<hr><small>02 / DRIVE &amp; TRIM</small>
+<div class="pair"><label>Input peak · mV<input id="x" value="200"></label><label>Drive cap · ×<input id="cap" value="4"></label></div>
+<div class="pair"><label>Overall gain · ×<input id="g" value="-2"></label><label>Noise peak · mV<input id="m" value="12"></label></div>
+<p>Use commas for taps and echoes. A single tap of 1 passes a signal unchanged. Include delay 0 for a dry path.</p></article>
+<aside aria-live="polite"><div id="status"></div><div id="results">
+<strong id="best"></strong><div id="constraint"></div>
+<div id="bars"></div><hr>
+<b>At the highest clean drive</b>
+<table><thead><tr><th>Stage</th><th>Peak mV</th><th>Limit mV</th><th>Spare mV</th></tr></thead><tbody id="budget"></tbody></table>
+<p id="trim" style="color:inherit"></p><div id="noise"></div><hr>
+<b>Can unity drive clip?</b><div id="unity"></div><div id="why"></div>
+</div></aside></section>
+<details open><summary>How to use the result</summary>
+<p>For each prefix, combine coefficients reading the same input sample, then add their magnitudes and multiply by the input peak. Each nonzero prefix gives a maximum drive equal to its limit divided by that peak. Take the smallest of these ratios and the drive cap. A silent prefix imposes no restriction.</p>
+<p>The model inserts the drive before filter A. Each stage has a symmetric hard limiter. Noise enters once, after the last limiter and before a final trim with unlimited headroom. Set trim to overall gain divided by drive. Higher clean drive reduces the worst output noise when both noise and overall gain are nonzero. The optimum can tie otherwise.</p>
+<p>Exact sampled model, zero padding, no feedback or intersample guarantee. No limit on the trim setting or on the final output. This does not optimize arbitrary independent interstage gains. Check hardware separately. If a setting is fractional, round drive down on your device and recalculate trim.</p>
+<p>Up to 12 entries per list. Whole mV from 0 to 100,000. Integer delays through 1,000,000. Gains and taps between −20 and 20, drive cap from 0 to 20, at most two decimals. Fractions and comparisons are exact. Bars are illustrative. The browser code is tested separately from the Lean proof.</p>
+</details><footer>WaveLib.Cascade.Rail · clean_iff · optimal · error_iff<br>Silent calculator · AI assistance from OpenAI Codex</footer></main>
+<script>
+const $=id=>document.getElementById(id), abs=z=>z<0n?-z:z
+function decimal(v,p){
+ const s=abs(v).toString().padStart(p+1,'0')
+ return (v<0n?'-':'')+s.slice(0,-p)+(('.'+s.slice(-p)).replace(/0+$/,'').replace(/\.$/,''))
+}
+function whole(v,max=1000000){
+ if(!/^\d{1,7}$/.test(v)||Number(v)>max)throw Error('Use whole numbers in the stated range.')
+ return Number(v)
+}
+function gain(v){
+ if(!/^-?(?:\d{1,2}(?:\.\d{1,2})?|\.\d{1,2})$/.test(v))throw Error('Use signed gains with up to two decimals.')
+ const [i,f='']=v.replace('-','').split('.')
+ const k=BigInt((i||'0')+f.padEnd(2,'0'))
+ if(k>2000n)throw Error('Gains and taps must be between −20 and 20.')
+ return v.startsWith('-')?-k:k
+}
+function list(id,parse){
+ const v=$(id).value.trim(),a=v?v.split(','):[]
+ if(a.length>12)throw Error('Use at most 12 entries per list.')
+ return a.map(s=>parse(s.trim()))
+}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return abs(a)}
+function rat(n,d=1n){
+ if(d<=0n)throw Error('A positive denominator is required.')
+ const z=gcd(n,d);return [n/z,d/z]
+}
+const compare=([a,b],[c,d])=>a*d-b*c
+const product=([a,b],[c,d])=>rat(a*c,b*d)
+const difference=([a,b],[c,d])=>rat(a*d-c*b,b*d)
+function show([n,d]){
+ if(1000000n%d===0n)return decimal(n*(1000000n/d),6)
+ return n+'/'+d
+}
+function plan(stages,B,cap){
+ let net=new Map([[0,1n]]),scale=1n,best=cap
+ const data=[]
+ for(const [name,taps,lags,L] of stages){
+  const next=new Map()
+  for(const [i,h] of net)taps.forEach((k,j)=>{
+   const d=i+lags[j]
+   next.set(d,(next.get(d)||0n)+h*k)
+  })
+  net=next;scale*=100n
+  const p=rat([...net.values()].reduce((s,h)=>s+abs(h),0n)*B,scale)
+  const bound=p[0]?rat(L*p[1],p[0]):null
+  if(bound&&compare(bound,best)<0n)best=bound
+  data.push({name,p,L,bound})
+ }
+ return {data,best}
+}
+function update(){
+ try{
+  const a=list('a',gain),b=list('b',gain),d=list('d',whole),c=list('c',gain)
+  if(!a.length||!b.length||!c.length||c.length!==d.length)throw Error('Fill all stages and pair each echo with a delay.')
+  const level=id=>BigInt(whole($(id).value.trim(),100000))
+  const cap=rat(gain($('cap').value.trim()),100n),g=gain($('g').value.trim()),M=level('m')
+  if(cap[0]<0n)throw Error('Use a nonnegative drive cap.')
+  const seq=t=>t.map((_,i)=>i)
+  const {data,best}=plan([['Filter A',a,seq(a),level('la')],['Filter B',b,seq(b),level('lb')],['Echoes',c,d,level('lc')]],level('x'),cap)
+  $('results').hidden=false
+  $('status').textContent=best[0]?'Maximum clean input drive':'No positive drive fits'
+  $('best').textContent=show(best)+'×'
+  const hits=data.filter(r=>r.bound&&!compare(r.bound,best)).map(r=>r.name)
+  if(!compare(cap,best))hits.push('drive cap')
+  $('constraint').textContent='Limited by '+hits.join(' + ')
+  $('bars').replaceChildren();$('budget').replaceChildren()
+  for(const {name,p,L} of data){
+   const v=product(best,p),room=difference([L,1n],v)
+   const tr=$('budget').insertRow()
+   for(const z of [name,show(v),L,show(room)])tr.insertCell().textContent=String(z)
+   const el=document.createElement('div')
+   el.innerHTML='<div class="line"><span></span><b></b></div><div class="track"><div></div></div>'
+   el.querySelector('span').textContent=name+' at 1×'
+   el.querySelector('b').textContent=show(p)+' / '+L+' mV'
+   const bar=el.lastChild.firstChild
+   bar.style.width=(L?Math.min(100,100*Number(p[0])/Number(p[1]*L)):p[0]?100:0)+'%'
+   if(p[0]>L*p[1])bar.style.background='#bc4d2d'
+   $('bars').append(el)
+  }
+  if(best[0]){
+   const trim=rat(g*best[1],100n*best[0])
+   $('trim').textContent='Set final trim to '+show(trim)+'×.'
+   $('noise').textContent='Minimum worst-case output noise is '+show(rat(abs(trim[0])*M,trim[1]))+' mV.'
+  }else{
+   $('trim').textContent='The zero-drive row cannot preserve a signal with compensating trim.'
+   $('noise').textContent=''
+  }
+  const first=data.find(r=>r.p[0]>r.L*r.p[1])
+  $('unity').textContent=first?'Yes. '+first.name+' can exceed its limit by '+show(difference(first.p,[first.L,1n]))+' mV.':'No. Every stage fits at 1×.'
+  $('why').textContent='The 1× bars show unclipped prefix peaks, even if 1× exceeds the cap. After an overload, subsequent actual peaks may differ.'
+ }catch(e){$('results').hidden=true;$('status').textContent=e.message}
+}
+function preset(a,lb){
+ for(const [k,v] of Object.entries({a,b:'1, -1',c:'1, 1',d:'0, 2',la:300,lb,lc:1000,x:200,cap:4,g:-2,m:12}))$(k).value=v
+ update()
+}
+$('reset').onclick=()=>preset('1, 1',800)
+$('tie').onclick=()=>preset('1, 1',300)
+$('zero').onclick=()=>preset('0',0)
+document.addEventListener('input',update);update()
+</script></html>
