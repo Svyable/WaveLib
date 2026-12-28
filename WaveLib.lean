@@ -6,7 +6,6 @@ public import WaveLib.Seed.Sampling
 public import WaveLib.Seed.Waveforms
 public import WaveLib.Seed.Metrics
 public import WaveLib.Seed.FIR
-public import WaveLib.FIR.OverlapSave
 public import WaveLib.Seed.Recurrence
 public import WaveLib.Seed.Residual
 public import WaveLib.Seed.Frequency
@@ -22,3 +21,5 @@ public import WaveLib.RailChannel
 public import WaveLib.InternalRails
 public import WaveLib.Seed.NativeFourier
 public import WaveLib.Chain
+public import WaveLib.Windows
+public import WaveLib.FIR.OverlapSave
