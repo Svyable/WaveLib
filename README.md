@@ -26,6 +26,10 @@ python3 -m http.server 8000
 
 Open http://localhost:8000/docs/ for the silent illustration. Lean is pinned to 4.36.0 and the Mathlib dependency to an immutable Git commit. Numerical checks and the plot are separate from exact proof verification.
 
+## Community seed: 100 definitions and 100 proposed proof tasks
+
+Ten mathematical families are defined under `WaveLib/Seed/`: sampling, original analytic waveforms, finite signal metrics, FIR, IIR, frequency, spectrum/windows, quantization, channels, and cascade verification. The [task catalog](https://svyable.github.io/WaveLib/tasks/) maps W001–W100 to actual definitions, explicit proof goals, prerequisite tasks, domain conditions and acceptance tests. All 100 seed definitions have named axiom audits and independent module replays at the pinned seed snapshot. These tasks remain open; the definition and its proof goal are distinct. Historical mathematical sources are retrieval handles, not claims of new proofs. No audio is generated. See [machine-readable tasks](docs/tasks.json).
+
 ## Certification boundary
 
 WaveLib reasons about exact rational sequences. The one-pole theorem is not a statement about roundoff, emitted DSP code, saturation, analog reconstruction, intersample peaks, or a specific Faust graph. The JavaScript display is an illustrative model, not a certified execution engine. No sound or music is generated.

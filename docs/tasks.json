@@ -1,0 +1,1815 @@
+{
+  "schemaVersion": 1,
+  "library": "WaveLib",
+  "tasks": [
+    {
+      "id": "W001",
+      "family": "Sampling & finite signals",
+      "title": "Uniform clock increments",
+      "declaration": "WaveLib.Sampling.sampleTime",
+      "module": "WaveLib.Seed.Sampling",
+      "description": "Time in seconds of sample n on a uniform clock with period in seconds.",
+      "statement": "For all n, sampleTime period (n+1) − sampleTime period n = period; positivity gives strict monotonicity.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: period=1/4; samples 0,1,4.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W002",
+      "family": "Sampling & finite signals",
+      "title": "Floor clock conversion",
+      "declaration": "WaveLib.Sampling.secondsToIndex",
+      "module": "WaveLib.Seed.Sampling",
+      "description": "Floor sample index for a time t in seconds and rate in samples/second; signed times allowed.",
+      "statement": "For rate>0, (secondsToIndex rate t : ℝ)/rate ≤ t < ((secondsToIndex rate t : ℝ)+1)/rate.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Negative time −1/2 at rate 3.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W001"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W003",
+      "family": "Sampling & finite signals",
+      "title": "Delay composition",
+      "declaration": "WaveLib.Sampling.delay",
+      "module": "WaveLib.Seed.Sampling",
+      "description": "Zero-padded causal delay by d samples; x has real amplitude units.",
+      "statement": "delay a (delay b x) n = delay (a+b) x n for all natural indices.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: n<d and n=d; zero-delay.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W004",
+      "family": "Sampling & finite signals",
+      "title": "Decimation composition",
+      "declaration": "WaveLib.Sampling.decimate",
+      "module": "WaveLib.Seed.Sampling",
+      "description": "Subsequence indexed by factor and phase; meaningful clock decimation assumes factor>0.",
+      "statement": "decimate b q (decimate a p x) n = decimate (a*b) (a*q+p) x n.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Factors 2,3, phases 1,2.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W005",
+      "family": "Sampling & finite signals",
+      "title": "Recover inserted samples",
+      "declaration": "WaveLib.Sampling.zeroStuff",
+      "module": "WaveLib.Seed.Sampling",
+      "description": "Upsampling by zero insertion; intended factor>0, division uses Lean's total convention.",
+      "statement": "For factor>0, decimate factor 0 (zeroStuff factor x) n = x n.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: factor=2 and nonmultiple gives 0.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W004"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W006",
+      "family": "Sampling & finite signals",
+      "title": "Finite sample restriction",
+      "declaration": "WaveLib.Sampling.finiteSample",
+      "module": "WaveLib.Seed.Sampling",
+      "description": "A finite N-sample observation, preserving amplitude units.",
+      "statement": "For every x,y : ℕ → ℝ and i : Fin N, finiteSample (fun n => x n + y n) i = finiteSample x i + finiteSample y i.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: N=0 vacuity and N=1 identity.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W007",
+      "family": "Sampling & finite signals",
+      "title": "Finite extension round trip",
+      "declaration": "WaveLib.Sampling.zeroExtend",
+      "module": "WaveLib.Seed.Sampling",
+      "description": "Zero-extension beyond a finite observation.",
+      "statement": "finiteSample (zeroExtend x) i = x i for all i; outside N equals zero.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: N=0 all zero; N=2 boundary.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W006"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W008",
+      "family": "Sampling & finite signals",
+      "title": "Telescope finite increments",
+      "declaration": "WaveLib.Sampling.difference",
+      "module": "WaveLib.Seed.Sampling",
+      "description": "Forward amplitude increment per sample (not divided by sample period).",
+      "statement": "For N natural, ∑ n in range N, difference x n = x N − x 0.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Affine x n=n/2; N=4.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W009",
+      "family": "Sampling & finite signals",
+      "title": "Prefix difference",
+      "declaration": "WaveLib.Sampling.cumulative",
+      "module": "WaveLib.Seed.Sampling",
+      "description": "Prefix sum of amplitudes before N; multiply by a period for rectangular integration.",
+      "statement": "cumulative x (N+1) − cumulative x N = x N.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Empty prefix and first two entries.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W010",
+      "family": "Sampling & finite signals",
+      "title": "Interpolation stays inside endpoint range",
+      "declaration": "WaveLib.Sampling.linearHold",
+      "module": "WaveLib.Seed.Sampling",
+      "description": "Linear interpolation in the interval after n for dimensionless α ∈ [0,1].",
+      "statement": "For α∈[0,1], min(x n,x(n+1)) ≤ linearHold x n α ≤ max(...).",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Endpoints α=0,1 and midpoint.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W011",
+      "family": "Original mathematical waveforms",
+      "title": "Impulse mass",
+      "declaration": "WaveLib.Waveforms.unitImpulse",
+      "module": "WaveLib.Seed.Waveforms",
+      "description": "Dimensionless Kronecker impulse at sample index; abstract mathematical signal.",
+      "statement": "If index<N then cumulative (unitImpulse index) N = 1, otherwise 0.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Index 1, N=0,1,2.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W009"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W012",
+      "family": "Original mathematical waveforms",
+      "title": "Step discontinuity",
+      "declaration": "WaveLib.Waveforms.unitStep",
+      "module": "WaveLib.Seed.Waveforms",
+      "description": "Dimensionless delayed unit step.",
+      "statement": "For start>0, difference (unitStep start) n equals unitImpulse (start−1) n.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: start=1 and start=5.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W008",
+        "W011"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W013",
+      "family": "Original mathematical waveforms",
+      "title": "Rectangle from two steps",
+      "declaration": "WaveLib.Waveforms.rectPulse",
+      "module": "WaveLib.Seed.Waveforms",
+      "description": "Half-open rectangular pulse of width samples.",
+      "statement": "rectPulse start width n = unitStep start n − unitStep (start+width) n.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Width 0, start 2 width 3.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W012"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W014",
+      "family": "Original mathematical waveforms",
+      "title": "Constant ramp increment",
+      "declaration": "WaveLib.Waveforms.sampleRamp",
+      "module": "WaveLib.Seed.Waveforms",
+      "description": "Affine ramp in amplitude units; slope per sample.",
+      "statement": "difference (sampleRamp slope offset) n = slope.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Positive and negative slope.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W008"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W015",
+      "family": "Original mathematical waveforms",
+      "title": "Alternating peak",
+      "declaration": "WaveLib.Waveforms.alternatingSignal",
+      "module": "WaveLib.Seed.Waveforms",
+      "description": "Original two-sample alternating test sequence.",
+      "statement": "|alternatingSignal amplitude n| = |amplitude| and next sample is negation.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: n=0,1,2 and amplitude −2.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W016",
+      "family": "Original mathematical waveforms",
+      "title": "Sinusoid amplitude bound",
+      "declaration": "WaveLib.Waveforms.sineSample",
+      "module": "WaveLib.Seed.Waveforms",
+      "description": "Single analytic sinusoid; frequency in cycles/sample and phase in radians; not a song.",
+      "statement": "∀ n, |sineSample A f φ n| ≤ |A|.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Zero amplitude; f=0 phase π/2.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W017",
+      "family": "Original mathematical waveforms",
+      "title": "Quadrature identity",
+      "declaration": "WaveLib.Waveforms.cosineSample",
+      "module": "WaveLib.Seed.Waveforms",
+      "description": "Single analytic cosine; exact real mathematical test signal.",
+      "statement": "sineSample A f φ n ^2 + cosineSample A f φ n ^2 = A^2.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: f=0 φ=0 and φ=π/2.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W016"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W018",
+      "family": "Original mathematical waveforms",
+      "title": "Geometric recurrence",
+      "declaration": "WaveLib.Waveforms.exponentialDecay",
+      "module": "WaveLib.Seed.Waveforms",
+      "description": "Geometric decay envelope for |ratio|≤1; amplitude in sample units.",
+      "statement": "exponentialDecay A r (n+1) = r * exponentialDecay A r n.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: r=0, r=−1, n=0.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W019",
+      "family": "Original mathematical waveforms",
+      "title": "Periodic wrapping",
+      "declaration": "WaveLib.Waveforms.periodicIndex",
+      "module": "WaveLib.Seed.Waveforms",
+      "description": "Index in repeated sample cycle; intended period>0.",
+      "statement": "For period>0, periodicIndex period (n+period)=periodicIndex period n and result < period.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Period 1 and period 5.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W020",
+      "family": "Original mathematical waveforms",
+      "title": "Triangle support and peak",
+      "declaration": "WaveLib.Waveforms.trianglePulse",
+      "module": "WaveLib.Seed.Waveforms",
+      "description": "Dimensionless symmetric tent pulse, intended positive half-width.",
+      "statement": "For 0 < halfWidth, trianglePulse center halfWidth center = 1. If |(n : ℝ) − (center : ℝ)| ≥ (halfWidth : ℝ), then trianglePulse center halfWidth n = 0.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Width 2, center 3, n=1,2,3,4,5.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W021",
+      "family": "Norms, energy & error",
+      "title": "Finite L1 triangle inequality",
+      "declaration": "WaveLib.Metrics.sampleL1",
+      "module": "WaveLib.Seed.Metrics",
+      "description": "Finite sum of absolute amplitudes.",
+      "statement": "sampleL1 (fun i => x i+y i) ≤ sampleL1 x+sampleL1 y.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: N=0, signed two samples.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W022",
+      "family": "Norms, energy & error",
+      "title": "Energy definiteness",
+      "declaration": "WaveLib.Metrics.sampleEnergy",
+      "module": "WaveLib.Seed.Metrics",
+      "description": "Discrete squared-amplitude sum; physical energy needs time and impedance scaling.",
+      "statement": "sampleEnergy x ≥0 and sampleEnergy x=0 iff every x i=0.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Zero and (3,4).",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W023",
+      "family": "Norms, energy & error",
+      "title": "Mean-square homogeneity",
+      "declaration": "WaveLib.Metrics.meanSquare",
+      "module": "WaveLib.Seed.Metrics",
+      "description": "Average squared amplitude for N>0; empty signal convention zero.",
+      "statement": "meanSquare (fun i => a*x i) = a^2*meanSquare x.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: N=0, N=2 a=−2.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W022"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W024",
+      "family": "Norms, energy & error",
+      "title": "RMS squared recovers mean square",
+      "declaration": "WaveLib.Metrics.rmsAmplitude",
+      "module": "WaveLib.Seed.Metrics",
+      "description": "Root-mean-square amplitude; empty signal zero.",
+      "statement": "rmsAmplitude x ^2 = meanSquare x; show nonnegative first.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: N=0 and constant signal.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W023"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W025",
+      "family": "Norms, energy & error",
+      "title": "Integer peak bound",
+      "declaration": "WaveLib.Metrics.ceilingPeak",
+      "module": "WaveLib.Seed.Metrics",
+      "description": "An integer-ceiling upper bound on peak amplitude, conservative rather than exact; empty signal zero.",
+      "statement": "For every i : Fin N, |x i| ≤ ceilingPeak x. All-zero and empty signals have ceilingPeak 0. If N > 0, some i attains the largest absolute sample and 0 ≤ ceilingPeak x − |x i| < 1.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add regressions: empty and all-zero signals; maxima 1/3, 3/2, and an integral peak.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W026",
+      "family": "Norms, energy & error",
+      "title": "Mean translation",
+      "declaration": "WaveLib.Metrics.signedMean",
+      "module": "WaveLib.Seed.Metrics",
+      "description": "Arithmetic mean amplitude; N=0 convention zero.",
+      "statement": "If N>0, signedMean (fun i => x i+c) = signedMean x+c.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: N=0 shows why nonempty needed.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W027",
+      "family": "Norms, energy & error",
+      "title": "Centered energy decomposition",
+      "declaration": "WaveLib.Metrics.centeredEnergy",
+      "module": "WaveLib.Seed.Metrics",
+      "description": "Sum of squares of deviations from mean amplitude.",
+      "statement": "sampleEnergy x = centeredEnergy x + (N:ℝ)*(signedMean x)^2 for N>0.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Constant and symmetric pair.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W022",
+        "W026"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W028",
+      "family": "Norms, energy & error",
+      "title": "MSE symmetry and exactness",
+      "declaration": "WaveLib.Metrics.meanSquaredError",
+      "module": "WaveLib.Seed.Metrics",
+      "description": "Mean squared amplitude difference.",
+      "statement": "meanSquaredError x y = meanSquaredError y x, and MSE=0 iff x=y.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: N=0, unequal one-sample.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W023"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W029",
+      "family": "Norms, energy & error",
+      "title": "Peak to energy bound",
+      "declaration": "WaveLib.Metrics.peakWithin",
+      "module": "WaveLib.Seed.Metrics",
+      "description": "Pointwise finite peak envelope; signed bound allowed (nonnegative needed if nonempty).",
+      "statement": "If 0≤B and peakWithin x B, sampleEnergy x ≤ (N:ℝ)*B^2.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: N=0 and attaining constant signal.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W022"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W030",
+      "family": "Norms, energy & error",
+      "title": "Cauchy–Schwarz for sampled signals",
+      "declaration": "WaveLib.Metrics.crossInner",
+      "module": "WaveLib.Seed.Metrics",
+      "description": "Unnormalized real inner product of sample vectors.",
+      "statement": "crossInner x y ^2 ≤ sampleEnergy x*sampleEnergy y.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Orthogonal pair and proportional equality.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W022"
+      ],
+      "difficulty": "advanced",
+      "status": "open"
+    },
+    {
+      "id": "W031",
+      "family": "FIR & causal convolution",
+      "title": "FIR superposition",
+      "declaration": "WaveLib.FIR.tapOutput",
+      "module": "WaveLib.Seed.FIR",
+      "description": "Causal FIR output as weighted sum of delayed inputs; taps dimensionless if output and input units coincide.",
+      "statement": "tapOutput h (fun n => a*x n+b*y n) n = a*tapOutput h x n+b*tapOutput h y n.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: K=0; K=2 taps [1,−1].",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W003"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W032",
+      "family": "FIR & causal convolution",
+      "title": "Constant-input settled gain",
+      "declaration": "WaveLib.FIR.tapDCGain",
+      "module": "WaveLib.Seed.FIR",
+      "description": "DC gain is the sum of FIR taps.",
+      "statement": "If K ≤ n+1 (including K=0), tapOutput h (fun _ => c) n = c * tapDCGain h.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add regressions: K=0 at n=0 and two taps [1/2,1/2] settling already at n=1.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W031"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W033",
+      "family": "FIR & causal convolution",
+      "title": "FIR peak bound",
+      "declaration": "WaveLib.FIR.tapBudget",
+      "module": "WaveLib.Seed.FIR",
+      "description": "Absolute FIR tap budget, dimensionless gain bound.",
+      "statement": "For B ≥ 0 and every input sample |x n| ≤ B, |tapOutput h x n| ≤ tapBudget h * B. For every n with K ≤ n+1, there exists an input x with all samples bounded by B attaining this bound at n (align the signs of x(n−i) with taps h i).",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add regressions: signed taps [1,−1], sign-aligned input at n=1; B=0 and empty taps.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W031"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W034",
+      "family": "FIR & causal convolution",
+      "title": "Causal convolution commutes",
+      "declaration": "WaveLib.FIR.prefixConvolution",
+      "module": "WaveLib.Seed.FIR",
+      "description": "Exact causal finite-prefix convolution of two real sequences.",
+      "statement": "prefixConvolution h x n = prefixConvolution x h n for every n.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: n=0 and n=3 pulse pair.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "advanced",
+      "status": "open"
+    },
+    {
+      "id": "W035",
+      "family": "FIR & causal convolution",
+      "title": "Moving average peak contract",
+      "declaration": "WaveLib.FIR.movingAverage",
+      "module": "WaveLib.Seed.FIR",
+      "description": "Trailing moving average with zero-padding; width zero follows field division convention.",
+      "statement": "If width>0, 0≤B and ∀n |x n|≤B, then |movingAverage width x n|≤B.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: width=1 identity, early transient.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W003"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W036",
+      "family": "FIR & causal convolution",
+      "title": "Moving-sum update",
+      "declaration": "WaveLib.FIR.movingSum",
+      "module": "WaveLib.Seed.FIR",
+      "description": "Trailing running sum with zero-padding.",
+      "statement": "For width>0, movingSum width x (n+1) = movingSum width x n + x(n+1) − delay width x (n+1).",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: width 1 and boundary n+1<width.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W003"
+      ],
+      "difficulty": "advanced",
+      "status": "open"
+    },
+    {
+      "id": "W037",
+      "family": "FIR & causal convolution",
+      "title": "Two-tap DC cancellation",
+      "declaration": "WaveLib.FIR.twoTapDifference",
+      "module": "WaveLib.Seed.FIR",
+      "description": "Comb difference filter with causal zero-padding.",
+      "statement": "For constant x=c and n≥lag, twoTapDifference lag x n=0.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: lag=0 gives zero; early step transient.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W003"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W038",
+      "family": "FIR & causal convolution",
+      "title": "Exact echo peak certificate",
+      "declaration": "WaveLib.FIR.echoMix",
+      "module": "WaveLib.Seed.FIR",
+      "description": "Direct plus one delayed signal path; gains dimensionless.",
+      "statement": "If |x n|≤B for every n and B≥0, |echoMix direct echo lag x n|≤(|direct|+|echo|)B.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: lag=0; opposite signed gains.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W003"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W039",
+      "family": "FIR & causal convolution",
+      "title": "Crossfade preserves common envelope",
+      "declaration": "WaveLib.FIR.linearCrossfade",
+      "module": "WaveLib.Seed.FIR",
+      "description": "Convex mixing of two equal-unit sequences when weight∈[0,1].",
+      "statement": "If weight∈[0,1] and both inputs pointwise within ±B, output within ±B.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: weight 0,1,1/2.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W040",
+      "family": "FIR & causal convolution",
+      "title": "Autocorrelation at zero",
+      "declaration": "WaveLib.FIR.firAutocorrelation",
+      "module": "WaveLib.Seed.FIR",
+      "description": "Nonnegative-lag autocorrelation of finite FIR taps.",
+      "statement": "firAutocorrelation h 0 equals WaveLib.Metrics.sampleEnergy h, and vanishes for lag≥K.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: K=2 taps [1,2]; lag 0,1,2.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W007",
+        "W022"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W041",
+      "family": "IIR & recurrence",
+      "title": "Real one-pole invariant",
+      "declaration": "WaveLib.Recurrence.realOnePole",
+      "module": "WaveLib.Seed.Recurrence",
+      "description": "Real scalar first-order recurrence, with input x n advancing the state.",
+      "statement": "If |a|B+M≤B, |initial|≤B and |x n|≤M then all output states stay within ±B.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: a=4/5, M=1/10, B=1/2; compare existing rational theorem.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W042",
+      "family": "IIR & recurrence",
+      "title": "DC fixed point",
+      "declaration": "WaveLib.Recurrence.onePoleDCGain",
+      "module": "WaveLib.Seed.Recurrence",
+      "description": "Steady gain for constant input, meaningful for a≠1 and convergent when |a|<1.",
+      "statement": "If a≠1, a*(onePoleDCGain a*c)+c = onePoleDCGain a*c.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: a=0; a=1 excluded.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W043",
+      "family": "IIR & recurrence",
+      "title": "Sensitivity to initial state",
+      "declaration": "WaveLib.Recurrence.onePoleTail",
+      "module": "WaveLib.Seed.Recurrence",
+      "description": "Homogeneous perturbation propagation after n recurrence steps.",
+      "statement": "realOnePole a x u n − realOnePole a x v n = onePoleTail a n*(u−v).",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: a=−1/2; n=0.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W041"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W044",
+      "family": "IIR & recurrence",
+      "title": "Envelope invariance",
+      "declaration": "WaveLib.Recurrence.onePoleEnvelope",
+      "module": "WaveLib.Seed.Recurrence",
+      "description": "BIBO envelope for |a|<1 and bound≥0.",
+      "statement": "If |a|<1 and M≥0, |a|*onePoleEnvelope a M+M=onePoleEnvelope a M.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: a=−4/5 and zero bound.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W041"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W045",
+      "family": "IIR & recurrence",
+      "title": "Two-state difference contraction",
+      "declaration": "WaveLib.Recurrence.twoStateStep",
+      "module": "WaveLib.Seed.Recurrence",
+      "description": "Two-component linear state update with scalar additive input into first component.",
+      "statement": "If both row absolute sums≤q, 0≤q, then common-input state differences in max norm contract by ≤q.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Identity; coupled row sum 1/2.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W046",
+      "family": "IIR & recurrence",
+      "title": "Second-order update identity",
+      "declaration": "WaveLib.Recurrence.secondOrder",
+      "module": "WaveLib.Seed.Recurrence",
+      "description": "Paired state of second-order recurrence: current and preceding outputs.",
+      "statement": "First component at n+1 equals a*current+b*previous+x n; second equals current.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: a=0,b=1, x=0 alternation.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W045"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W047",
+      "family": "IIR & recurrence",
+      "title": "Zero residual identifies recurrence",
+      "declaration": "WaveLib.Recurrence.feedbackResidual",
+      "module": "WaveLib.Seed.Recurrence",
+      "description": "Equation residual of candidate sequence in amplitude units.",
+      "statement": "If y 0=initial and feedbackResidual a x y n=0 ∀n then y n=realOnePole a x initial n.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Incorrect y at sample 1 creates nonzero residual.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W041"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W048",
+      "family": "IIR & recurrence",
+      "title": "Gain margin implies no clipping",
+      "declaration": "WaveLib.Recurrence.clippingMargin",
+      "module": "WaveLib.Seed.Recurrence",
+      "description": "Remaining normalized full-scale headroom given peak bound.",
+      "statement": "If 0≤bound, |x|≤bound and clippingMargin bound gain≥0 then |gain*x|≤1.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: gain negative and equality.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W049",
+      "family": "IIR & recurrence",
+      "title": "Accumulated slew bounds finite drift",
+      "declaration": "WaveLib.Recurrence.slewBound",
+      "module": "WaveLib.Seed.Recurrence",
+      "description": "Absolute per-sample amplitude change.",
+      "statement": "If ∀n slewBound x n≤D then |x N−x 0|≤(N:ℝ)*D.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Ramp equality and N=0.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W050",
+      "family": "IIR & recurrence",
+      "title": "Passivity of damped scalar step",
+      "declaration": "WaveLib.Recurrence.recurrenceEnergyLeak",
+      "module": "WaveLib.Seed.Recurrence",
+      "description": "Squared-amplitude energy reduction of a homogeneous recurrence step.",
+      "statement": "If |a|≤1 then recurrenceEnergyLeak a y≥0; equality iff y=0 or |a|=1.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: a=−1, a=0, y=2.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W051",
+      "family": "Frequency & phase",
+      "title": "Normalize angular frequency",
+      "declaration": "WaveLib.Frequency.angularFrequency",
+      "module": "WaveLib.Seed.Frequency",
+      "description": "Angular frequency in radians/sample.",
+      "statement": "For f≥0, angularFrequency f≥0, and angularFrequency (a+b)=angularFrequency a+angularFrequency b.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: f=0 and Nyquist 1/2.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W052",
+      "family": "Frequency & phase",
+      "title": "Band-edge rate inequality",
+      "declaration": "WaveLib.Frequency.nyquistRate",
+      "module": "WaveLib.Seed.Frequency",
+      "description": "Nyquist minimum ideal sample rate for a band edge in Hz; not itself a reconstruction guarantee.",
+      "statement": "For B ≥ 0 and sampleRate ≥ nyquistRate B, B ≤ sampleRate / 2. This is the algebraic band-edge cutoff only, not a proof of reconstruction, aliasing avoidance, or channel capacity.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: B=0 and equality.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W053",
+      "family": "Frequency & phase",
+      "title": "Frequency conversion scaling",
+      "declaration": "WaveLib.Frequency.frequencyHz",
+      "module": "WaveLib.Seed.Frequency",
+      "description": "Analog frequency units (Hz) corresponding to normalized digital frequency at given sample rate.",
+      "statement": "For sampleRate>0, frequencyHz sampleRate f / sampleRate=f.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: 48 kHz and f=1/4.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W054",
+      "family": "Frequency & phase",
+      "title": "Constant phase increment",
+      "declaration": "WaveLib.Frequency.phaseAdvance",
+      "module": "WaveLib.Seed.Frequency",
+      "description": "Unwrapped phase in radians at natural sample n.",
+      "statement": "phaseAdvance f φ (n+1)−phaseAdvance f φ n=angularFrequency f.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: f=0, f=1/4.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W051"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W055",
+      "family": "Frequency & phase",
+      "title": "Unit phasor magnitude",
+      "declaration": "WaveLib.Frequency.phasor",
+      "module": "WaveLib.Seed.Frequency",
+      "description": "Complex unit-circle sample at angular frequency rad/sample.",
+      "statement": "‖phasor ω n‖=1 and phasor ω (a+b)=phasor ω a*phasor ω b.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: ω=0 and n=0.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W056",
+      "family": "Frequency & phase",
+      "title": "Response at DC",
+      "declaration": "WaveLib.Frequency.firResponse",
+      "module": "WaveLib.Seed.Frequency",
+      "description": "Complex FIR frequency response at angular frequency ω.",
+      "statement": "firResponse h 0 = (WaveLib.FIR.tapDCGain h : ℂ) and magnitude≤tapBudget h.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: K=0; signed taps [1,−1].",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W032",
+        "W033",
+        "W055"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W057",
+      "family": "Frequency & phase",
+      "title": "Unit-circle denominator lower bound",
+      "declaration": "WaveLib.Frequency.onePoleDenominator",
+      "module": "WaveLib.Seed.Frequency",
+      "description": "Frequency-domain denominator of scalar feedback filter.",
+      "statement": "If |a|<1, ‖onePoleDenominator a ω‖≥1−|a|>0.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: a=0; ω=0, a∈[0,1).",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W055"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W058",
+      "family": "Frequency & phase",
+      "title": "Frequency envelope for stable pole",
+      "declaration": "WaveLib.Frequency.iirResponse",
+      "module": "WaveLib.Seed.Frequency",
+      "description": "Ideal normalized scalar feedback response; zero denominator uses totalized division, intended |a|<1.",
+      "statement": "If |a|<1, ‖iirResponse a ω‖ ≤ 1/(1−|a|).",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: a=0 and positive a at DC equality.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W057"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W059",
+      "family": "Frequency & phase",
+      "title": "Unwrapped phase Lipschitz",
+      "declaration": "WaveLib.Frequency.phaseOffsetDistance",
+      "module": "WaveLib.Seed.Frequency",
+      "description": "Absolute unwrapped phase mismatch in radians, not a circular metric.",
+      "statement": "|Real.sin p−Real.sin q|≤phaseOffsetDistance p q.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: p=q and p=0,q=π/2.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "advanced",
+      "status": "open"
+    },
+    {
+      "id": "W060",
+      "family": "Frequency & phase",
+      "title": "Decibel product identity",
+      "declaration": "WaveLib.Frequency.powerRatioDb",
+      "module": "WaveLib.Seed.Frequency",
+      "description": "Decibel level for positive dimensionless power ratio; nonpositive inputs outside physical domain.",
+      "statement": "For a,b>0, powerRatioDb (a*b)=powerRatioDb a+powerRatioDb b.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: ratio 1, 10, 100.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W061",
+      "family": "Windows & spectral representation",
+      "title": "Rectangular gain",
+      "declaration": "WaveLib.Spectrum.rectWindow",
+      "module": "WaveLib.Seed.Spectrum",
+      "description": "Dimensionless rectangular window on the finite observation.",
+      "statement": "For N>0, the mean window weight equals 1.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: N=1; N=0 excluded.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W062",
+      "family": "Windows & spectral representation",
+      "title": "Hann range and endpoints",
+      "declaration": "WaveLib.Spectrum.hannWindow",
+      "module": "WaveLib.Seed.Spectrum",
+      "description": "Symmetric Hann weight on N≥2 samples; smaller cases use totalized division.",
+      "statement": "For N≥2, 0≤hannWindow i≤1, and first and last weights are zero.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: N=2 both zero; N=3 center one.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W063",
+      "family": "Windows & spectral representation",
+      "title": "Hamming weight lower bound",
+      "declaration": "WaveLib.Spectrum.hammingWindow",
+      "module": "WaveLib.Seed.Spectrum",
+      "description": "Symmetric Hamming weight on N≥2 samples.",
+      "statement": "For every i, 2/25≤hammingWindow i≤1.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: N=3 endpoints 2/25, center 1.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W064",
+      "family": "Windows & spectral representation",
+      "title": "Window energy contraction",
+      "declaration": "WaveLib.Spectrum.applyWindow",
+      "module": "WaveLib.Seed.Spectrum",
+      "description": "Pointwise multiplication by dimensionless window.",
+      "statement": "If ∀i |w i|≤1 then sampleEnergy (applyWindow w x)≤sampleEnergy x.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Rectangular equality; all-zero window.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W022"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W065",
+      "family": "Windows & spectral representation",
+      "title": "DC normalization",
+      "declaration": "WaveLib.Spectrum.coherentGain",
+      "module": "WaveLib.Seed.Spectrum",
+      "description": "Average window amplitude gain; N>0 for physical interpretation.",
+      "statement": "For N>0 and coherentGain w≠0, coherentGain (fun i=>w i/coherentGain w)=1.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Rectangular window; zero window rejected.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W066",
+      "family": "Windows & spectral representation",
+      "title": "Coherent gain squared bounded by energy gain",
+      "declaration": "WaveLib.Spectrum.windowEnergyGain",
+      "module": "WaveLib.Seed.Spectrum",
+      "description": "Mean squared window weight, dimensionless.",
+      "statement": "For N>0, coherentGain w ^2 ≤ windowEnergyGain w.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Constant weights equality; signed pair.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W065"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W067",
+      "family": "Windows & spectral representation",
+      "title": "DFT linearity",
+      "declaration": "WaveLib.Spectrum.dftBin",
+      "module": "WaveLib.Seed.Spectrum",
+      "description": "Unnormalized discrete Fourier transform coefficient of a complex finite signal.",
+      "statement": "For complex a,b and vectors x,y, dftBin (fun i=>a*x i+b*y i) k=a*dftBin x k+b*dftBin y k.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: N=1 identity and N=2 manual example.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W055"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W068",
+      "family": "Windows & spectral representation",
+      "title": "DFT inverse theorem",
+      "declaration": "WaveLib.Spectrum.idftBin",
+      "module": "WaveLib.Seed.Spectrum",
+      "description": "Inverse DFT normalization; index implies nonempty N.",
+      "statement": "idftBin (dftBin x) i=x i for all finite vectors; derive roots-of-unity orthogonality from Mathlib.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: N=1,2,3 exact vector; swapped sign mutation.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W067"
+      ],
+      "difficulty": "advanced",
+      "status": "open"
+    },
+    {
+      "id": "W069",
+      "family": "Windows & spectral representation",
+      "title": "Bin energy multiplication",
+      "declaration": "WaveLib.Spectrum.binEnergy",
+      "module": "WaveLib.Seed.Spectrum",
+      "description": "Squared modulus of a single complex spectral coefficient.",
+      "statement": "binEnergy (z*w)=binEnergy z*binEnergy w; nonnegative.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: z=1+i,w=2.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W070",
+      "family": "Windows & spectral representation",
+      "title": "Centroid support interval",
+      "declaration": "WaveLib.Spectrum.spectralCentroid",
+      "module": "WaveLib.Seed.Spectrum",
+      "description": "Power-weighted nonnegative bin-index centroid in Hz; meaningful for nonzero spectrum and nonnegative spacing.",
+      "statement": "For N > 0, spacingHz ≥ 0, and 0 < ∑ k : Fin N, binEnergy (X k), the spectralCentroid lies in [0, ((N : ℝ)−1)*spacingHz].",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add regressions: single active bin, two equally weighted bins, and exclusion of all-zero or empty spectrum.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W069"
+      ],
+      "difficulty": "advanced",
+      "status": "open"
+    },
+    {
+      "id": "W071",
+      "family": "Quantization & finite precision",
+      "title": "Nearest index interval",
+      "declaration": "WaveLib.Quantization.quantizerIndex",
+      "module": "WaveLib.Seed.Quantization",
+      "description": "Nearest-level integer index for positive amplitude step, ties toward positive infinity.",
+      "statement": "For step>0, k=quantizerIndex step x satisfies k−1/2≤x/step<k+1/2.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: x=±step/2 tie policy.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W072",
+      "family": "Quantization & finite precision",
+      "title": "Uniform rounding error",
+      "declaration": "WaveLib.Quantization.quantizedValue",
+      "module": "WaveLib.Seed.Quantization",
+      "description": "Exact nearest uniform amplitude level for positive quantizer step.",
+      "statement": "For step>0, |quantizedValue step x−x|≤step/2, and bound attained at a half-step.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Both signs of half-step; step=0 outside domain.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W071"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W073",
+      "family": "Quantization & finite precision",
+      "title": "Integer-grid exactness",
+      "declaration": "WaveLib.Quantization.quantizationError",
+      "module": "WaveLib.Seed.Quantization",
+      "description": "Signed uniform quantization error in amplitude units.",
+      "statement": "For step>0 and k:ℤ, quantizationError step ((k:ℝ)*step)=0.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: k=−3,0,7.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W072"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W074",
+      "family": "Quantization & finite precision",
+      "title": "Clipping enclosure and idempotence",
+      "declaration": "WaveLib.Quantization.saturatingClip",
+      "module": "WaveLib.Seed.Quantization",
+      "description": "Symmetric hard clipping to ±limit when limit≥0.",
+      "statement": "For limit≥0, |saturatingClip limit x|≤limit and clip twice equals clip once.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: x beyond both limits, limit 0.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W075",
+      "family": "Quantization & finite precision",
+      "title": "Clipped quantizer combined error bound",
+      "declaration": "WaveLib.Quantization.clippedQuantizer",
+      "module": "WaveLib.Seed.Quantization",
+      "description": "Uniform quantization after clipping; quantizer may exceed clip limit if limit not grid aligned.",
+      "statement": "If step>0 and limit≥0, |clippedQuantizer step limit x−x| ≤ step/2 + max 0 (|x|−limit).",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Clipped large input; half-step attained.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W072",
+        "W074"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W076",
+      "family": "Quantization & finite precision",
+      "title": "Bit-depth doubling",
+      "declaration": "WaveLib.Quantization.uniformLevels",
+      "module": "WaveLib.Seed.Quantization",
+      "description": "Number of ideal unsigned codes available at given bit depth.",
+      "statement": "uniformLevels (bits+1)=2*uniformLevels bits and always positive.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: bits 0,8,16.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W077",
+      "family": "Quantization & finite precision",
+      "title": "Finer positive bit-depth spacing",
+      "declaration": "WaveLib.Quantization.unsignedStep",
+      "module": "WaveLib.Seed.Quantization",
+      "description": "Spacing for equally spaced levels including both endpoints; bits>0, range≥0.",
+      "statement": "If bits>0 and range>0, unsignedStep range (bits+1)<unsignedStep range bits.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: bits 1,2 range 1; bits=0 excluded.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W076"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W078",
+      "family": "Quantization & finite precision",
+      "title": "Exact excess clipping loss",
+      "declaration": "WaveLib.Quantization.saturationLoss",
+      "module": "WaveLib.Seed.Quantization",
+      "description": "Absolute amplitude discarded by clipping.",
+      "statement": "For limit≥0, saturationLoss limit x=max 0 (|x|−limit).",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Inside, boundary, outside, negative input.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W074"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W079",
+      "family": "Quantization & finite precision",
+      "title": "Finite quantization energy guarantee",
+      "declaration": "WaveLib.Quantization.quantizerNoiseEnergyBound",
+      "module": "WaveLib.Seed.Quantization",
+      "description": "Worst-case squared-amplitude budget for N rounded samples; not stochastic quantization noise law.",
+      "statement": "For step>0, sampleEnergy (fun i=>quantizationError step (x i))≤quantizerNoiseEnergyBound step N.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: All samples at half-step attain bound.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W072",
+        "W022"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W080",
+      "family": "Quantization & finite precision",
+      "title": "Additive fixed-point decode",
+      "declaration": "WaveLib.Quantization.mantissaGrid",
+      "module": "WaveLib.Seed.Quantization",
+      "description": "Exact signed fixed-point code conversion; no overflow modeled.",
+      "statement": "For b : ℕ and k,l : ℤ, mantissaGrid b (k+l) = mantissaGrid b k + mantissaGrid b l; mantissaGrid b (k+1) − mantissaGrid b k = 1/(2:ℝ)^b.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Negative code, b=0, b=3.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W081",
+      "family": "Channel, noise & link bounds",
+      "title": "Additive channel peak",
+      "declaration": "WaveLib.Channels.additiveChannel",
+      "module": "WaveLib.Seed.Channels",
+      "description": "Scalar additive-noise channel, gain dimensionless; signal/noise share amplitude units.",
+      "statement": "If |x n|≤B and |noise n|≤M for all n, output magnitude≤|gain|B+M.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Negative gain and adversarial noise attain.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W082",
+      "family": "Channel, noise & link bounds",
+      "title": "Noise recovery identity",
+      "declaration": "WaveLib.Channels.channelResidual",
+      "module": "WaveLib.Seed.Channels",
+      "description": "Inferred noise sample of a linear additive channel.",
+      "statement": "channelResidual gain x (additiveChannel gain x noise) n=noise n.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: gain zero and negative gain.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W081"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W083",
+      "family": "Channel, noise & link bounds",
+      "title": "Budget monotonicity",
+      "declaration": "WaveLib.Channels.noiseBudget",
+      "module": "WaveLib.Seed.Channels",
+      "description": "Worst-case additive-channel output amplitude budget.",
+      "statement": "For inputBound≤B' and noiseBound≤M', noiseBudget gain inputBound noiseBound≤noiseBudget gain B' M'.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: gain=0; negative gain.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W084",
+      "family": "Channel, noise & link bounds",
+      "title": "Positive power ratio comparison",
+      "declaration": "WaveLib.Channels.signalPowerRatio",
+      "module": "WaveLib.Seed.Channels",
+      "description": "Dimensionless signal-to-noise power ratio; requires noisePower>0 for physical interpretation.",
+      "statement": "If signal≥0 and 0<noise₁≤noise₂, ratio(signal,noise₂)≤ratio(signal,noise₁).",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Zero signal and equal noise.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W085",
+      "family": "Channel, noise & link bounds",
+      "title": "Link threshold equivalence",
+      "declaration": "WaveLib.Channels.linkMarginDb",
+      "module": "WaveLib.Seed.Channels",
+      "description": "Received-level margin in decibels; all quantities on compatible dB reference.",
+      "statement": "linkMarginDb tx gain loss sensitivity≥0 iff tx+gain−loss≥sensitivity.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Exact threshold and deficit.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W086",
+      "family": "Channel, noise & link bounds",
+      "title": "Multipath peak guarantee",
+      "declaration": "WaveLib.Channels.multipathChannel",
+      "module": "WaveLib.Seed.Channels",
+      "description": "Finite echo paths with arbitrary natural delays and real gains.",
+      "statement": "If B≥0 and |x n|≤B for all n, |multipathChannel gains lags x n|≤tapBudget gains*B.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Two same-delay gains can cancel; no path case.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W003",
+        "W033"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W087",
+      "family": "Channel, noise & link bounds",
+      "title": "Product gain equality",
+      "declaration": "WaveLib.Channels.worstGainProduct",
+      "module": "WaveLib.Seed.Channels",
+      "description": "Absolute product of scalar cascade gains.",
+      "statement": "|∏ i,gains i|=worstGainProduct gains; empty product one.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Signed gains [−2,3].",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W088",
+      "family": "Channel, noise & link bounds",
+      "title": "Bandwidth monotonicity under flat density",
+      "declaration": "WaveLib.Channels.whiteNoiseTarget",
+      "module": "WaveLib.Seed.Channels",
+      "description": "Ideal flat noise power-density times bandwidth; units power/Hz × Hz.",
+      "statement": "For density≥0 and bandwidth₁≤bandwidth₂, target noise power nondecreases.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Zero density; bandwidth 1,2.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W089",
+      "family": "Channel, noise & link bounds",
+      "title": "Relative error scale invariance",
+      "declaration": "WaveLib.Channels.relativeAmplitudeError",
+      "module": "WaveLib.Seed.Channels",
+      "description": "Dimensionless relative amplitude error, meaningful for nonzero reference.",
+      "statement": "For reference≠0 and c≠0, relativeAmplitudeError (c*actual) (c*reference)=relativeAmplitudeError actual reference.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Negative scale and exact equality.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W090",
+      "family": "Channel, noise & link bounds",
+      "title": "Monotone success threshold",
+      "declaration": "WaveLib.Channels.channelReliability",
+      "module": "WaveLib.Seed.Channels",
+      "description": "Scalar threshold success predicate; not empirical probability.",
+      "statement": "If required₁≤required₂ and channelReliability required₂ actual then channelReliability required₁ actual.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Equal threshold passes; below fails.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W091",
+      "family": "Cascades & verification contracts",
+      "title": "Gain contract composition",
+      "declaration": "WaveLib.Verification.gainContract",
+      "module": "WaveLib.Seed.Verification",
+      "description": "Universal peak gain contract for equal-unit discrete real signal transformation.",
+      "statement": "If A and B satisfy nonnegative gains a,b, gainContract (fun x=>B(A x)) (b*a).",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Identity and scalar gain; incompatible negative bound.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "advanced",
+      "status": "open"
+    },
+    {
+      "id": "W092",
+      "family": "Cascades & verification contracts",
+      "title": "Causal composition",
+      "declaration": "WaveLib.Verification.causalContract",
+      "module": "WaveLib.Seed.Verification",
+      "description": "Causality from agreement of input prefixes through output sample n.",
+      "statement": "If causalContract A and B, causalContract (fun x=>B(A x)).",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: delay causal; look-ahead x(n+1) falsifier.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W093",
+      "family": "Cascades & verification contracts",
+      "title": "FIR shift equivariance",
+      "declaration": "WaveLib.Verification.timeInvariantContract",
+      "module": "WaveLib.Seed.Verification",
+      "description": "Causal zero-padded shift-equivariance contract on a natural-time origin.",
+      "statement": "For fixed h, timeInvariantContract (fun x=>WaveLib.FIR.tapOutput h x).",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Empty taps and nonzero initial IIR counterexample.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W003",
+        "W031"
+      ],
+      "difficulty": "advanced",
+      "status": "open"
+    },
+    {
+      "id": "W094",
+      "family": "Cascades & verification contracts",
+      "title": "Composition of linear signal contracts",
+      "declaration": "WaveLib.Verification.linearContract",
+      "module": "WaveLib.Seed.Verification",
+      "description": "Real linear signal transformer contract (pointwise).",
+      "statement": "If linearContract A and B, linearContract (fun x=>B(A x)).",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Scalar gain; hard clipping counterexample.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W095",
+      "family": "Cascades & verification contracts",
+      "title": "Cascade concatenation law",
+      "declaration": "WaveLib.Verification.cascade",
+      "module": "WaveLib.Seed.Verification",
+      "description": "Serial application of finite list of transformers in listed order.",
+      "statement": "cascade (A++B) x = cascade B (cascade A x).",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Empty list and two noncommuting stages.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "W096",
+      "family": "Cascades & verification contracts",
+      "title": "Cascade gain certificate",
+      "declaration": "WaveLib.Verification.cascadeBudget",
+      "module": "WaveLib.Seed.Verification",
+      "description": "Product of certified nonnegative peak gains across a serial pipeline.",
+      "statement": "For equally long paired stages/gains, each gain≥0 and each gainContract stage gain, gainContract (cascade stages) (cascadeBudget gains).",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Empty pipeline and one scalar zero gain.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W091",
+        "W095"
+      ],
+      "difficulty": "advanced",
+      "status": "open"
+    },
+    {
+      "id": "W097",
+      "family": "Cascades & verification contracts",
+      "title": "Serial delay accumulation",
+      "declaration": "WaveLib.Verification.latencyBudget",
+      "module": "WaveLib.Seed.Verification",
+      "description": "Total serial latency in samples for aligned fixed delays.",
+      "statement": "cascade of functions delay d for d in latencies equals delay (latencyBudget latencies) pointwise.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Empty list; two delays 2 and 3.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W003",
+        "W095"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W098",
+      "family": "Cascades & verification contracts",
+      "title": "Error contract triangle",
+      "declaration": "WaveLib.Verification.errorContract",
+      "module": "WaveLib.Seed.Verification",
+      "description": "Uniform additive amplitude-error contract for all input sequences.",
+      "statement": "If errorContract A B ε and errorContract B C δ then errorContract A C (ε+δ).",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Constant errors attaining sum; identical transforms.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "W099",
+      "family": "Cascades & verification contracts",
+      "title": "Composed representation error",
+      "declaration": "WaveLib.Verification.lipschitzContract",
+      "module": "WaveLib.Seed.Verification",
+      "description": "Uniform peak Lipschitz gain for input perturbations (not merely zero-input gain).",
+      "statement": "Given errorContract A A' ε, lipschitzContract B g, and 0≤ε, errorContract (fun x=>B(A x)) (fun x=>B(A' x)) (g*ε).",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: B scalar gain; g=0; negative ε excluded.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W098"
+      ],
+      "difficulty": "advanced",
+      "status": "open"
+    },
+    {
+      "id": "W100",
+      "family": "Cascades & verification contracts",
+      "title": "Pipeline safety from verified gain budgets",
+      "declaration": "WaveLib.Verification.safePipeline",
+      "module": "WaveLib.Seed.Verification",
+      "description": "Universal end-to-end peak safety for explicitly modeled exact samples.",
+      "statement": "If inputLimit≥0 and gainContract (cascade stages) G with G*inputLimit≤outputLimit, then safePipeline stages inputLimit outputLimit.",
+      "acceptance": [
+        "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
+        "Add a regression: Full-scale zero and exact boundary; no intersample or hardware claim.",
+        "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
+      ],
+      "dependencies": [
+        "W091",
+        "W095",
+        "W096"
+      ],
+      "difficulty": "advanced",
+      "status": "open"
+    }
+  ]
+}

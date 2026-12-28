@@ -2,6 +2,7 @@
 name: Lean proof
 on:
   push:
+    branches: [main]
     paths: ['**/*.lean', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/lean.yml']
   pull_request:
     paths: ['**/*.lean', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/lean.yml']
@@ -15,10 +16,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Install pinned toolchain
         run: |
           set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           git rev-parse HEAD
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
@@ -26,10 +29,24 @@ jobs:
         run: |
           set -euxo pipefail
           lake update
+          python3 - <<'PY'
+          import json
+          receipt=next(r for r in json.load(open('docs/receipts.json'))['receipts']
+                       if r.get('externalDependencyPins'))
+          pins=receipt['externalDependencyPins']
+          expected={'mathlib':pins['mathlib'], **{p['name']:p['rev'] for p in pins['transitive']}}
+          packages=json.load(open('lake-manifest.json'))['packages']
+          actual={p['name']:p['rev'] for p in packages}
+          assert len(packages)==len(expected) and actual==expected,(actual,expected)
+          print('Pinned dependency closure matched')
+          PY
           lake exe cache get
-          lake build WaveLib.OnePole WaveLib
+          lake build WaveLib.OnePole WaveLib WaveLib.Seed.Regression
           lake env lean -DwarningAsError=true WaveLib/OnePole.lean
-          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean; then exit 1; fi
+          for source in WaveLib/Seed/*.lean; do
+            lake env lean -DwarningAsError=true "$source"
+          done
+          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean WaveLib/Seed/*.lean; then exit 1; fi
       - name: Named axiom audit and independent kernel replay
         run: |
           set -euxo pipefail
@@ -43,13 +60,25 @@ jobs:
           #print axioms fourFifths_peak
           #print axioms fourFifths_gain_two
           LEAN
+          python3 - <<'PY'
+          import json
+          tasks=json.load(open('docs/tasks.json'))['tasks']
+          assert len(tasks)==100 and len({t['declaration'] for t in tasks})==100
+          with open('/tmp/WaveLibAudit.lean','a') as f:
+              for t in tasks:
+                  f.write('#print axioms '+t['declaration']+'\n')
+          PY
           lake env lean -DwarningAsError=true /tmp/WaveLibAudit.lean | tee audit.log
           python3 - <<'PY'
           import re
           rows=re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",open("audit.log").read())
-          assert len(rows)==6,rows
+          assert len(rows)==106,rows
           for n,a in rows:
               assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
           PY
           # The umbrella only re-exports modules; replay every theorem-bearing module.
           lake env leanchecker --verbose WaveLib.OnePole
+          for source in WaveLib/Seed/*.lean; do
+            module="${source%.lean}"
+            lake env leanchecker --verbose "${module//\//.}"
+          done
