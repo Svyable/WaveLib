@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: 0BSD -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echo desk · WaveLib W086</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101d26;color:#f6f2dd;font:16px/1.5 system-ui}main{margin:auto;max-width:1030px;padding:clamp(16px,4vw,48px)}nav,.line,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}nav,small,summary,a{color:#87e5d1}nav,small{font:600 13px monospace;letter-spacing:.07em}h1{font-size:clamp(35px,6vw,62px);letter-spacing:-.055em;line-height:1.06;margin:.7em 0 .25em}p{max-width:66ch;color:#c3d3d8}section{display:grid;grid-template-columns:2fr 3fr;gap:16px;margin:24px 0}article,aside{border-radius:18px;padding:clamp(16px,2.4vw,28px);background:#213644;min-width:0}aside{background:#f3f1df;color:#142936}label,.line{font-size:14px}.row>*{min-width:0;flex:1}input,button{padding:9px;border:1px solid #65818d;border-radius:7px;background:#112631;color:inherit;font:inherit}input{width:100%;margin:4px 0;font-size:16px}button{cursor:pointer;font-size:14px;margin:5px 2px}button:hover,button:focus{background:#325564}button.remove{flex:0 0 38px}hr{border:0;border-top:1px solid #80949766;margin:18px 0}strong{display:block;font-size:clamp(26px,4vw,46px);font-weight:650;letter-spacing:-.045em;overflow-wrap:anywhere}#status{font-weight:700;color:#006453}#status.hot{color:#a23512}#bars{margin-top:14px}.track{height:12px;background:#dcdccf;margin:5px 0 15px}.track div{height:100%;background:#167868}.track:first-of-type div{background:#8e999d}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{text-align:right;padding:8px 0;border-bottom:1px solid #bbc3bb}td:first-child,th:first-child{text-align:left}#note{font-size:14px;margin:12px 0}summary{cursor:pointer}footer{font-size:13px;margin-top:26px;color:#b3cad3}button:disabled{opacity:.5} @media(max-width:700px){section{grid-template-columns:1fr}nav{flex-wrap:wrap}}
+</style>
+<main><nav>WAVE LIB / 086 <a href="https://svyable.github.io/lightcone/libs/field/#wave">Field Desk ↗</a></nav>
+<h1>Which echoes cancel?</h1>
+<p>Two paths with opposite gains can disappear at the same delay. Move one by a single sample and both can reinforce the peak. Try the two presets.</p>
+<button id="same">Shared delay</button><button id="apart">One sample apart</button><button id="start">Startup</button><button id="empty">No paths</button>
+<section><article><small>01 / INPUT</small>
+<div class="row"><label>Peak · mV<input id="B" type="number" min="0" max="100000" value="400" required></label><label>Limit · mV<input id="L" type="number" min="0" max="100000" value="500" required></label></div>
+<label>Inspect sample n · starts at 0<input id="N" type="number" min="0" max="1000000" value="12" required></label><hr>
+<small>02 / PATHS</small><div class="line"><span>Delay · samples</span><span>Gain · ×</span><span></span></div>
+<div id="paths"></div><button id="add">+ Add path</button>
+</article>
+<aside aria-live="polite"><div id="status"></div><div id="result">
+<strong id="peak"></strong><div id="margin"></div>
+<div id="bars"></div><hr>
+<b id="witness"></b>
+<table><thead><tr><th>Delay</th><th>Net gain</th><th>Input index</th><th>Input mV</th></tr></thead><tbody id="groups"></tbody></table>
+<div id="note"></div></div></aside></section>
+<details open><summary>Reading the result</summary>
+<p>The large number is the exact worst peak across all samples for this model. The table constructs an input reaching the selected sample’s peak. Set all other inputs to zero. A dash marks a delayed sample before the start. Different target times may require different inputs.</p>
+<p>Sum signed gains for each delay, then add the magnitudes of those sums and multiply by the input peak. At sample n include only delays ≤ n. The ungrouped budget treats every path separately. All limits are inclusive.</p>
+<p>One shared real input, integer delays, fixed gains and zero padding. No fractional delay, feedback, additional noise, analog overshoot, frequency restrictions or rounding in the theorem. Use peak levels, not RMS. The calculator uses integer microvolts and thousandths of gain. Graphics are approximate. Lean checks the mathematics separately from this interface.</p>
+<p>Enter whole mV up to 100,000, whole sample indices through 1,000,000 and up to 32 gains from −20 to 20 with at most three decimals.</p></details>
+<footer>WaveLib.Channels · multipath_safe_iff · multipath_all_safe_iff<br>Silent instrument · AI assistance from OpenAI Codex</footer></main>
+<script>
+const $=id=>document.getElementById(id)
+const mv=u=>u/1000+' mV'
+function path(d,k){
+ const row=document.createElement('div')
+ row.className='row'
+ row.innerHTML='<input aria-label="Delay in samples" type="number" min="0" max="1000000" required><input aria-label="Signed gain" type="number" min="-20" max="20" step="0.001" required><button class="remove" aria-label="Remove path">×</button>'
+ row.children[0].value=d
+ row.children[1].value=k
+ row.lastChild.onclick=()=>{row.remove();update()}
+ $('paths').append(row)
+}
+function preset(rows,n=12){
+ $('paths').replaceChildren()
+ $('B').value=400;$('L').value=500;$('N').value=n
+ rows.forEach(([d,k])=>path(d,k));update()
+}
+function update(){
+ const inputs=[...document.querySelectorAll('input')]
+ const ok=inputs.every(f=>f.validity.valid && /^-?\d+(\.\d{1,3})?$/.test(f.value))
+ $('add').disabled=$('paths').childElementCount>=32
+ $('result').hidden=!ok
+ if(!ok){$('status').textContent='Check levels, sample indices and gains against the ranges below.';return}
+ const [B,L,n]=inputs.map(f=>f.valueAsNumber)
+ const map=new Map()
+ let raw=0,total=0,at=0
+ for(const row of $('paths').children){
+  const d=row.children[0].valueAsNumber,k=Math.round(row.children[1].valueAsNumber*1000)
+  map.set(d,(map.get(d)||0)+k);raw+=Math.abs(k)*B
+ }
+ $('groups').replaceChildren()
+ for(const [d,k] of [...map].sort((a,b)=>a[0]-b[0])){
+  total+=Math.abs(k)*B
+  if(d<=n)at+=Math.abs(k)*B
+  const tr=$('groups').insertRow()
+  for(const v of [d,k/1000,d<=n?n-d:'—',d<=n?Math.sign(k)*B:'—'])tr.insertCell().textContent=v
+ }
+ const diff=L*1000-total
+ $('status').textContent=diff<0?'Can exceed limit':diff===0?'Exactly at limit':'Within limit at every sample'
+ $('status').className=diff<0?'hot':''
+ $('peak').textContent=mv(total)
+ $('margin').textContent='Worst peak · '+mv(Math.abs(diff))+(diff<0?' over':' spare')
+ $('bars').replaceChildren()
+ for(const [i,label,v] of [[0,'Ungrouped budget',raw],[1,'After cancellation',total],[2,'At sample '+n,at]]){
+  const el=document.createElement('div')
+  el.innerHTML='<div class="line"><span></span><b></b></div><div class="track"><div></div></div>'
+  el.querySelector('span').textContent=label;el.querySelector('b').textContent=mv(v)
+  el.lastChild.firstChild.style.width=(100*v/Math.max(raw,1))+'%'
+  if(!i)el.lastChild.firstChild.style.background='#879698'
+  $('bars').append(el)
+ }
+ $('witness').textContent='Reach '+mv(at)+' at sample '+n
+ $('note').textContent=map.size?'Cancellation reduces the budget by '+mv(raw-total)+'.':'No paths. Output is zero.'
+}
+$('add').onclick=()=>{path(0,0);update()}
+$('same').onclick=()=>preset([[0,1],[8,.75],[8,-.75]])
+$('apart').onclick=()=>preset([[0,1],[8,.75],[9,-.75]])
+$('start').onclick=()=>preset([[0,1],[8,.75],[9,-.75]],7)
+$('empty').onclick=()=>preset([])
+document.addEventListener('input',update)
+$('same').click()
+</script></html>
