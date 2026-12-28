@@ -62,6 +62,6 @@ def lipschitzContract (T : (ℕ → ℝ) → (ℕ → ℝ)) (gain : ℝ) : Prop 
 
 /-- Universal end-to-end peak safety for explicitly modeled exact samples. -/
 def safePipeline (stages : List ((ℕ → ℝ) → (ℕ → ℝ))) (inputLimit outputLimit : ℝ) : Prop :=
-  ∀ x, (∀ n, |x n|≤inputLimit) → ∀ n, |cascade stages x n|≤outputLimit
+  ∀ x, (∀ n, |x n| ≤ inputLimit) → ∀ n, |cascade stages x n| ≤ outputLimit
 
 end WaveLib.Verification

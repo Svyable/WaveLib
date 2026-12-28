@@ -42,7 +42,7 @@ def rmsAmplitude {N : ℕ} (x : Fin N → ℝ) : ℝ :=
 
 /-- An integer-ceiling upper bound on peak amplitude, conservative rather than exact; empty signal zero. -/
 def ceilingPeak {N : ℕ} (x : Fin N → ℝ) : ℝ :=
-  ((Finset.univ : Finset (Fin N)).sup (fun i => ⌈|x i|⌉₊) : ℝ)
+  (((Finset.univ : Finset (Fin N)).sup (fun i => ⌈|x i|⌉₊) : ℕ) : ℝ)
 
 /-- Arithmetic mean amplitude; N=0 convention zero. -/
 def signedMean {N : ℕ} (x : Fin N → ℝ) : ℝ :=
