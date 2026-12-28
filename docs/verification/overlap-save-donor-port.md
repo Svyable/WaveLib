@@ -1,8 +1,8 @@
 # Overlap-save donor audit and candidate verification boundary
 
-**Status: uncompiled candidate, not a verified contribution.** The execution environment reset; no Lean compilation, axiom audit, independent replay or hosted workflow is claimed for this new file. No donor build/replay is claimed either. The held branch changes no existing PR and no main branch.
+**Status: uncompiled candidate, not a verified contribution.** The execution environment reset; no Lean compilation, axiom audit, independent replay or hosted workflow is claimed for this new file. No donor build/replay is claimed either. The candidate changes no existing PR and no main branch; one ordinary draft PR workflow is configured for the exact source and its 13 named declarations.
 
-Candidate source: `WaveLib/FIR/OverlapSave.lean`, exact Git blob `88104edef404d4a980320c41e6cbd7ce366d1f3b`.
+Candidate source: `WaveLib/FIR/OverlapSave.lean`, exact Git blob `b0c5df9c267f57e7e38909d03dd5c6a330ed97be`.
 
 ## Motivation and credited sources
 
@@ -39,4 +39,4 @@ These calculations test the mathematical formulas and alignment; they do not rep
 
 ## Verification remaining
 
-Compile the exact candidate against WaveLib's pinned Lean/Mathlib dependencies, warning-fatal. Audit each new definition/theorem for only standard axioms, replay the target module independently, and then record actual evidence before proposing review or publishing a task-completion receipt. No automated PR, hosted CI, or generated verified task status is requested at this checkpoint.
+Compile the exact candidate against WaveLib's pinned Lean/Mathlib dependencies, warning-fatal. Audit each new definition/theorem for only standard axioms, replay the target module independently, and then record actual evidence before proposing review or publishing a task-completion receipt. Keep the draft unmerged until actual warning-fatal compilation, 13 named audits and a fresh independent replay pass. No verified task status is generated.
