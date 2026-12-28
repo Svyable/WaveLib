@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: 0BSD
+import test from "node:test";
+import assert from "node:assert/strict";
+import {mkdtemp,mkdir,writeFile,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import path from "node:path";
+import {generateCatalog,gitBlob,discover} from "./generate-catalog.mjs";
+
+test("inventory includes exact public source names and the pinned receipt",async()=>{
+ const c=await generateCatalog({head:"test"});
+ assert.ok(c.declarations.length>0);
+ assert.equal(c.counts.withReceipt,c.declarations.filter(d=>d.evidence!==null).length);
+ assert.equal(c.counts.namedAudits,c.declarations.filter(d=>d.status==="named-audit").length);
+ assert.ok(c.declarations.every(d=>!d.evidence || d.sourceBlob===d.evidence.sourceBlob));
+});
+test("comments, private declarations and anonymous examples are not cataloged",()=>{
+ const rows=discover("T.lean","namespace T\n/- theorem ghost : True := trivial -/\nprivate theorem hidden : True := trivial\n@[simp] theorem shown : True := trivial\nexample : True := trivial\nend T");
+ assert.deepEqual(rows.map(r=>r.name),["T.shown"]);
+});
+test("new declaration is discovered but stale receipts never claim verification",async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),"wave-catalog-"));
+ try{
+  await mkdir(path.join(root,"docs"));
+  const old="namespace T\ntheorem known : True := trivial\nend T\n";
+  const source="T.lean";
+  await writeFile(path.join(root,"docs","catalog-meta.json"),"{}");
+  await writeFile(path.join(root,"docs","receipts.json"),JSON.stringify({receipts:[{
+    source,sourceBlob:gitBlob(Buffer.from(old)),proofCommit:"pinned",build:{conclusion:"success",run:"https://example.invalid"},
+    audit:{names:["T.known"]}}]}));
+  await writeFile(path.join(root,source),old);
+  assert.equal((await generateCatalog({root})).declarations[0].status,"named-audit");
+  await writeFile(path.join(root,source),old.replace("end T","theorem fresh : True := trivial\nend T"));
+  const c=await generateCatalog({root});
+  assert.deepEqual(c.declarations.map(x=>[x.name,x.status]),[["T.known","source-only"],["T.fresh","source-only"]]);
+  assert.equal(c.counts.withReceipt,0);
+  assert.ok(c.declarations[0].staleReceipt);
+ }finally{await rm(root,{recursive:true,force:true})}
+});

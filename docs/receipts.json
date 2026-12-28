@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "receipts": [
+    {
+      "module": "WaveLib.OnePole",
+      "source": "WaveLib/OnePole.lean",
+      "sourceBlob": "3156018f26d825f8a491b2a95871b609b61e38a1",
+      "proofCommit": "b0388036591a3cc984b7a661a930ee6916d0d126",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a"
+      },
+      "build": {
+        "jobs": 18254,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/52342994771/job/161890853183",
+        "conclusion": "success"
+      },
+      "audit": {
+        "names": [
+          "WaveLib.abs_onePole_le_of_invariant",
+          "WaveLib.abs_onePole_le",
+          "WaveLib.scaled_onePole_no_clip",
+          "WaveLib.onePole_fixed",
+          "WaveLib.fourFifths_peak",
+          "WaveLib.fourFifths_gain_two"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "replay": "fresh leanchecker WaveLib.OnePole, exit 0"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/b0388036591a3cc984b7a661a930ee6916d0d126/WaveLib/OnePole.lean"
+    }
+  ]
+}

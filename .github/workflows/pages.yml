@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: 0BSD
+name: WaveLib Pages inventory
+on:
+  push:
+    branches: [main]
+    paths: ['**/*.lean', 'docs/**', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/pages.yml']
+  pull_request:
+    paths: ['**/*.lean', 'docs/**', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  site:
+    permissions:
+      contents: read
+      pages: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check silent waveform and inventory generator
+        run: node --test docs/model.test.mjs docs/catalog.test.mjs
+      - name: Generate source inventory into temporary Pages artifact
+        run: |
+          set -euxo pipefail
+          mkdir -p "$RUNNER_TEMP/wavelib-site"
+          cp -a docs/. "$RUNNER_TEMP/wavelib-site/"
+          node docs/generate-catalog.mjs . "$RUNNER_TEMP/wavelib-site/catalog.json" "$(git rev-parse HEAD)"
+          test -s "$RUNNER_TEMP/wavelib-site/catalog.json"
+      - name: Configure GitHub Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/wavelib-site
+  deploy:
+    needs: site
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy generated artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

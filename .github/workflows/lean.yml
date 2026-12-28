@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: 0BSD
-name: Lean proof and waveform checks
+name: Lean proof
 on:
   push:
+    paths: ['**/*.lean', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/lean.yml']
   pull_request:
+    paths: ['**/*.lean', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/lean.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,7 +27,7 @@ jobs:
           set -euxo pipefail
           lake update
           lake exe cache get
-          lake build
+          lake build WaveLib.OnePole WaveLib
           lake env lean -DwarningAsError=true WaveLib/OnePole.lean
           if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean; then exit 1; fi
       - name: Named axiom audit and independent kernel replay
@@ -51,5 +53,3 @@ jobs:
           PY
           # The umbrella only re-exports modules; replay every theorem-bearing module.
           lake env leanchecker --verbose WaveLib.OnePole
-      - name: Browser-model controls (numerical, separate from Lean)
-        run: node --test docs/model.test.mjs

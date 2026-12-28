@@ -1,0 +1,56 @@
+{
+  "WaveLib.onePole": {
+    "family": "Recurrence",
+    "title": "Exact one-pole sequence",
+    "statement": "y[0]=y₀; y[n+1]=a·y[n]+x[n]",
+    "summary": "Defines rational feedback samples with an explicit initial state and the timing of input."
+  },
+  "WaveLib.onePole_zero": {
+    "family": "Recurrence",
+    "title": "Initial sample",
+    "statement": "onePole(a,x,y₀,0)=y₀",
+    "summary": "Pins the sample-index convention."
+  },
+  "WaveLib.onePole_succ": {
+    "family": "Recurrence",
+    "title": "One-step recurrence",
+    "statement": "y[n+1]=a·y[n]+x[n]",
+    "summary": "The exact state advance, independent of floating-point arithmetic."
+  },
+  "WaveLib.abs_onePole_le_of_invariant": {
+    "family": "Stability",
+    "title": "Invariant peak interval",
+    "statement": "|x[n]|≤M, |y₀|≤B, |a|B+M≤B ⇒ |y[n]|≤B",
+    "summary": "Division-free universal envelope; handles zero bounds."
+  },
+  "WaveLib.abs_onePole_le": {
+    "family": "Stability",
+    "title": "One-pole BIBO envelope",
+    "statement": "|a|<1, |x[n]|≤M, |y₀|≤M/(1−|a|) ⇒ |y[n]|≤M/(1−|a|)",
+    "summary": "Exact bound on every rational sample index."
+  },
+  "WaveLib.scaled_onePole_no_clip": {
+    "family": "Headroom",
+    "title": "Clipping-safe exact gain",
+    "statement": "g≥0, gM≤1−|a|, y₀=0 ⇒ |g·y[n]|≤1",
+    "summary": "Sufficient exact sample-level gain bound; no intersample or float guarantee."
+  },
+  "WaveLib.onePole_fixed": {
+    "family": "Sharpness",
+    "title": "Attained invariant point",
+    "statement": "x[n]=(1−a)z, y₀=z ⇒ y[n]=z",
+    "summary": "A constant forcing and fixed initial state attain the invariant boundary."
+  },
+  "WaveLib.fourFifths_peak": {
+    "family": "Regression",
+    "title": "Reference 4/5 coefficient",
+    "statement": "a=4/5, |x[n]|≤1/10, y₀=0 ⇒ |y[n]|≤1/2",
+    "summary": "Exact rational reference envelope used in the waveform."
+  },
+  "WaveLib.fourFifths_gain_two": {
+    "family": "Regression",
+    "title": "Reference gain two",
+    "statement": "a=4/5, |x[n]|≤1/10, y₀=0 ⇒ |2y[n]|≤1",
+    "summary": "Pins the reference setting's sufficient clipping bound."
+  }
+}
