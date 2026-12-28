@@ -134,14 +134,20 @@ jobs:
           tasks=json.load(open('docs/tasks.json'))['tasks']
           assert len(tasks)==100 and len({t['declaration'] for t in tasks})==100
           with open('/tmp/WaveLibAudit.lean','a') as f:
-              for t in tasks:
-                  f.write('#print axioms '+t['declaration']+'\n')
+              names=[t['declaration'] for t in tasks]
+              solutions=sorted({name for t in tasks for name in t.get('solution',{}).get('auditNames',[])})
+              assert not set(names)&set(solutions)
+              for name in names+solutions:
+                  f.write('#print axioms '+name+'\n')
           PY
           lake env lean -DwarningAsError=true /tmp/WaveLibAudit.lean | tee audit.log
           python3 - <<'PY'
-          import re
+          import json,re
+          tasks=json.load(open('docs/tasks.json'))['tasks']
+          expected={t['declaration'] for t in tasks}|{name for t in tasks for name in t.get('solution',{}).get('auditNames',[])}
           rows=re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",open("audit.log").read())
-          assert len(rows)==175,rows
+          assert len(rows)==len(expected)+75,rows
+          assert expected <= {n for n,_ in rows}
           for n,a in rows:
               assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
           PY

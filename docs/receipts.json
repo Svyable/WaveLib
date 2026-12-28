@@ -1316,6 +1316,150 @@
         "replay": "fresh leanchecker WaveLib.Seed.Verification, exit 0"
       },
       "sourceUrl": "https://github.com/Svyable/WaveLib/blob/10af31714b537d180633d3f8a5c66c74eb4ac0c5/WaveLib/Seed/Verification.lean"
+    },
+    {
+      "module": "WaveLib.Seed.NativeFourier",
+      "source": "WaveLib/Seed/NativeFourier.lean",
+      "sourceBlob": "48b774666aa874b75db95590d79ffe3dd6bde775",
+      "proofCommit": "5e76d62538bb053a573c192e145814175bc82330",
+      "dependencyBlobs": {
+        "WaveLib/Seed/Sampling.lean": "a5dabf653538bb269b4cbe9ae49945f17087a6bc",
+        "WaveLib/Seed/Metrics.lean": "f8cfd4939b754a71d2305fccc2ed383339dd0a26",
+        "WaveLib/Seed/FIR.lean": "55ca8b8da6392a1cad4bbfe3131a600314204c21",
+        "WaveLib/Seed/Frequency.lean": "80089defc927a3dd9d448a3639c2208720a8ef8b",
+        "WaveLib/Seed/Spectrum.lean": "73936da88c4964fb23eb4bcaeb0ad47d30e9a422",
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 18278,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/52359047635/job/161945946002",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "theorem",
+        "names": [
+          "WaveLib.Spectrum.dftBin_eq_native",
+          "WaveLib.Spectrum.idftBin_eq_native",
+          "WaveLib.Spectrum.idftBin_dftBin",
+          "WaveLib.Spectrum.dftBin_idftBin",
+          "WaveLib.Spectrum.dftBin_injective",
+          "WaveLib.Spectrum.normalized_dftBin_dftBin",
+          "WaveLib.Spectrum.dftBin_energy",
+          "WaveLib.Spectrum.roundtrip_one",
+          "WaveLib.Spectrum.roundtrip_two",
+          "WaveLib.Spectrum.roundtrip_three",
+          "WaveLib.Spectrum.wrong_sign_counterexample",
+          "WaveLib.Spectrum.missing_normalization_counterexample"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.Spectrum.dftBin_eq_native": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.idftBin_eq_native": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.idftBin_dftBin": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.dftBin_idftBin": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.dftBin_injective": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.normalized_dftBin_dftBin": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.dftBin_energy": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.roundtrip_one": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.roundtrip_two": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.roundtrip_three": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.wrong_sign_counterexample": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.missing_normalization_counterexample": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "replay": "Independent leanchecker --verbose WaveLib.Seed.NativeFourier; hosted job exit 0"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/5e76d62538bb053a573c192e145814175bc82330/WaveLib/Seed/NativeFourier.lean"
     }
   ]
 }

@@ -452,5 +452,53 @@
   "WaveLib.Verification.safePipeline": {
     "title": "safePipeline",
     "family": "Cascades & verification contracts"
+  },
+  "WaveLib.Spectrum.dftBin_eq_native": {
+    "title": "DFT agrees with Mathlib",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Spectrum.idftBin_eq_native": {
+    "title": "Inverse DFT agrees with Mathlib",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Spectrum.idftBin_dftBin": {
+    "title": "Exact sample reconstruction",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Spectrum.dftBin_idftBin": {
+    "title": "Exact spectrum reconstruction",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Spectrum.dftBin_injective": {
+    "title": "Complete spectrum distinguishes samples",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Spectrum.normalized_dftBin_dftBin": {
+    "title": "Forward sign twice reverses indices",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Spectrum.dftBin_energy": {
+    "title": "Parseval: exact spectral energy normalization",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Spectrum.roundtrip_one": {
+    "title": "Round trip, one sample",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Spectrum.roundtrip_two": {
+    "title": "Round trip, two samples",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Spectrum.roundtrip_three": {
+    "title": "Round trip, three samples",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Spectrum.wrong_sign_counterexample": {
+    "title": "Wrong inverse sign falsifier",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Spectrum.missing_normalization_counterexample": {
+    "title": "Missing energy normalization falsifier",
+    "family": "Windows & spectral representation"
   }
 }
