@@ -56,6 +56,7 @@ theorem gain_not_lipschitz :
     norm_num at a
   · intro x b hb hx n
     rw [one_mul]
+    change |if 1 ≤ x n then x n else 0| ≤ b
     split
     · exact hx n
     · rw [abs_zero]; exact hb
@@ -99,7 +100,11 @@ theorem chain_safe_iff (p : Stage) (g C : ℝ) {s M : ℝ}
     have bound : 1 * Rail.demand p B ≤ D := (one_mul _).le
     have a := (Rail.prefix_iff p hb (show (0 : ℝ) ≤ 1 by norm_num) D).mpr
       bound x hx n
-    have b : |p.run x n| ≤ D := by simpa [Rail.drive] using a
+    have unit : Rail.drive 1 x = x := by
+      funext j
+      exact one_mul (x j)
+    rw [unit] at a
+    have b : |p.run x n| ≤ D := a
     have c := (clippedChannel_safe_iff g C hs hr hm).mpr h (p.run x) z hz n
     rw [additiveChannel, cap _ b]
     exact c
