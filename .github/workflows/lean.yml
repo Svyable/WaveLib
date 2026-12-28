@@ -57,6 +57,12 @@ jobs:
           #print axioms abs_onePole_le
           #print axioms scaled_onePole_no_clip
           #print axioms onePole_fixed
+          #print axioms WaveLib.Recurrence.realOnePole_invariant
+          #print axioms WaveLib.Recurrence.envelope_balance
+          #print axioms WaveLib.Recurrence.trace_error
+          #print axioms WaveLib.Recurrence.initial_difference
+          #print axioms WaveLib.Recurrence.identify_trace
+          #print axioms WaveLib.Recurrence.trace_bound
           #print axioms fourFifths_peak
           #print axioms fourFifths_gain_two
           #print axioms WaveLib.Channels.additiveChannel_peak
@@ -89,7 +95,7 @@ jobs:
           python3 - <<'PY'
           import re
           rows=re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",open("audit.log").read())
-          assert len(rows)==123,rows
+          assert len(rows)==129,rows
           for n,a in rows:
               assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
           PY
