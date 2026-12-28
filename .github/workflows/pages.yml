@@ -3,9 +3,8 @@ name: WaveLib Pages inventory
 on:
   push:
     branches: [main]
-    paths: ['**/*.lean', 'docs/**', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/pages.yml']
   pull_request:
-    paths: ['**/*.lean', 'docs/**', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/pages.yml']
+    paths: ['**/*.lean', 'docs/**', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/pages.yml', 'scripts/impact-receipts*.mjs']
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,18 +16,20 @@ jobs:
     permissions:
       contents: read
       pages: read
+      pull-requests: read
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - name: Check silent waveform and inventory generator
         run: |
           set -eu
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
-          node --test docs/model.test.mjs docs/catalog.test.mjs docs/tasks.test.mjs
+          node --test docs/model.test.mjs docs/catalog.test.mjs docs/tasks.test.mjs scripts/impact-receipts.test.mjs
       - name: Generate source inventory into temporary Pages artifact
         run: |
           set -euxo pipefail
@@ -38,6 +39,11 @@ jobs:
           test -s "$RUNNER_TEMP/wavelib-site/catalog.json"
           test -s "$RUNNER_TEMP/wavelib-site/tasks/index.html"
           test -s "$RUNNER_TEMP/wavelib-site/tasks.json"
+      - name: Observe merged PR history at this exact main head
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/impact-receipts.mjs "$RUNNER_TEMP/wavelib-site/impact/merges.json"
       - name: Configure GitHub Pages
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
