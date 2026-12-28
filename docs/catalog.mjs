@@ -2,7 +2,7 @@
 const e=id=>document.getElementById(id);
 const make=(tag,txt,cls)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el};
 const addLink=(parent,label,url)=>{if(!url||!url.startsWith("https://"))return;const a=make("a",label);a.href=url;parent.append(a)};
-const badges={"named-audit":"Named audit · pinned","module-replay":"Module replay · pinned","source-only":"Source only"};
+const badges={"named-audit":"Theorem audit · pinned","definition-audit":"Definition audit · pinned","module-replay":"Module replay · pinned","source-only":"Source only"};
 async function start(){
  try{
   const response=await fetch("catalog.json",{cache:"no-store"});
@@ -35,8 +35,9 @@ async function start(){
       const body=make("div",undefined,"evidence-body");
       if(r.evidence){
         const v=r.evidence;
-        body.append(make("p",`Pinned proof commit ${v.proofCommit.slice(0,12)}. Source bytes match the inventory. `+
-          (v.namedAudit?"Named axiom audit: "+v.audit.allowed.join(", ")+".":"The containing module was replayed; no individual named audit recorded.")));
+        body.append(make("p",`Pinned checked commit ${v.proofCommit.slice(0,12)}. Source bytes and recorded dependency pins match the inventory. `+
+          (v.namedAudit?((r.kind==="def"||r.kind==="abbrev")?"Audited definition, not an open-task proof. ":"Named theorem audit. ")+(v.audit.axiomsByName?.[r.name]?"Axiom dependencies: "+(v.audit.axiomsByName[r.name].join(", ")||"none"):"Checked allowed axiom set: "+v.audit.allowed.join(", "))+".":"The containing module was replayed; no individual named audit recorded.")));
+        if(v.sourceEquivalentHead)body.append(make("p",`Checked merge and source head ${v.sourceEquivalentHead.slice(0,12)} have identical source/dependency blobs.`));
         addLink(body,"Pinned Lean ↗",v.sourceUrl+"#L"+r.line);
         addLink(body,"Build, audit & replay receipt ↗",v.build.run);
       }else{

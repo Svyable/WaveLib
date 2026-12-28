@@ -16,10 +16,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Install pinned toolchain
         run: |
           set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           git rev-parse HEAD
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
@@ -27,6 +29,17 @@ jobs:
         run: |
           set -euxo pipefail
           lake update
+          python3 - <<'PY'
+          import json
+          receipt=next(r for r in json.load(open('docs/receipts.json'))['receipts']
+                       if r.get('externalDependencyPins'))
+          pins=receipt['externalDependencyPins']
+          expected={'mathlib':pins['mathlib'], **{p['name']:p['rev'] for p in pins['transitive']}}
+          packages=json.load(open('lake-manifest.json'))['packages']
+          actual={p['name']:p['rev'] for p in packages}
+          assert len(packages)==len(expected) and actual==expected,(actual,expected)
+          print('Pinned dependency closure matched')
+          PY
           lake exe cache get
           lake build WaveLib.OnePole WaveLib WaveLib.Seed.Regression
           lake env lean -DwarningAsError=true WaveLib/OnePole.lean

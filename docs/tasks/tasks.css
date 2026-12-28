@@ -9,3 +9,5 @@
 .task li{margin:.4rem 0;color:var(--muted)}.task .source{font-size:.82rem}
 .catalog-filters input,.catalog-filters select{width:100%;min-width:0}
 @media(max-width:720px){.task-grid{grid-template-columns:1fr}.intro h1{overflow-wrap:anywhere}}
+
+.clear-filters{width:auto;margin:0 0 6px;padding:8px 12px}.mind-links a,.dependency-links a{display:inline-block;padding:3px 6px;background:#141b34;border:1px solid #46506f;border-radius:6px;font: .78rem/1.4 ui-monospace,monospace}.mind-links{display:flex;flex-wrap:wrap;align-items:center;gap:5px}.task:target{border-color:var(--aqua);outline:2px solid #81e9f244;scroll-margin-top:12px}.dependency-links{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.task .proof-state{color:var(--violet);font-size:.78rem}

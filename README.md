@@ -28,7 +28,7 @@ Open http://localhost:8000/docs/ for the silent illustration. Lean is pinned to 
 
 ## Community seed: 100 definitions and 100 proposed proof tasks
 
-Ten mathematical families are defined under `WaveLib/Seed/`: sampling, original analytic waveforms, finite signal metrics, FIR, IIR, frequency, spectrum/windows, quantization, channels, and cascade verification. The [task catalog](https://svyable.github.io/WaveLib/tasks/) maps W001–W100 to actual definitions, explicit proof goals, prerequisite tasks, domain conditions and acceptance tests. These tasks remain open; the definition and its proof goal are distinct. No audio is generated. See [machine-readable tasks](docs/tasks.json).
+Ten mathematical families are defined under `WaveLib/Seed/`: sampling, original analytic waveforms, finite signal metrics, FIR, IIR, frequency, spectrum/windows, quantization, channels, and cascade verification. The [task catalog](https://svyable.github.io/WaveLib/tasks/) maps W001–W100 to actual definitions, explicit proof goals, prerequisite tasks, domain conditions and acceptance tests. All 100 seed definitions have named axiom audits and independent module replays at the pinned seed snapshot. These tasks remain open; the definition and its proof goal are distinct. Historical mathematical sources are retrieval handles, not claims of new proofs. No audio is generated. See [machine-readable tasks](docs/tasks.json).
 
 ## Certification boundary
 

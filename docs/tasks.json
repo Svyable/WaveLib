@@ -98,7 +98,7 @@
       "declaration": "WaveLib.Sampling.finiteSample",
       "module": "WaveLib.Seed.Sampling",
       "description": "A finite N-sample observation, preserving amplitude units.",
-      "statement": "For any i : Fin N, restriction of x+y equals sum of the restrictions pointwise.",
+      "statement": "For every x,y : ℕ → ℝ and i : Fin N, finiteSample (fun n => x n + y n) i = finiteSample x i + finiteSample y i.",
       "acceptance": [
         "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
         "Add a regression: N=0 vacuity and N=1 identity.",
@@ -349,7 +349,7 @@
       "declaration": "WaveLib.Waveforms.trianglePulse",
       "module": "WaveLib.Seed.Waveforms",
       "description": "Dimensionless symmetric tent pulse, intended positive half-width.",
-      "statement": "For halfWidth>0, trianglePulse center halfWidth center=1 and |n−center|≥halfWidth implies 0.",
+      "statement": "For 0 < halfWidth, trianglePulse center halfWidth center = 1. If |(n : ℝ) − (center : ℝ)| ≥ (halfWidth : ℝ), then trianglePulse center halfWidth n = 0.",
       "acceptance": [
         "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
         "Add a regression: Width 2, center 3, n=1,2,3,4,5.",
@@ -438,10 +438,10 @@
       "declaration": "WaveLib.Metrics.ceilingPeak",
       "module": "WaveLib.Seed.Metrics",
       "description": "An integer-ceiling upper bound on peak amplitude, conservative rather than exact; empty signal zero.",
-      "statement": "For every i, |x i| ≤ ceilingPeak x and bound is zero for all-zero signal.",
+      "statement": "For every i : Fin N, |x i| ≤ ceilingPeak x. All-zero and empty signals have ceilingPeak 0. If N > 0, some i attains the largest absolute sample and 0 ≤ ceilingPeak x − |x i| < 1.",
       "acceptance": [
         "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
-        "Add a regression: Fractional samples 1/3, 3/2, all-zero.",
+        "Add regressions: empty and all-zero signals; maxima 1/3, 3/2, and an integral peak.",
         "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
       ],
       "dependencies": [],
@@ -568,10 +568,10 @@
       "declaration": "WaveLib.FIR.tapDCGain",
       "module": "WaveLib.Seed.FIR",
       "description": "DC gain is the sum of FIR taps.",
-      "statement": "If n≥K, tapOutput h (fun _=>c) n = c*tapDCGain h.",
+      "statement": "If K ≤ n+1 (including K=0), tapOutput h (fun _ => c) n = c * tapDCGain h.",
       "acceptance": [
         "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
-        "Add a regression: K=0 and two taps [1/2,1/2].",
+        "Add regressions: K=0 at n=0 and two taps [1/2,1/2] settling already at n=1.",
         "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
       ],
       "dependencies": [
@@ -587,10 +587,10 @@
       "declaration": "WaveLib.FIR.tapBudget",
       "module": "WaveLib.Seed.FIR",
       "description": "Absolute FIR tap budget, dimensionless gain bound.",
-      "statement": "For B≥0 and ∀ n, |x n|≤B, |tapOutput h x n|≤tapBudget h * B.",
+      "statement": "For B ≥ 0 and every input sample |x n| ≤ B, |tapOutput h x n| ≤ tapBudget h * B. For every n with K ≤ n+1, there exists an input x with all samples bounded by B attaining this bound at n (align the signs of x(n−i) with taps h i).",
       "acceptance": [
         "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
-        "Add a regression: Signed taps [1,−1] and attaining alternating input.",
+        "Add regressions: signed taps [1,−1], sign-aligned input at n=1; B=0 and empty taps.",
         "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
       ],
       "dependencies": [
@@ -931,7 +931,7 @@
       "declaration": "WaveLib.Frequency.nyquistRate",
       "module": "WaveLib.Seed.Frequency",
       "description": "Nyquist minimum ideal sample rate for a band edge in Hz; not itself a reconstruction guarantee.",
-      "statement": "For B≥0 and sampleRate≥nyquistRate B, B≤sampleRate/2.",
+      "statement": "For B ≥ 0 and sampleRate ≥ nyquistRate B, B ≤ sampleRate / 2. This is the algebraic band-edge cutoff only, not a proof of reconstruction, aliasing avoidance, or channel capacity.",
       "acceptance": [
         "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
         "Add a regression: B=0 and equality.",
@@ -1255,10 +1255,10 @@
       "declaration": "WaveLib.Spectrum.spectralCentroid",
       "module": "WaveLib.Seed.Spectrum",
       "description": "Power-weighted nonnegative bin-index centroid in Hz; meaningful for nonzero spectrum and nonnegative spacing.",
-      "statement": "For nonzero power, spacing≥0, centroid lies between 0 and (N−1)*spacing.",
+      "statement": "For N > 0, spacingHz ≥ 0, and 0 < ∑ k : Fin N, binEnergy (X k), the spectralCentroid lies in [0, ((N : ℝ)−1)*spacingHz].",
       "acceptance": [
         "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
-        "Add a regression: Single active bin and two equally weighted bins.",
+        "Add regressions: single active bin, two equally weighted bins, and exclusion of all-zero or empty spectrum.",
         "Warning-fatal build; no sorry, admit or custom axioms; independent replay and exact-head receipt."
       ],
       "dependencies": [
@@ -1441,7 +1441,7 @@
       "declaration": "WaveLib.Quantization.mantissaGrid",
       "module": "WaveLib.Seed.Quantization",
       "description": "Exact signed fixed-point code conversion; no overflow modeled.",
-      "statement": "mantissaGrid b (k+l)=mantissaGrid b k+mantissaGrid b l and adjacent codes differ by 2^(-b).",
+      "statement": "For b : ℕ and k,l : ℤ, mantissaGrid b (k+l) = mantissaGrid b k + mantissaGrid b l; mantissaGrid b (k+1) − mantissaGrid b k = 1/(2:ℝ)^b.",
       "acceptance": [
         "State and prove the specified result in Lean using the seeded definition, with every domain condition explicit.",
         "Add a regression: Negative code, b=0, b=3.",

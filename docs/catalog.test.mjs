@@ -10,7 +10,9 @@ test("inventory includes exact public source names and the pinned receipt",async
  const c=await generateCatalog({head:"test"});
  assert.ok(c.declarations.length>0);
  assert.equal(c.counts.withReceipt,c.declarations.filter(d=>d.evidence!==null).length);
- assert.equal(c.counts.namedAudits,c.declarations.filter(d=>d.status==="named-audit").length);
+ assert.equal(c.counts.namedAudits,c.declarations.filter(d=>d.evidence?.namedAudit).length);
+ assert.ok(c.counts.definitionAudits>=100);assert.ok(c.counts.theoremAudits>=6);
+ assert.ok(c.counts.namedAudits>=106);assert.ok(c.counts.withReceipt>=109);
  assert.ok(c.declarations.every(d=>!d.evidence || d.sourceBlob===d.evidence.sourceBlob));
 });
 test("comments, private declarations and anonymous examples are not cataloged",()=>{
@@ -34,5 +36,24 @@ test("new declaration is discovered but stale receipts never claim verification"
   assert.deepEqual(c.declarations.map(x=>[x.name,x.status]),[["T.known","source-only"],["T.fresh","source-only"]]);
   assert.equal(c.counts.withReceipt,0);
   assert.ok(c.declarations[0].staleReceipt);
+ }finally{await rm(root,{recursive:true,force:true})}
+});
+
+test("definition audits do not imply theorem completion; dependency pins gate inheritance",async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),"wave-closure-"));
+ try{
+  await mkdir(path.join(root,"docs"));const s="namespace T\ndef model : Nat := 1\nend T\n",dep="namespace U\ndef base : Nat := 1\nend U\n";
+  await writeFile(path.join(root,"T.lean"),s);await writeFile(path.join(root,"U.lean"),dep);
+  await writeFile(path.join(root,"docs/catalog-meta.json"),"{}");
+  const receipt={source:"T.lean",sourceBlob:gitBlob(Buffer.from(s)),proofCommit:"pinned",dependencyBlobs:{"U.lean":gitBlob(Buffer.from(dep))},externalDependencyPins:{mathlib:"m",transitive:[{name:"other",rev:"p"}]},build:{conclusion:"success",run:"https://example.invalid"},audit:{names:["T.model"]}};
+  await writeFile(path.join(root,"docs/receipts.json"),JSON.stringify({receipts:[receipt]}));
+  const get=async()=>(await generateCatalog({root})).declarations.find(x=>x.name==="T.model");
+  assert.equal((await get()).status,"definition-audit");
+  await writeFile(path.join(root,"lake-manifest.json"),JSON.stringify({packages:[{name:"mathlib",rev:"m"},{name:"other",rev:"p"}]}));
+  assert.equal((await get()).status,"definition-audit");
+  await writeFile(path.join(root,"lake-manifest.json"),JSON.stringify({packages:[{name:"mathlib",rev:"m"},{name:"other",rev:"changed"}]}));
+  assert.equal((await get()).status,"source-only");
+  await rm(path.join(root,"lake-manifest.json"));await writeFile(path.join(root,"U.lean"),dep.replace(":= 1",":= 2"));
+  assert.equal((await get()).status,"source-only");
  }finally{await rm(root,{recursive:true,force:true})}
 });

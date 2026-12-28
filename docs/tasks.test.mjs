@@ -34,9 +34,17 @@ test("task filters and exact-source links",async()=>{
  const first=data.tasks[0];assert.equal(filterTasks(data.tasks,{family:first.family}).length,10);
  assert.ok(filterTasks(data.tasks,{difficulty:"advanced"}).length>0);
  assert.equal(filterTasks(data.tasks,{query:"does-not-exist"}).length,0);
- assert.equal(sourceLink(first,null),"https://github.com/Svyable/WaveLib");
+ assert.equal(sourceLink(first,null),"https://github.com/Svyable/WaveLib/blob/10af31714b537d180633d3f8a5c66c74eb4ac0c5/WaveLib/Seed/Sampling.lean");
  const head="a".repeat(40), path=first.module.replaceAll(".","/")+".lean";
  assert.equal(sourceLink(first,{inventoryHead:head,declarations:[{name:first.declaration,module:first.module,source:path,line:12}]}),"https://github.com/Svyable/WaveLib/blob/"+head+"/"+path+"#L12");
  assert.match(await read("./index.html"),/href="\.\/tasks\/"/);
  assert.match(await read("./tasks/index.html"),/href="\.\.\/tasks.json"/);
+});
+
+test("historical retrieval links, task navigation and visual identity",async()=>{
+ const taskPage=await read("./tasks/index.html"), main=await read("./index.html"), mark=await read("./mark.svg");
+ for(const id of ["W002","W041","W052","W055","W061","W067","W081"])assert.ok(taskPage.includes('href="#'+id+'"'));
+ assert.match(taskPage,/id="clear"/);assert.match(taskPage,/href="\.\.\/mark.svg"/);assert.match(main,/href="mark.svg"/);
+ assert.match(mark,/CC0-1\.0/);assert.match(mark,/rotate\(180 32 32\)/);
+ for(const name of ["Joseph Fourier","Harry Nyquist","Claude Shannon","Hendrik Bode","Fredric J. Harris"])assert.ok(taskPage.includes(name));
 });

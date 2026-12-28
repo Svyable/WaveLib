@@ -63,11 +63,24 @@ export async function generateCatalog({root=process.cwd(),head="unknown"}={}){
     if(match)for(const [p,expected] of Object.entries(receipt.dependencyBlobs??{})){
       try { if(await blob(p)!==expected)match=false; } catch {match=false;}
     }
+    // The immutable Mathlib commit fixes its transitive lock when the project
+    // manifest is absent. If Lake has generated a local lock, verify its actual
+    // package revisions as well; a new or changed dependency invalidates the receipt.
+    if(match&&receipt.externalDependencyPins){
+      const pins=receipt.externalDependencyPins;
+      try{
+        const manifest=await readJson("lake-manifest.json");
+        const expected=new Map([["mathlib",pins.mathlib],...pins.transitive.map(x=>[x.name,x.rev])]);
+        const actual=new Map(manifest.packages.map(x=>[x.name,x.rev]));
+        if(manifest.packages.length!==expected.size||actual.size!==expected.size||
+            [...expected].some(([name,rev])=>actual.get(name)!==rev))match=false;
+      }catch(e){if(e.code!=="ENOENT")match=false;}
+    }
     for(const d of records){
       const audit=match&&receipt.audit?.names?.includes(d.name);
       const display = match ? (meta[d.name]??{title:d.name,family:"Unclassified"}) : {title:d.name,family:meta[d.name]?.family??"Unclassified"};
       declarations.push({...d,...display,
-        status:match?(audit?"named-audit":"module-replay"):"source-only",
+        status:match?(audit?(d.kind==="def"||d.kind==="abbrev"?"definition-audit":"named-audit"):"module-replay"):"source-only",
         sourceBlob:currentHash,currentUrl:"https://github.com/Svyable/WaveLib/blob/"+head+"/"+source+"#L"+d.line,
         evidence:match?{...receipt,line:d.line,namedAudit:Boolean(audit)}:null,
         staleReceipt:!match&&receipt?{proofCommit:receipt.proofCommit,run:receipt.build.run}:null});
@@ -75,7 +88,9 @@ export async function generateCatalog({root=process.cwd(),head="unknown"}={}){
   }
   return {schema:1,inventoryHead:head,inventoryMethod:"Conservative source discovery; not elaboration.",
     declarations,counts:{discovered:declarations.length,withReceipt:declarations.filter(d=>d.evidence).length,
-      namedAudits:declarations.filter(d=>d.status==="named-audit").length}};
+      namedAudits:declarations.filter(d=>d.evidence?.namedAudit).length,
+      definitionAudits:declarations.filter(d=>d.status==="definition-audit").length,
+      theoremAudits:declarations.filter(d=>d.status==="named-audit").length}};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
   const root=process.argv[2]??process.cwd();
