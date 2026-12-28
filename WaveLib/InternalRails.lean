@@ -46,7 +46,10 @@ theorem run_drive (p : Stage) (t : ℝ) (x : Signal) :
   funext n
   simp only [Stage.run, multipathChannel, drive, mul_sum]
   refine sum_congr rfl fun i _ => ?_
-  by_cases h : p.lag i ≤ n <;> simp [delay, h, mul_left_comm]
+  by_cases h : p.lag i ≤ n
+  · simp only [delay, ite_eq_left h, drive]
+    exact mul_left_comm _ _ _
+  · simp [delay, h]
 
 theorem step_eq_iff (r : Rail) (x : Signal) :
     r.step x = r.stage.run x ↔ ∀ n, |r.stage.run x n| ≤ r.limit := by
@@ -118,6 +121,8 @@ theorem clean_iff (p : Stage) (rs : List Rail) {B t : ℝ} (hB : 0 ≤ B) (ht : 
     by_cases hz : demand q B = 0
     · change _ ↔ t ≤ (if demand q B = 0 then cap else r.limit / demand q B) ∧ _
       simp [hz, r.nonneg]
+      intro _
+      exact Iff.rfl
     · have hp := lt_of_le_of_ne (demand_nonneg q hB) (Ne.symm hz)
       change _ ↔ t ≤ (if demand q B = 0 then cap else r.limit / demand q B) ∧ _
       rw [ite_eq_right hz, le_div_iff₀ hp]
