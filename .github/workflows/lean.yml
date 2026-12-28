@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: 0BSD
+name: Lean proof and waveform checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned toolchain
+        run: |
+          set -euxo pipefail
+          git rev-parse HEAD
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build and warning-fatal source
+        run: |
+          set -euxo pipefail
+          lake update
+          lake exe cache get
+          lake build
+          lake env lean -DwarningAsError=true WaveLib/OnePole.lean
+          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean; then exit 1; fi
+      - name: Named axiom audit and independent kernel replay
+        run: |
+          set -euxo pipefail
+          cat > /tmp/WaveLibAudit.lean <<'LEAN'
+          import WaveLib
+          open WaveLib
+          #print axioms abs_onePole_le_of_invariant
+          #print axioms abs_onePole_le
+          #print axioms scaled_onePole_no_clip
+          #print axioms onePole_fixed
+          #print axioms fourFifths_peak
+          #print axioms fourFifths_gain_two
+          LEAN
+          lake env lean -DwarningAsError=true /tmp/WaveLibAudit.lean | tee audit.log
+          python3 - <<'PY'
+          import re
+          rows=re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",open("audit.log").read())
+          assert len(rows)==6,rows
+          for n,a in rows:
+              assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
+          PY
+          lake env leanchecker --verbose WaveLib.OnePole
+          lake env leanchecker --verbose WaveLib
+      - name: Browser-model controls (numerical, separate from Lean)
+        run: node --test docs/model.test.mjs

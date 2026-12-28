@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: 0BSD; original page text CC0-1.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="description" content="WaveLib: exact Lean proofs for digital signal processing, with a silent interactive one-pole waveform.">
+<title>WaveLib — proof into signal</title><link rel="stylesheet" href="style.css">
+</head><body>
+<header class="top"><a class="brand" href="./" aria-label="WaveLib home"><span class="mark">≈</span> Wave<span>Lib</span></a><nav><a href="#theorem">Theorem</a><a href="#roadmap">Roadmap</a><a href="https://github.com/Svyable/WaveLib">Source ↗</a></nav></header>
+<main>
+<section class="intro"><p class="eyebrow"><span class="dot"></span> OPEN DIGITAL SIGNAL MATHEMATICS · LEAN 4</p><h1>Proof into <em>signal.</em></h1><p>What can a digital feedback filter <i>never</i> exceed? A mathematical bound, an exact rational Lean proof, and a silent experiment on every screen.</p></section>
+<section class="lab" aria-labelledby="lab-title"><div class="labhead"><div><p class="eyebrow">01 / ONE-POLE</p><h2 id="lab-title">Feedback &amp; headroom</h2></div><span class="tag">Silent simulation</span></div>
+<div class="panel">
+<div class="plot-wrap"><svg id="plot" viewBox="0 0 800 340" role="img" aria-label="Waveform showing input, gain-scaled output and exact theoretical envelope" preserveAspectRatio="xMidYMid meet">
+<g id="grid"></g><path id="clipping" class="clipline"/><path id="envelope" class="boundline"/><path id="input" class="inputline"/><path id="output" class="outputline"/><g id="labels"></g>
+</svg><div class="legend"><span><i class="inputkey"></i> Input</span><span><i class="outputkey"></i> Output × gain</span><span><i class="boundkey"></i> Envelope</span><span><i class="clipkey"></i> ±1 clipping threshold</span></div><p id="plot-note" class="small">128 discrete samples · zero initial state · illustrative JavaScript arithmetic</p></div>
+<form class="controls" id="controls" aria-label="Waveform controls">
+<label for="a">Feedback coefficient <output id="a-value" for="a">0.80</output></label><input id="a" type="range" min="-95" max="95" value="80" step="1">
+<label for="amplitude">Input amplitude <output id="m-value" for="amplitude">0.10</output></label><input id="amplitude" type="range" min="0" max="100" value="10" step="1">
+<label for="gain">Output gain <output id="g-value" for="gain">2.00</output></label><input id="gain" type="range" min="0" max="400" value="200" step="1">
+<label for="shape">Input shape</label><select id="shape"><option value="step">Step</option><option value="impulse">Impulse</option><option value="alternating">Alternating</option><option value="sine">Sine (illustrative)</option></select>
+<button type="button" id="reset">Reset reference example</button>
+</form></div>
+<div class="stats"><div><small>RAW PEAK BOUND</small><strong id="bound">0.500</strong></div><div><small>GAIN-SCALED BOUND</small><strong id="scaled">1.000</strong></div><div><small>OBSERVED PEAK</small><strong id="peak">—</strong></div><div id="status-box"><small>EXACT BOUND CONDITION</small><strong id="status" aria-live="polite">—</strong></div></div>
+</section>
+<section id="theorem" class="section"><p class="eyebrow">02 / FORMAL CORE</p><h2>A theorem, not a test.</h2><div class="formula"><span>y[n+1] = a y[n] + x[n]</span><span>|y[n]| ≤ M / (1 − |a|)</span></div><p>For rational input samples with |x[n]| ≤ M, coefficient |a| &lt; 1, and an initial sample inside the envelope, the bound holds at <strong>every natural sample index</strong>. For zero initial state, a nonnegative output gain g satisfying gM ≤ 1 − |a| keeps every exact output sample within [−1,1].</p><p>The reference setting a = 4/5, M = 1/10 yields a bound of 1/2 and safe gain 2. The triangle inequality and an invariant interval are the whole proof.</p><div class="links"><a href="https://github.com/Svyable/WaveLib/blob/main/WaveLib/OnePole.lean">Read the Lean source ↗</a><a href="https://github.com/Svyable/WaveLib/actions/workflows/lean.yml">View verification runs ↗</a></div><aside><strong>Scope.</strong> This theorem concerns exact rational samples. The browser plot uses approximate floating-point arithmetic; it is not a proof of compiled DSP, floating-point roundoff, intersample peaks, or hardware clipping behavior.</aside></section>
+<section id="roadmap" class="section"><p class="eyebrow">03 / BUILD THE LIBRARY</p><h2>One invariant. Many filters.</h2><div class="cards"><article><span>01</span><h3>Feedback envelopes</h3><p>Exact sample bounds and headroom certificates. First-order seed in Lean.</p></article><article><span>02</span><h3>Filter networks</h3><p>Composition, delay, finite impulse response. Planned proof modules.</p></article><article><span>03</span><h3>DSP translation</h3><p>Compare against Faust's existing certified signal graph pipeline. Planned, not implemented.</p></article></div><p><a href="https://github.com/Svyable/WaveLib/blob/main/ROADMAP.md">Full roadmap ↗</a> · <a href="https://github.com/Svyable/WaveLib/blob/main/CONTRIBUTING.md">Contribute ↗</a></p></section>
+</main><footer><span>WaveLib · Svyable · <a href="https://github.com/Svyable/WaveLib/blob/main/LIBLICENSE.md">LibLicense</a></span><span>Exact proof / silent visual model</span></footer><script type="module" src="app.mjs"></script></body></html>
