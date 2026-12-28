@@ -1,0 +1,57 @@
+2026-12-28T17:29:46.3243849Z src/Lib.antt: 6 declaration(s) admitted, 0 rejected, 0 with holes
+2026-12-28T17:29:46.3245736Z antt-project.json: library `WaveAntt`: 1 module(s), 6 declaration(s) admitted, 0 not, with 8 module(s) of its dependencies (8 elaborated); native code enabled (nat: "native-extensions" in the project file): it answered in the checks of 12 kernel item(s) of this library or of what it reaches
+2026-12-28T17:29:46.3247979Z antt-project.json: 1 library checked together: 1 module(s), 6 declaration(s) admitted, 0 not, in 0.48 s
+2026-12-28T17:29:46.3311771Z + ../../.rattle-upstream/antt/target/release/antt-core --allow-native-ext nat --kernel both --show WaveAntt.numerator-bound /tmp/tmp.vjObgOHUfh
+2026-12-28T17:29:46.3342800Z kernel: new
+2026-12-28T17:29:46.4213865Z "/tmp/tmp.vjObgOHUfh": 9 modules checked; not checked: 0 files with statements alone, 0 second files with the same items; not read: 1 other file, the folder "/tmp/tmp.vjObgOHUfh/records"
+2026-12-28T17:29:46.4218537Z kernel: proved
+2026-12-28T17:29:46.5103797Z "/tmp/tmp.vjObgOHUfh": 9 modules checked; not checked: 0 files with statements alone, 0 second files with the same items; not read: 1 other file, the folder "/tmp/tmp.vjObgOHUfh/records"
+2026-12-28T17:29:46.5104619Z checked: 1280 items
+2026-12-28T17:29:46.5105244Z native extensions enabled: nat; items that took an answer from native code: 12
+2026-12-28T17:29:46.5106572Z 
+2026-12-28T17:29:46.5106734Z -- built in
+2026-12-28T17:29:46.5107852Z data "Prim.Native.Nat.ℕ" : Type 0 where
+2026-12-28T17:29:46.5108337Z   "Prim.Native.Nat.zero" : "Prim.Native.Nat.ℕ"
+2026-12-28T17:29:46.5109120Z   "Prim.Native.Nat.suc" : "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ"
+2026-12-28T17:29:46.5109463Z 
+2026-12-28T17:29:46.5109613Z -- built in
+2026-12-28T17:29:46.5109964Z symbol "Prim.Native.Nat.@{◌*◌}" ≤ ⊤
+2026-12-28T17:29:46.5110183Z 
+2026-12-28T17:29:46.5110371Z -- built in
+2026-12-28T17:29:46.5110695Z symbol "Prim.Native.Nat.@{◌+◌}" ≤ ⊤
+2026-12-28T17:29:46.5110900Z 
+2026-12-28T17:29:46.5111054Z -- built in
+2026-12-28T17:29:46.5111959Z "Prim.Native.Nat.◌+◌.@unfolding" : "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ"
+2026-12-28T17:29:46.5113281Z "Prim.Native.Nat.◌+◌.@unfolding" = let "◌+◌.@elim" : "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ" = elim "Prim.Native.Nat.ℕ" {0} (λ x. "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ") (λ n. n) (λ m hm n. "Prim.Native.Nat.suc" (hm n)) in λ x n. "◌+◌.@elim" x n
+2026-12-28T17:29:46.5114125Z 
+2026-12-28T17:29:46.5114313Z -- built in
+2026-12-28T17:29:46.5115072Z sealed "Prim.Native.Nat.◌+◌" : Sub ("Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ") [Υ "Prim.Native.Nat.@{◌+◌}" ↦ "Prim.Native.Nat.◌+◌.@unfolding"]
+2026-12-28T17:29:46.5115769Z 
+2026-12-28T17:29:46.5115946Z -- built in
+2026-12-28T17:29:46.5116643Z "Prim.Native.Nat.◌*◌.@unfolding" : "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ"
+2026-12-28T17:29:46.5118920Z "Prim.Native.Nat.◌*◌.@unfolding" = let "◌*◌.@elim" : "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ" = elim "Prim.Native.Nat.ℕ" {0} (λ x. "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ") (λ n. "Prim.Native.Nat.zero") (λ m hm n. "Prim.Native.Nat.◌+◌" n (hm n)) in λ x n. "◌*◌.@elim" x n
+2026-12-28T17:29:46.5120171Z 
+2026-12-28T17:29:46.5120367Z -- built in
+2026-12-28T17:29:46.5121462Z sealed "Prim.Native.Nat.◌*◌" : Sub ("Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ") [Υ "Prim.Native.Nat.@{◌*◌}" ↦ "Prim.Native.Nat.◌*◌.@unfolding"]
+2026-12-28T17:29:46.5122239Z 
+2026-12-28T17:29:46.5122399Z -- built in
+2026-12-28T17:29:46.5123086Z data "Prim.Native.Nat.◌≤◌" : "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ" → Type 0 where
+2026-12-28T17:29:46.5124390Z   "Prim.Native.Nat.zero-le" : (n : "Prim.Native.Nat.ℕ") → "Prim.Native.Nat.◌≤◌" "Prim.Native.Nat.zero" n
+2026-12-28T17:29:46.5126091Z   "Prim.Native.Nat.suc-le-suc" : (n : "Prim.Native.Nat.ℕ") → (m : "Prim.Native.Nat.ℕ") → "Prim.Native.Nat.◌≤◌" n m → "Prim.Native.Nat.◌≤◌" ("Prim.Native.Nat.suc" n) ("Prim.Native.Nat.suc" m)
+2026-12-28T17:29:46.5127057Z 
+2026-12-28T17:29:46.5127464Z "WaveAntt.scale" : "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ"
+2026-12-28T17:29:46.5128831Z "WaveAntt.scale" = let "scale.@elim" : "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ" = elim "Prim.Native.Nat.ℕ" {0} (λ x. "Prim.Native.Nat.ℕ") (\nat 1) (λ n hn. "Prim.Native.Nat.◌*◌" (\nat 5) hn) in λ x. "scale.@elim" x
+2026-12-28T17:29:46.5129571Z 
+2026-12-28T17:29:46.5129705Z data "std.Bool.Bool" : Type 0 where
+2026-12-28T17:29:46.5130105Z   "std.Bool.false" : "std.Bool.Bool"
+2026-12-28T17:29:46.5130476Z   "std.Bool.true" : "std.Bool.Bool"
+2026-12-28T17:29:46.5130697Z 
+2026-12-28T17:29:46.5131430Z "WaveAntt.step" : "std.Bool.Bool" → "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ"
+2026-12-28T17:29:46.5133799Z "WaveAntt.step" = let "step.@elim" : "std.Bool.Bool" → "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ" = elim "std.Bool.Bool" {0} (λ x. "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ") (λ y p. "Prim.Native.Nat.◌*◌" (\nat 4) y) (λ y p. "Prim.Native.Nat.◌+◌" ("Prim.Native.Nat.◌*◌" (\nat 4) y) ("Prim.Native.Nat.◌*◌" (\nat 5) p)) in λ x y p. "step.@elim" x y p
+2026-12-28T17:29:46.5134911Z 
+2026-12-28T17:29:46.5135385Z "WaveAntt.numerator" : ("Prim.Native.Nat.ℕ" → "std.Bool.Bool") → "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ"
+2026-12-28T17:29:46.5136710Z "WaveAntt.numerator" = λ input. let "numerator.@elim" : "Prim.Native.Nat.ℕ" → "Prim.Native.Nat.ℕ" = elim "Prim.Native.Nat.ℕ" {0} (λ x. "Prim.Native.Nat.ℕ") (\nat 0) (λ n hn. "WaveAntt.step" (input n) hn ("WaveAntt.scale" n)) in λ x. "numerator.@elim" x
+2026-12-28T17:29:46.5137489Z 
+2026-12-28T17:29:46.5138272Z "WaveAntt.numerator-bound" : (input : "Prim.Native.Nat.ℕ" → "std.Bool.Bool") → (n : "Prim.Native.Nat.ℕ") → "Prim.Native.Nat.◌≤◌" ("WaveAntt.numerator" input n) ("Prim.Native.Nat.◌*◌" (\nat 5) ("WaveAntt.scale" n))
+2026-12-28T17:29:46.5139248Z -- it rests on 136 other items; items that took an answer from native code: 7; axioms: none
+2026-12-28T17:29:46.5139744Z passed
