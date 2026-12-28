@@ -5,7 +5,11 @@ Authors: Sven Hardy Benson
 -/
 module
 
-public import Mathlib
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
 # Norms, energy & error
