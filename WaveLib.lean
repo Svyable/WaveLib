@@ -13,3 +13,4 @@ public import WaveLib.Seed.Quantization
 public import WaveLib.Seed.Channels
 public import WaveLib.Seed.Verification
 public import WaveLib.Headroom
+public import WaveLib.Multipath
