@@ -18,4 +18,5 @@ public import WaveLib.Multipath
 public import WaveLib.Cascade
 public import WaveLib.ClipRound
 public import WaveLib.RailChannel
+public import WaveLib.InternalRails
 public import WaveLib.Seed.NativeFourier
