@@ -2,7 +2,7 @@
 module
 
 public import WaveLib.Cascade
-public import WaveLib.Seed.Quantization
+public import WaveLib.ClipRound
 
 /-! # Internal clipping and optimal common input drive for a finite sampled chain -/
 @[expose] public section
@@ -52,12 +52,9 @@ theorem step_eq_iff (r : Rail) (x : Signal) :
     r.step x = r.stage.run x ↔ ∀ n, |r.stage.run x n| ≤ r.limit := by
   constructor
   · intro e n
-    rw [← e, abs_le]
-    exact ⟨le_max_left _ _, max_le (neg_nonpos.mpr r.nonneg |>.trans r.nonneg) (min_le_left _ _)⟩
-  · intro h
-    funext n
-    obtain ⟨hl, hu⟩ := abs_le.mp (h n)
-    exact (congrArg (max (-r.limit)) (min_eq_right hu)).trans (max_eq_right hl)
+    rw [← e]
+    exact clip_enclosure r.nonneg _
+  · exact fun h => funext fun n => clip_fixed (h n)
 
 /-- If no limiter changes a sample, the physical output equals the linear prediction. -/
 theorem render_eq (p : Stage) (rs : List Rail) (x : Signal)
@@ -119,7 +116,8 @@ theorem clean_iff (p : Stage) (rs : List Rail) {B t : ℝ} (hB : 0 ≤ B) (ht : 
     simp only [one, forall_and]
     rw [prefix_iff q hB ht, ceiling, le_min_iff, ← ih]
     by_cases hz : demand q B = 0
-    · simp [q, hz, show demand (p.series r.stage) B = 0 from hz, r.nonneg]
+    · change _ ↔ t ≤ (if demand q B = 0 then cap else r.limit / demand q B) ∧ _
+      simp [hz, r.nonneg]
     · have hp := lt_of_le_of_ne (demand_nonneg q hB) (Ne.symm hz)
       change _ ↔ t ≤ (if demand q B = 0 then cap else r.limit / demand q B) ∧ _
       rw [ite_eq_right hz, le_div_iff₀ hp]

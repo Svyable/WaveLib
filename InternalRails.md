@@ -40,6 +40,6 @@ finite trim ranges, feedback, quantization, analog overshoot or final clipping.
 
 Original work with substantial OpenAI Codex assistance. Based on WaveLib
 315a58083ab8e364ac05edaba52869096c462a38. Uses Stage.series and all_safe_iff
-from PR 8 and Quantization.saturatingClip. No new package dependencies.
+from PR 8 and W075 clip_fixed and clip_enclosure from main 213f508a. No new package dependencies.
 Run python test_rails.py with Python Playwright and Chromium on PATH. The
 browser uses exact rational decisions and has separate regression checks.
