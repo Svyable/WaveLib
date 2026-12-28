@@ -9,6 +9,7 @@ public import WaveLib.Seed.FIR
 public import WaveLib.Seed.Recurrence
 public import WaveLib.Seed.Frequency
 public import WaveLib.Seed.Spectrum
+public import WaveLib.Seed.NativeFourier
 public import WaveLib.Seed.Quantization
 public import WaveLib.Seed.Channels
 public import WaveLib.Seed.Verification
