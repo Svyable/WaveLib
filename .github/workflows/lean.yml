@@ -2,6 +2,7 @@
 name: Lean proof
 on:
   push:
+    branches: [main]
     paths: ['**/*.lean', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/lean.yml']
   pull_request:
     paths: ['**/*.lean', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/lean.yml']
@@ -27,9 +28,12 @@ jobs:
           set -euxo pipefail
           lake update
           lake exe cache get
-          lake build WaveLib.OnePole WaveLib
+          lake build WaveLib.OnePole WaveLib WaveLib.Seed.Regression
           lake env lean -DwarningAsError=true WaveLib/OnePole.lean
-          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean; then exit 1; fi
+          for source in WaveLib/Seed/*.lean; do
+            lake env lean -DwarningAsError=true "$source"
+          done
+          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean WaveLib/Seed/*.lean; then exit 1; fi
       - name: Named axiom audit and independent kernel replay
         run: |
           set -euxo pipefail
@@ -43,13 +47,25 @@ jobs:
           #print axioms fourFifths_peak
           #print axioms fourFifths_gain_two
           LEAN
+          python3 - <<'PY'
+          import json
+          tasks=json.load(open('docs/tasks.json'))['tasks']
+          assert len(tasks)==100 and len({t['declaration'] for t in tasks})==100
+          with open('/tmp/WaveLibAudit.lean','a') as f:
+              for t in tasks:
+                  f.write('#print axioms '+t['declaration']+'\n')
+          PY
           lake env lean -DwarningAsError=true /tmp/WaveLibAudit.lean | tee audit.log
           python3 - <<'PY'
           import re
           rows=re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",open("audit.log").read())
-          assert len(rows)==6,rows
+          assert len(rows)==106,rows
           for n,a in rows:
               assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
           PY
           # The umbrella only re-exports modules; replay every theorem-bearing module.
           lake env leanchecker --verbose WaveLib.OnePole
+          for source in WaveLib/Seed/*.lean; do
+            module="${source%.lean}"
+            lake env leanchecker --verbose "${module//\//.}"
+          done

@@ -52,5 +52,405 @@
     "title": "Reference gain two",
     "statement": "a=4/5, |x[n]|≤1/10, y₀=0 ⇒ |2y[n]|≤1",
     "summary": "Pins the reference setting's sufficient clipping bound."
+  },
+  "WaveLib.Sampling.sampleTime": {
+    "title": "sampleTime",
+    "family": "Sampling & finite signals"
+  },
+  "WaveLib.Sampling.secondsToIndex": {
+    "title": "secondsToIndex",
+    "family": "Sampling & finite signals"
+  },
+  "WaveLib.Sampling.delay": {
+    "title": "delay",
+    "family": "Sampling & finite signals"
+  },
+  "WaveLib.Sampling.decimate": {
+    "title": "decimate",
+    "family": "Sampling & finite signals"
+  },
+  "WaveLib.Sampling.zeroStuff": {
+    "title": "zeroStuff",
+    "family": "Sampling & finite signals"
+  },
+  "WaveLib.Sampling.finiteSample": {
+    "title": "finiteSample",
+    "family": "Sampling & finite signals"
+  },
+  "WaveLib.Sampling.zeroExtend": {
+    "title": "zeroExtend",
+    "family": "Sampling & finite signals"
+  },
+  "WaveLib.Sampling.difference": {
+    "title": "difference",
+    "family": "Sampling & finite signals"
+  },
+  "WaveLib.Sampling.cumulative": {
+    "title": "cumulative",
+    "family": "Sampling & finite signals"
+  },
+  "WaveLib.Sampling.linearHold": {
+    "title": "linearHold",
+    "family": "Sampling & finite signals"
+  },
+  "WaveLib.Waveforms.unitImpulse": {
+    "title": "unitImpulse",
+    "family": "Original mathematical waveforms"
+  },
+  "WaveLib.Waveforms.unitStep": {
+    "title": "unitStep",
+    "family": "Original mathematical waveforms"
+  },
+  "WaveLib.Waveforms.rectPulse": {
+    "title": "rectPulse",
+    "family": "Original mathematical waveforms"
+  },
+  "WaveLib.Waveforms.sampleRamp": {
+    "title": "sampleRamp",
+    "family": "Original mathematical waveforms"
+  },
+  "WaveLib.Waveforms.alternatingSignal": {
+    "title": "alternatingSignal",
+    "family": "Original mathematical waveforms"
+  },
+  "WaveLib.Waveforms.sineSample": {
+    "title": "sineSample",
+    "family": "Original mathematical waveforms"
+  },
+  "WaveLib.Waveforms.cosineSample": {
+    "title": "cosineSample",
+    "family": "Original mathematical waveforms"
+  },
+  "WaveLib.Waveforms.exponentialDecay": {
+    "title": "exponentialDecay",
+    "family": "Original mathematical waveforms"
+  },
+  "WaveLib.Waveforms.periodicIndex": {
+    "title": "periodicIndex",
+    "family": "Original mathematical waveforms"
+  },
+  "WaveLib.Waveforms.trianglePulse": {
+    "title": "trianglePulse",
+    "family": "Original mathematical waveforms"
+  },
+  "WaveLib.Metrics.sampleL1": {
+    "title": "sampleL1",
+    "family": "Norms, energy & error"
+  },
+  "WaveLib.Metrics.sampleEnergy": {
+    "title": "sampleEnergy",
+    "family": "Norms, energy & error"
+  },
+  "WaveLib.Metrics.meanSquare": {
+    "title": "meanSquare",
+    "family": "Norms, energy & error"
+  },
+  "WaveLib.Metrics.rmsAmplitude": {
+    "title": "rmsAmplitude",
+    "family": "Norms, energy & error"
+  },
+  "WaveLib.Metrics.ceilingPeak": {
+    "title": "ceilingPeak",
+    "family": "Norms, energy & error"
+  },
+  "WaveLib.Metrics.signedMean": {
+    "title": "signedMean",
+    "family": "Norms, energy & error"
+  },
+  "WaveLib.Metrics.centeredEnergy": {
+    "title": "centeredEnergy",
+    "family": "Norms, energy & error"
+  },
+  "WaveLib.Metrics.meanSquaredError": {
+    "title": "meanSquaredError",
+    "family": "Norms, energy & error"
+  },
+  "WaveLib.Metrics.peakWithin": {
+    "title": "peakWithin",
+    "family": "Norms, energy & error"
+  },
+  "WaveLib.Metrics.crossInner": {
+    "title": "crossInner",
+    "family": "Norms, energy & error"
+  },
+  "WaveLib.FIR.tapOutput": {
+    "title": "tapOutput",
+    "family": "FIR & causal convolution"
+  },
+  "WaveLib.FIR.tapDCGain": {
+    "title": "tapDCGain",
+    "family": "FIR & causal convolution"
+  },
+  "WaveLib.FIR.tapBudget": {
+    "title": "tapBudget",
+    "family": "FIR & causal convolution"
+  },
+  "WaveLib.FIR.prefixConvolution": {
+    "title": "prefixConvolution",
+    "family": "FIR & causal convolution"
+  },
+  "WaveLib.FIR.movingAverage": {
+    "title": "movingAverage",
+    "family": "FIR & causal convolution"
+  },
+  "WaveLib.FIR.movingSum": {
+    "title": "movingSum",
+    "family": "FIR & causal convolution"
+  },
+  "WaveLib.FIR.twoTapDifference": {
+    "title": "twoTapDifference",
+    "family": "FIR & causal convolution"
+  },
+  "WaveLib.FIR.echoMix": {
+    "title": "echoMix",
+    "family": "FIR & causal convolution"
+  },
+  "WaveLib.FIR.linearCrossfade": {
+    "title": "linearCrossfade",
+    "family": "FIR & causal convolution"
+  },
+  "WaveLib.FIR.firAutocorrelation": {
+    "title": "firAutocorrelation",
+    "family": "FIR & causal convolution"
+  },
+  "WaveLib.Recurrence.realOnePole": {
+    "title": "realOnePole",
+    "family": "IIR & recurrence"
+  },
+  "WaveLib.Recurrence.onePoleDCGain": {
+    "title": "onePoleDCGain",
+    "family": "IIR & recurrence"
+  },
+  "WaveLib.Recurrence.onePoleTail": {
+    "title": "onePoleTail",
+    "family": "IIR & recurrence"
+  },
+  "WaveLib.Recurrence.onePoleEnvelope": {
+    "title": "onePoleEnvelope",
+    "family": "IIR & recurrence"
+  },
+  "WaveLib.Recurrence.twoStateStep": {
+    "title": "twoStateStep",
+    "family": "IIR & recurrence"
+  },
+  "WaveLib.Recurrence.secondOrder": {
+    "title": "secondOrder",
+    "family": "IIR & recurrence"
+  },
+  "WaveLib.Recurrence.feedbackResidual": {
+    "title": "feedbackResidual",
+    "family": "IIR & recurrence"
+  },
+  "WaveLib.Recurrence.clippingMargin": {
+    "title": "clippingMargin",
+    "family": "IIR & recurrence"
+  },
+  "WaveLib.Recurrence.slewBound": {
+    "title": "slewBound",
+    "family": "IIR & recurrence"
+  },
+  "WaveLib.Recurrence.recurrenceEnergyLeak": {
+    "title": "recurrenceEnergyLeak",
+    "family": "IIR & recurrence"
+  },
+  "WaveLib.Frequency.angularFrequency": {
+    "title": "angularFrequency",
+    "family": "Frequency & phase"
+  },
+  "WaveLib.Frequency.nyquistRate": {
+    "title": "nyquistRate",
+    "family": "Frequency & phase"
+  },
+  "WaveLib.Frequency.frequencyHz": {
+    "title": "frequencyHz",
+    "family": "Frequency & phase"
+  },
+  "WaveLib.Frequency.phaseAdvance": {
+    "title": "phaseAdvance",
+    "family": "Frequency & phase"
+  },
+  "WaveLib.Frequency.phasor": {
+    "title": "phasor",
+    "family": "Frequency & phase"
+  },
+  "WaveLib.Frequency.firResponse": {
+    "title": "firResponse",
+    "family": "Frequency & phase"
+  },
+  "WaveLib.Frequency.onePoleDenominator": {
+    "title": "onePoleDenominator",
+    "family": "Frequency & phase"
+  },
+  "WaveLib.Frequency.iirResponse": {
+    "title": "iirResponse",
+    "family": "Frequency & phase"
+  },
+  "WaveLib.Frequency.phaseOffsetDistance": {
+    "title": "phaseOffsetDistance",
+    "family": "Frequency & phase"
+  },
+  "WaveLib.Frequency.powerRatioDb": {
+    "title": "powerRatioDb",
+    "family": "Frequency & phase"
+  },
+  "WaveLib.Spectrum.rectWindow": {
+    "title": "rectWindow",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Spectrum.hannWindow": {
+    "title": "hannWindow",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Spectrum.hammingWindow": {
+    "title": "hammingWindow",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Spectrum.applyWindow": {
+    "title": "applyWindow",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Spectrum.coherentGain": {
+    "title": "coherentGain",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Spectrum.windowEnergyGain": {
+    "title": "windowEnergyGain",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Spectrum.dftBin": {
+    "title": "dftBin",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Spectrum.idftBin": {
+    "title": "idftBin",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Spectrum.binEnergy": {
+    "title": "binEnergy",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Spectrum.spectralCentroid": {
+    "title": "spectralCentroid",
+    "family": "Windows & spectral representation"
+  },
+  "WaveLib.Quantization.quantizerIndex": {
+    "title": "quantizerIndex",
+    "family": "Quantization & finite precision"
+  },
+  "WaveLib.Quantization.quantizedValue": {
+    "title": "quantizedValue",
+    "family": "Quantization & finite precision"
+  },
+  "WaveLib.Quantization.quantizationError": {
+    "title": "quantizationError",
+    "family": "Quantization & finite precision"
+  },
+  "WaveLib.Quantization.saturatingClip": {
+    "title": "saturatingClip",
+    "family": "Quantization & finite precision"
+  },
+  "WaveLib.Quantization.clippedQuantizer": {
+    "title": "clippedQuantizer",
+    "family": "Quantization & finite precision"
+  },
+  "WaveLib.Quantization.uniformLevels": {
+    "title": "uniformLevels",
+    "family": "Quantization & finite precision"
+  },
+  "WaveLib.Quantization.unsignedStep": {
+    "title": "unsignedStep",
+    "family": "Quantization & finite precision"
+  },
+  "WaveLib.Quantization.saturationLoss": {
+    "title": "saturationLoss",
+    "family": "Quantization & finite precision"
+  },
+  "WaveLib.Quantization.quantizerNoiseEnergyBound": {
+    "title": "quantizerNoiseEnergyBound",
+    "family": "Quantization & finite precision"
+  },
+  "WaveLib.Quantization.mantissaGrid": {
+    "title": "mantissaGrid",
+    "family": "Quantization & finite precision"
+  },
+  "WaveLib.Channels.additiveChannel": {
+    "title": "additiveChannel",
+    "family": "Channel, noise & link bounds"
+  },
+  "WaveLib.Channels.channelResidual": {
+    "title": "channelResidual",
+    "family": "Channel, noise & link bounds"
+  },
+  "WaveLib.Channels.noiseBudget": {
+    "title": "noiseBudget",
+    "family": "Channel, noise & link bounds"
+  },
+  "WaveLib.Channels.signalPowerRatio": {
+    "title": "signalPowerRatio",
+    "family": "Channel, noise & link bounds"
+  },
+  "WaveLib.Channels.linkMarginDb": {
+    "title": "linkMarginDb",
+    "family": "Channel, noise & link bounds"
+  },
+  "WaveLib.Channels.multipathChannel": {
+    "title": "multipathChannel",
+    "family": "Channel, noise & link bounds"
+  },
+  "WaveLib.Channels.worstGainProduct": {
+    "title": "worstGainProduct",
+    "family": "Channel, noise & link bounds"
+  },
+  "WaveLib.Channels.whiteNoiseTarget": {
+    "title": "whiteNoiseTarget",
+    "family": "Channel, noise & link bounds"
+  },
+  "WaveLib.Channels.relativeAmplitudeError": {
+    "title": "relativeAmplitudeError",
+    "family": "Channel, noise & link bounds"
+  },
+  "WaveLib.Channels.channelReliability": {
+    "title": "channelReliability",
+    "family": "Channel, noise & link bounds"
+  },
+  "WaveLib.Verification.gainContract": {
+    "title": "gainContract",
+    "family": "Cascades & verification contracts"
+  },
+  "WaveLib.Verification.causalContract": {
+    "title": "causalContract",
+    "family": "Cascades & verification contracts"
+  },
+  "WaveLib.Verification.timeInvariantContract": {
+    "title": "timeInvariantContract",
+    "family": "Cascades & verification contracts"
+  },
+  "WaveLib.Verification.linearContract": {
+    "title": "linearContract",
+    "family": "Cascades & verification contracts"
+  },
+  "WaveLib.Verification.cascade": {
+    "title": "cascade",
+    "family": "Cascades & verification contracts"
+  },
+  "WaveLib.Verification.cascadeBudget": {
+    "title": "cascadeBudget",
+    "family": "Cascades & verification contracts"
+  },
+  "WaveLib.Verification.latencyBudget": {
+    "title": "latencyBudget",
+    "family": "Cascades & verification contracts"
+  },
+  "WaveLib.Verification.errorContract": {
+    "title": "errorContract",
+    "family": "Cascades & verification contracts"
+  },
+  "WaveLib.Verification.lipschitzContract": {
+    "title": "lipschitzContract",
+    "family": "Cascades & verification contracts"
+  },
+  "WaveLib.Verification.safePipeline": {
+    "title": "safePipeline",
+    "family": "Cascades & verification contracts"
   }
 }

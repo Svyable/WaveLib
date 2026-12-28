@@ -24,7 +24,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Check silent waveform and inventory generator
-        run: node --test docs/model.test.mjs docs/catalog.test.mjs
+        run: node --test docs/model.test.mjs docs/catalog.test.mjs docs/tasks.test.mjs
       - name: Generate source inventory into temporary Pages artifact
         run: |
           set -euxo pipefail
@@ -32,6 +32,8 @@ jobs:
           cp -a docs/. "$RUNNER_TEMP/wavelib-site/"
           node docs/generate-catalog.mjs . "$RUNNER_TEMP/wavelib-site/catalog.json" "$(git rev-parse HEAD)"
           test -s "$RUNNER_TEMP/wavelib-site/catalog.json"
+          test -s "$RUNNER_TEMP/wavelib-site/tasks/index.html"
+          test -s "$RUNNER_TEMP/wavelib-site/tasks.json"
       - name: Configure GitHub Pages
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
