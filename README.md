@@ -28,7 +28,20 @@ Open http://localhost:8000/docs/ for the silent illustration. Lean is pinned to 
 
 ## Community seed: 100 definitions and 100 proposed proof tasks
 
-Ten mathematical families are defined under `WaveLib/Seed/`: sampling, original analytic waveforms, finite signal metrics, FIR, IIR, frequency, spectrum/windows, quantization, channels, and cascade verification. The [task catalog](https://svyable.github.io/WaveLib/tasks/) maps W001–W100 to actual definitions, explicit proof goals, prerequisite tasks, domain conditions and acceptance tests. All 100 seed definitions have named axiom audits and independent module replays at the pinned seed snapshot. These tasks remain open; the definition and its proof goal are distinct. Historical mathematical sources are retrieval handles, not claims of new proofs. No audio is generated. See [machine-readable tasks](docs/tasks.json).
+Ten mathematical families are defined under `WaveLib/Seed/`: sampling, original analytic waveforms, finite signal metrics, FIR, IIR, frequency, spectrum/windows, quantization, channels, and cascade verification. The [task catalog](https://svyable.github.io/WaveLib/tasks/) maps W001–W100 to actual definitions, explicit proof goals, prerequisite tasks, domain conditions and acceptance tests. All 100 seed definitions have named axiom audits and independent module replays at the pinned seed snapshot. Each challenge remains open until a matching named theorem receipt is present; the definition and its proof goal are distinct. Historical mathematical sources are retrieval handles, not claims of new proofs. No audio is generated. See [machine-readable tasks](docs/tasks.json).
+
+## Native Fourier bridge (W068)
+
+The existing finite DFT and inverse definitions are identified with Mathlib's bundled
+`ZMod.dft` at the same immutable Mathlib pin. For every positive length,
+round-trip reconstruction is exact in both directions, and unnormalized spectral
+energy equals N times sample energy (Parseval). Applying the forward sign twice
+instead of using the inverse reverses the sample indices, which is false as an
+inverse already at N=3. No extra package dependency is introduced.
+
+[Lean source](WaveLib/Seed/NativeFourier.lean) · [Mathlib Fourier source](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Fourier/ZMod.lean).
+These are exact complex finite-array statements, not a guarantee for floating-point FFT
+implementations, physical signal reconstruction, or a recording.
 
 ## Certification boundary
 

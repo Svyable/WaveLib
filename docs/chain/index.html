@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: 0BSD · original prose CC0-1.0 -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chain Desk · WaveLib</title>
+<style>
+*{box-sizing:border-box}body{background:#101b22;color:#f6f3e9;font:16px/1.5 system-ui;margin:0}main{max-width:1020px;margin:auto;padding:34px 5%}header,label,small{color:#b3c7cf}header{font:13px monospace;letter-spacing:2px}h1{font:clamp(44px,7vw,80px)/1 Georgia;margin:24px 0 12px}h2{font-size:19px;margin:0 0 14px}button,input{background:#142832;border:1px solid #54717b;color:inherit;padding:10px;border-radius:7px;font:inherit}button{cursor:pointer;margin:0 5px 8px 0}button:hover{border-color:#70efd2}input{width:100%;display:block;color:white;font:18px monospace;margin-top:5px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}section{background:#1c333e;border-radius:16px;padding:20px;margin:15px 0;min-width:0}b,a{color:#7ee6cb}output{display:block;font:clamp(34px,5vw,58px)/1.2 Georgia;overflow-wrap:anywhere}#result{border-top:3px solid #7ee6cb}p{max-width:72ch}#bars{display:flex;height:112px;align-items:center;gap:4px;background:linear-gradient(transparent 49%,#55737b 49%,#55737b 51%,transparent 51%)}i{flex:1;position:relative}code{display:block;overflow-wrap:anywhere;color:#ffcd93;font-size:15px}#bad{color:#ffcd93}footer{color:#b3c7cf;font-size:14px} @media(max-width:720px){.outer{display:block}section{padding:15px}label{font-size:14px}}
+</style>
+<main><header>WAVELIB / 099 + 100</header><h1>Chain Desk</h1>
+<p>How much output headroom does your signal chain need? Combine two FIR filters and an echo bank, then clip, round, amplify and add noise.</p>
+<button onclick="preset(0)">Tap cancellation</button><button onclick="preset(1)">Rail overshoot</button><button onclick="preset(2)">Silent echo</button>
+<div class="grid outer"><section><h2>01 / Signal path</h2>
+<div class="grid">
+<label>FIR A taps<input id="a"></label><label>FIR B taps<input id="b"></label>
+<label>Echo gains<input id="e"></label><label>Delays · samples<input id="d"></label>
+<label>Input peak · mV<input id="x"></label><label>Clip ± · mV<input id="l"></label>
+<label>Grid step · mV<input id="s"></label><label>Signed gain<input id="g"></label>
+<label>Noise ± · mV<input id="m"></label><label>Output limit · mV<input id="c"></label></div>
+<p><small>Comma-separated lists of 1–8 entries. Delays are integers from 0 to 32. Other values use up to two decimals and magnitude ≤ 9999. The step must be positive.</small></p>
+<div id="bad" role="alert"></div></section>
+<section id="result" aria-live="polite"><h2>02 / Required peak</h2><output id="peak"></output><b id="margin"></b><p id="path"></p><small>Net taps by delay · teal positive / amber negative</small><div id="bars"></div><code id="taps"></code><p id="witness"></p><code id="sequence"></code></section></div>
+<footer>Each sample may vary independently within the input bound. The model starts with zeros before sample 0. Paths at the same total delay share a sample. Add their signed gains first. Round the smaller of the reachable peak and clip limit to the nearest grid level, ties toward +∞. Multiply by absolute gain and add the noise bound.
+<p>One final clipper only. No intermediate saturation, word overflow, intersample peaks or hardware guarantees. Exact decimal arithmetic in this demo is tested separately from Lean. <a href="https://github.com/Svyable/WaveLib/pull/13">Proof and review</a> · <a href="https://svyable.github.io/lightcone/libs/field/">Field Desk</a></p></footer></main>
+<script>
+const el=id=>document.getElementById(id),fields=Array.from(document.querySelectorAll('input'))
+function preset(i){fields.forEach((f,k)=>f.value=[['1,1','1,-1','1','0',1,5,1,2,1,6],['1','1','1','0',12,5,2,-2,1,11],['1','1','1,-1','3,3',12,5,2,-2,1,1]][i][k]);render()}
+function parse(v){
+ if(!/^-?\d{1,4}(\.\d{1,2})?$/.test(v)||Math.abs(+v)>9999)throw Error('Check decimal values.')
+ return BigInt(Math.round(+v*100))
+}
+function fmt(n,k=8){
+ const t=(n<0n?-n:n).toString().padStart(k+1,'0')
+ return (n<0n?'-':'')+t.slice(0,-k)+(('.'+t.slice(-k)).replace(/0+$/,'').replace(/\.$/,''))
+}
+const abs=v=>v<0n?-v:v,sum=v=>v.reduce((p,q)=>p+abs(q),0n)
+function solve([a,b,e,d,x,l,s,g,m,c]){
+ if(d.length!==e.length||d.some(v=>v<0n||v>3200n||v%100n))throw Error('Pair each echo with an integer delay from 0 to 32.')
+ if([x,l,m,c].some(v=>v<0n)||s<=0n)throw Error('Use nonnegative limits and a positive grid step.')
+ const h=Array(a.length+b.length-1+Math.max(...d.map(v=>Number(v/100n)))).fill(0n)
+ a.forEach((u,i)=>b.forEach((v,j)=>e.forEach((w,k)=>h[i+j+Number(d[k]/100n)]+=u*v*w)))
+ const D=sum(h)*x,R=D<l*1000000n?D:l*1000000n,S=s*1000000n,Q=(2n*R+S)/(2n*S)*S
+ const P=abs(g)*Q+m*100000000n
+ return {h,D,R,Q,P,g,m,x,margin:c*100000000n-P,raw:sum(a)*sum(b)*sum(e)*x}
+}
+function render(){
+ el('result').hidden=true
+ try{
+ const {h,D,R,Q,P,g,m,x,margin,raw}=solve(fields.map((f,i)=>{
+ const t=String(f.value).split(',').map(v=>v.trim())
+ if(t.length>8||i>=4&&t.length!==1)throw Error('Check list lengths.')
+ return i<4?t.map(parse):parse(t[0])}))
+ el('peak').textContent=fmt(P,10)+' mV'
+ el('margin').textContent=(margin>=0n?'Within limit · spare ':'Over limit by ')+fmt(abs(margin),10)+' mV'
+ el('margin').style.color=margin>=0n?'#7ee6cb':'#ffbf86'
+ el('path').textContent='Before clipping, separate stage bounds give '+fmt(raw)+' mV. The exact peak is '+fmt(D)+' mV. Clipping leaves '+fmt(R)+' mV and rounding gives '+fmt(Q)+' mV.'
+ const top=Math.max(1,...h.map(v=>Number(abs(v))))
+ el('bars').innerHTML=h.map(v=>'<i style="height:'+100*Math.abs(Number(v))/top+'px;background:'+(v<0n?'#ffbf86;transform:translateY(50%)':'#7ee6cb;transform:translateY(-50%)')+'"></i>').join('')
+ el('taps').textContent=h.map(v=>fmt(v,6)).join(', ')
+ el('witness').textContent='Reach the peak at sample '+(h.length-1)+' with noise '+fmt(g<0n?-m:m,2)+' mV. Input from sample 0 in mV'
+ el('sequence').textContent=h.slice().reverse().map(v=>fmt(v===0n?0n:v<0n?-x:x,2)).join(', ')
+ el('result').hidden=false;el('bad').textContent=''
+ }catch(err){el('bad').textContent=err.message}
+}
+fields.forEach(f=>f.oninput=render);preset(0)
+</script></html>

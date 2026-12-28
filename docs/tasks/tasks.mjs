@@ -1,7 +1,19 @@
 // SPDX-License-Identifier: 0BSD
-export function filterTasks(tasks,{query="",family="",difficulty=""}={}){
+// Only a named theorem audit with a matching generator-checked source and closure
+// closes a seed challenge. A definition audit, source-only theorem, or stale receipt does not.
+export function solutionEvidence(task,inventory){
+ const s=task.solution;
+ if(!s)return null;
+ const row=inventory?.declarations?.find(d=>d.name===s.declaration&&d.module===s.module);
+ return (row?.kind==="theorem"||row?.kind==="lemma")&&row.status==="named-audit"&&
+  row.evidence?.namedAudit===true&&row.evidence?.build?.conclusion==="success"&&
+  row.evidence?.audit?.names?.includes(s.declaration)?row:null;
+}
+export function filterTasks(tasks,{query="",family="",difficulty="",status="",inventory=null}={}){
+
  const q=query.trim().toLowerCase();
  return tasks.filter(t=>(!family||t.family===family)&&(!difficulty||t.difficulty===difficulty)&&
+  (!status||status===(solutionEvidence(t,inventory)?"verified":"open"))&&
   (!q||[t.id,t.title,t.declaration,t.module,t.description,t.statement,t.family,...t.dependencies].join(" ").toLowerCase().includes(q)));
 }
 const seedSourcePin="10af31714b537d180633d3f8a5c66c74eb4ac0c5";
@@ -29,14 +41,20 @@ async function mount(){
    const o=node("option",f);o.value=f;$("family").append(o);
   }
   const render=()=>{
-   const selected=filterTasks(data.tasks,{query:$("search").value,family:$("family").value,difficulty:$("difficulty").value});
+   const selected=filterTasks(data.tasks,{query:$("search").value,family:$("family").value,difficulty:$("difficulty").value,status:$("proof-status").value,inventory:inv});
    grid.replaceChildren();
    for(const t of selected){
     const a=node("article",null,"task");a.id=t.id;
-    const meta=node("div",null,"meta");meta.append(node("strong",t.id),node("span",t.family),node("span",t.difficulty,"tag"),node("span",t.status,"tag"));a.append(meta,node("h3",t.title),node("code",t.declaration),node("p",t.description),node("p",t.statement,"statement"));
+    const resolved=solutionEvidence(t,inv);
+    const meta=node("div",null,"meta");meta.append(node("strong",t.id),node("span",t.family),node("span",t.difficulty,"tag"),node("span",resolved?"verified":"open","tag"));a.append(meta,node("h3",t.title),node("code",t.declaration),node("p",t.description),node("p",t.statement,"statement"));
     const row=inv?.declarations?.find(d=>d.name===t.declaration && d.module===t.module);
-    const proofState=node("p",row?.status==="definition-audit"?"Definition audited · follow-up theorem open":"Follow-up theorem open · see pinned seed source","proof-state");
+    const proofState=node("p",resolved?"Solution theorem audited · matching proof receipt":t.solution?"Solution proposed · awaiting matching theorem receipt":row?.status==="definition-audit"?"Definition audited · follow-up theorem open":"Follow-up theorem open · see pinned seed source","proof-state");
     a.append(proofState);
+    if(resolved){
+     const proof=node("a","Open audited Lean solution ↗","source");proof.href=resolved.currentUrl;
+     const receipt=node("a","Open exact verification receipt ↗","source");receipt.href=resolved.evidence.build.run;
+     a.append(proof,receipt);
+    }
     const details=node("details"),summary=node("summary","Acceptance and dependencies"),list=node("ul");
     for(const c of t.acceptance)list.append(node("li",c));
     const deps=node("p",t.dependencies.length?"Prerequisite tasks:":"No prerequisite tasks.","dependency-links");
@@ -45,10 +63,11 @@ async function mount(){
     const url=sourceLink(t,inv), link=node("a",url.includes("#L")?"Open exact current source ↗":"Open pinned seed module ↗","source");link.href=url;
     a.append(details,link);grid.append(a);
    }
-   status.textContent="Showing "+selected.length+" of "+data.tasks.length+" open proposed proof tasks.";
+   const closed=data.tasks.filter(t=>solutionEvidence(t,inv)).length;
+   status.textContent="Showing "+selected.length+" of "+data.tasks.length+" proof challenges · "+(data.tasks.length-closed)+" open · "+closed+" verified.";
   };
-  for(const id of ["search","family","difficulty"])$(id).addEventListener("input",render);
-  const clear=()=>{for(const id of ["search","family","difficulty"])$(id).value="";render();};
+  for(const id of ["search","family","difficulty","proof-status"])$(id).addEventListener("input",render);
+  const clear=()=>{for(const id of ["search","family","difficulty","proof-status"])$(id).value="";render();};
   $("clear").addEventListener("click",clear);
   document.addEventListener("click",e=>{
    const link=e.target.closest?.("a.task-jump");
