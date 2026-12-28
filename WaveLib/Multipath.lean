@@ -33,7 +33,7 @@ theorem multipath_peak_le {x : ℕ → ℝ} {B : ℝ} (hx : ∀ j, |x j| ≤ B) 
   rw [multipath_grouped, multipathPeak, sum_mul]
   refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun d _ => ?_)
   by_cases hd : d ≤ n
-  · rw [delay, if_pos hd, if_pos hd, abs_mul]
+  · rw [delay, ite_eq_left hd, ite_eq_left hd, abs_mul]
     exact mul_le_mul_of_nonneg_left (hx _) (abs_nonneg _)
   · simp [delay, hd]
 
@@ -43,11 +43,11 @@ theorem multipath_attains {B : ℝ} (hB : 0 ≤ B) (n : ℕ) :
       multipathChannel g lag x n = multipathPeak g lag n * B := by
   refine ⟨fun j => if 0 ≤ gainAtDelay g lag (n-j) then B else -B, ?_, ?_⟩
   · intro j
-    split <;> simp [abs_of_nonneg hB]
+    by_cases h : 0 ≤ gainAtDelay g lag (n - j) <;> simp [h, abs_of_nonneg hB]
   rw [multipath_grouped, multipathPeak, sum_mul]
   refine sum_congr rfl fun d _ => ?_
   by_cases hd : d ≤ n
-  · simp only [delay, if_pos hd, Nat.sub_sub_self hd]
+  · simp only [delay, ite_eq_left hd, Nat.sub_sub_self hd]
     split
     · next h => rw [abs_of_nonneg h]
     · next h => rw [abs_of_neg (lt_of_not_ge h), neg_mul, mul_neg]
