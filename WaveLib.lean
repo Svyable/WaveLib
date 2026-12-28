@@ -17,4 +17,5 @@ public import WaveLib.Headroom
 public import WaveLib.Multipath
 public import WaveLib.Cascade
 public import WaveLib.ClipRound
+public import WaveLib.RailChannel
 public import WaveLib.InternalRails
