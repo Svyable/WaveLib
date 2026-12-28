@@ -3,10 +3,10 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {discover} from "./generate-catalog.mjs";
-import {filterTasks,sourceLink} from "./tasks/tasks.mjs";
+import {filterTasks,sourceLink,solutionEvidence} from "./tasks/tasks.mjs";
 const read=p=>readFile(new URL(p,import.meta.url),"utf8");
 const data=JSON.parse(await read("./tasks.json"));
-test("100 unique open tasks match 100 real seed declarations, one per definition",async()=>{
+test("100 unique seed challenges match 100 real seed declarations, one per definition",async()=>{
  assert.equal(data.schemaVersion,1);assert.equal(data.library,"WaveLib");
  assert.equal(data.tasks.length,100);
  const seen=new Set(), moduleMap=new Map(), families=new Map();
@@ -47,4 +47,18 @@ test("historical retrieval links, task navigation and visual identity",async()=>
  assert.match(taskPage,/id="clear"/);assert.match(taskPage,/href="\.\.\/mark.svg"/);assert.match(main,/href="mark.svg"/);
  assert.match(mark,/CC0-1\.0/);assert.match(mark,/rotate\(180 32 32\)/);
  for(const name of ["Joseph Fourier","Harry Nyquist","Claude Shannon","Hendrik Bode","Fredric J. Harris"])assert.ok(taskPage.includes(name));
+});
+
+test("solution lineage only resolves on a matching named theorem receipt",async()=>{
+ const t=data.tasks.find(t=>t.id==="W068");assert.ok(t.solution);
+ assert.ok(t.solution.auditNames.includes(t.solution.declaration));
+ const source=t.solution.module.replaceAll(".","/")+".lean";
+ assert.ok(discover(source,await read("../"+source)).some(d=>d.kind==="theorem"&&d.name===t.solution.declaration));
+ const row={name:t.solution.declaration,module:t.solution.module,kind:"theorem",status:"named-audit",evidence:{namedAudit:true,build:{conclusion:"success"},audit:{names:[t.solution.declaration]}}};
+ assert.equal(solutionEvidence(t,{declarations:[row]}),row);
+ assert.equal(filterTasks(data.tasks,{status:"verified",inventory:{declarations:[row]}}).length,1);
+ assert.equal(filterTasks(data.tasks,{status:"open",inventory:{declarations:[row]}}).length,99);
+ assert.equal(solutionEvidence(t,{declarations:[{...row,kind:"def"}]}),null);
+ assert.equal(solutionEvidence(t,{declarations:[{...row,status:"source-only",evidence:null}]}),null);
+ assert.equal(solutionEvidence(t,{declarations:[{...row,evidence:{...row.evidence,namedAudit:false}}]}),null);
 });

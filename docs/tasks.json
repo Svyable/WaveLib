@@ -1229,7 +1229,25 @@
         "W067"
       ],
       "difficulty": "advanced",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Spectrum.idftBin_dftBin",
+        "module": "WaveLib.Seed.NativeFourier",
+        "auditNames": [
+          "WaveLib.Spectrum.dftBin_eq_native",
+          "WaveLib.Spectrum.idftBin_eq_native",
+          "WaveLib.Spectrum.idftBin_dftBin",
+          "WaveLib.Spectrum.dftBin_idftBin",
+          "WaveLib.Spectrum.dftBin_injective",
+          "WaveLib.Spectrum.normalized_dftBin_dftBin",
+          "WaveLib.Spectrum.dftBin_energy",
+          "WaveLib.Spectrum.roundtrip_one",
+          "WaveLib.Spectrum.roundtrip_two",
+          "WaveLib.Spectrum.roundtrip_three",
+          "WaveLib.Spectrum.wrong_sign_counterexample",
+          "WaveLib.Spectrum.missing_normalization_counterexample"
+        ]
+      }
     },
     {
       "id": "W069",
