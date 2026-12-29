@@ -38,6 +38,14 @@ jobs:
           test -s "$RUNNER_TEMP/wavelib-site/catalog.json"
           test -s "$RUNNER_TEMP/wavelib-site/tasks/index.html"
           test -s "$RUNNER_TEMP/wavelib-site/tasks.json"
+      - name: Test generated Pages at phone and desktop widths
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/mobile-browser" --no-save --package-lock=false --ignore-scripts playwright@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/mobile-browser/node_modules"
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node docs/mobile-browser.cjs "$RUNNER_TEMP/wavelib-site" WaveLib
       - name: Configure GitHub Pages
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/configure-pages@v5

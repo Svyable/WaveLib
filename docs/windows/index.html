@@ -5,6 +5,8 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101d25;color:#faf3e4;font:16px/1.46 system-ui}main{max-width:1040px;margin:auto;padding:36px 5%}header,small,label,footer{color:#acc3ca}header{letter-spacing:2px;font:13px monospace}h1{font:clamp(44px,7vw,76px)/1 Georgia;margin:22px 0 12px}h2{font-size:18px;margin:0 0 12px}button,input{background:#142630;color:inherit;border:1px solid #52717b;border-radius:7px;font:inherit;padding:9px;min-width:0}button{cursor:pointer;margin:0 5px 6px 0}button:hover{border-color:#72e4ca}input{width:100%;color:white;margin:4px 0 10px;font:17px monospace}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stage{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}section{min-width:0;padding:18px;background:#1b333e;border-radius:16px;margin:14px 0}p{max-width:74ch}label,footer{font-size:14px}b,a{color:#7be6ca}output{display:block;font:46px Georgia}#result{border-top:3px solid #7be6ca}#bad{color:#ffbf80}#trace div{display:flex;gap:4px;justify-content:center;margin:5px 0 12px;flex-wrap:wrap}code{padding:7px 9px;border-radius:6px;background:#21544f;color:#a3ffe2}code.neg{background:#553b2d;color:#ffd2a8}code.zero{background:#30434d;color:#cfdee6} @media(max-width:780px){.outer{display:block}section{padding:14px}input{padding:7px 3px}code{padding:5px}}
 </style>
+<link rel="stylesheet" href="../mobile.css">
+
 <main><header>WAVELIB / NONLINEAR SIGNALS</header><h1>Window Desk</h1>
 <p>Find the largest output a chain of digital filters can actually produce. Each stage mixes adjacent samples, clips the sum, then rounds it to its own grid.</p>
 <button onclick="preset(0)">Hidden peak</button><button onclick="preset(1)">Shared sample</button><button onclick="preset(2)">Half-step ties</button>
@@ -15,7 +17,9 @@
 <p><small>1–5 stages. Enter up to two decimals, magnitude ≤ 100. Rails ≥ 0 and steps > 0. The demo searches up to 100,000 words.</small></p><div id=bad role=alert></div></section>
 <section id=result aria-live=polite><h2>03 / Exact peak magnitude</h2><output id=peak></output><p id=compare></p><b id=gap></b><p id=words></p><h2>One maximizing window · mV</h2><div id=trace></div></section></div>
 <footer>Every raw sample may vary independently within the bound. The first converter makes the search finite. Halfway ties round toward +∞, so a grid point can exceed its rail. Shared samples stay identical across overlapping pairs. The independent estimate allows each pair to choose its own inputs. The corner search uses only ± the raw bound.
-<p>One complete sliding window, no feedback, past state, word overflow or intersample claims. Integer arithmetic in this interface is tested separately from the Lean proof. <a href="https://github.com/Svyable/WaveLib/pull/14">Proof review</a> · <a href="https://svyable.github.io/lightcone/libs/field/">Field Desk</a></p></footer></main>
+<p>One complete sliding window, no feedback, past state, word overflow or intersample claims. Integer arithmetic in this interface is tested separately from the Lean proof. <a href="https://github.com/Svyable/WaveLib/pull/14">Proof review</a> · <a href="https://svyable.github.io/lightcone/libs/field/">Field Desk</a></p>
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+</footer></main>
 <script>
 const el=id=>document.getElementById(id),rows=el('rows')
 function add(vals){

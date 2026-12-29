@@ -1,0 +1,42 @@
+/* SPDX-License-Identifier: 0BSD */
+/* Shared, static mobile and ecosystem affordances. No script or external assets. */
+.liblib-link{display:inline-flex;align-items:center;min-height:44px;max-width:100%;gap:.5rem;padding:.5rem .8rem;border:1px solid currentColor;border-radius:.65rem;font-weight:650;line-height:1.35;text-decoration:underline;text-underline-offset:.2em}
+.liblib-link:focus-visible,.mobile-scroll:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+footer{min-width:0;overflow-wrap:anywhere}
+.mobile-scroll{max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain}
+.mobile-scroll:focus-visible{outline-offset:-2px}
+.mobile-scroll table{max-width:none}
+pre{max-width:100%;overflow-x:auto}
+main,article,aside,section,form,header,nav,details,label,.grid,.row,.pair,.split,.stats,.cards,.catalog-grid,.catalog-tools,.catalog-filters,.lineage-grid,.wrap{min-width:0}
+img,svg{max-width:100%}
+input,select,textarea{max-width:100%;min-width:0}
+@media(max-width:760px){
+  html{scroll-behavior:auto}
+  body{overflow-wrap:anywhere}
+  header,nav,.line{flex-wrap:wrap;min-width:0}
+  button,select,input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea{min-height:44px}
+  input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}
+  nav a,.navlinks a{display:inline-flex;align-items:center;min-height:44px}
+  .liblib-link{margin-top:.5rem}
+  .mobile-scroll{border-inline:1px solid currentColor;border-radius:.4rem;padding-inline:3px}
+  .mobile-scroll table{min-width:max-content}
+  .mobile-scroll table th,.mobile-scroll table td{overflow-wrap:normal}
+  .wide-schedule .row{min-width:32rem}
+  .wide-schedule.regional .row{min-width:44rem}
+  .mobile-scroll-hint{display:block;font-size:.75rem;margin:.35rem 0 .15rem;font-weight:600}
+}
+@media(min-width:761px){.mobile-scroll-hint{display:none}}
+
+@media(max-width:760px){
+ .top{flex-direction:column;align-items:flex-start;gap:4px}.top nav{gap:.25rem .75rem}
+ .top nav a:first-child{display:inline-flex}
+ .labhead{flex-wrap:wrap}.labhead .tag{white-space:normal}
+ .catalog-filters{grid-template-columns:minmax(0,1fr)}
+ .catalog-filters label:first-child{grid-column:auto}
+ .catalog-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .grid,.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid.outer{display:grid;grid-template-columns:minmax(0,1fr)}
+ .stage{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .row:has(>label>input){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:360px){.intro h1{font-size:clamp(2.5rem,12vw,3rem)}.catalog-metrics>div{padding:.6rem .35rem}.catalog-metrics strong{font-size:1.5rem}.controls{padding:14px}.row:has(>label>input){grid-template-columns:1fr}}

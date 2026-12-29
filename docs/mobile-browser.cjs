@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: 0BSD
+// Run against the actual generated Pages artifact using a local HTTP origin.
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const path=require('node:path')
+const http=require('node:http')
+const {chromium}=require('playwright')
+const site=path.resolve(process.argv[2]),lib=process.argv[3]
+const wave=lib==='WaveLib'
+const files=fs.readdirSync(site,{recursive:true}).filter(p=>p==='index.html'||p.endsWith('/index.html')).sort()
+assert.ok(files.length>=2)
+const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.svg':'image/svg+xml','.json':'application/json'}
+const server=http.createServer((req,res)=>{
+ const u=new URL(req.url,'http://localhost'), prefix='/'+lib+'/'
+ if(!u.pathname.startsWith(prefix)){res.writeHead(404).end();return}
+ let f=path.resolve(site,decodeURIComponent(u.pathname.slice(prefix.length)))
+ if(!f.startsWith(site+path.sep)&&f!==site){res.writeHead(404).end();return}
+ if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html')
+ if(!fs.existsSync(f)){res.writeHead(404).end();return}
+ res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream')
+ fs.createReadStream(f).pipe(res)
+})
+;(async()=>{
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+ const origin='http://127.0.0.1:'+server.address().port+'/'+lib+'/'
+ const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox']})
+ const failures=[]
+ try{
+ const page=await browser.newPage({viewport:{width:320,height:900}})
+ await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort())
+ const catalog=wave?'#catalog-grid .theorem-card':'#catalogGrid .proof-card'
+ const tasks=wave?'#tasks .task':'#cards .card'
+ for(const width of [320,390,1200]){
+  await page.setViewportSize({width,height:900})
+  for(const file of files){
+   const name=file.replace(/index\.html$/,'')
+   const errors=[], onerror=e=>errors.push(e.message)
+   page.on('pageerror',onerror)
+   try{
+    await page.goto(origin+name,{waitUntil:'load'})
+    if(name==='')await page.locator(catalog).first().waitFor()
+    if(name==='tasks/')await page.locator(tasks).first().waitFor()
+    const result=await page.evaluate(()=>{
+     const foot=document.querySelector('footer a.liblib-link'),r=foot?.getBoundingClientRect()
+     const overflow=document.documentElement.scrollWidth
+     const offenders=[...document.querySelectorAll('body *')].filter(e=>{
+      const b=e.getBoundingClientRect()
+      return b.width>0&&b.right>innerWidth+1&&!e.closest('svg,.mobile-scroll,pre')&&getComputedStyle(e).position!=='absolute'
+     }).slice(0,10).map(e=>[e.tagName,e.id,String(e.className),Math.round(e.getBoundingClientRect().right)])
+     return {overflow,offenders,footer:foot?.textContent.trim(),href:foot?.href,width:r?.width,height:r?.height}
+    })
+    assert.equal(result.footer,'Explore LibLib')
+    assert.equal(result.href,'https://svyable.github.io/LibLib/')
+    assert.ok(result.width>0&&result.height>=44)
+    assert.ok(result.overflow<=width+1,JSON.stringify(result))
+    assert.deepEqual(errors,[])
+    // Catalog and community task controls must work with the generated JSON.
+    if(name===''){
+     const input=page.locator(wave?'#catalog-search':'#catalogSearch')
+     const count=await page.locator(catalog).count()
+     assert.ok(count>0)
+     await input.fill('__mobile_control_no_match__');assert.equal(await page.locator(catalog).count(),0)
+     await input.fill('');assert.equal(await page.locator(catalog).count(),count)
+    }
+    if(name==='tasks/'){
+     const input=page.locator(wave?'#search':'#query')
+     assert.equal(await page.locator(tasks).count(),100)
+     await input.fill(wave?'W100':'E065')
+     assert.ok(await page.locator(wave?'#W100':'#E065').isVisible())
+     await page.locator('#clear').click()
+     assert.equal(await page.locator(tasks).count(),100)
+    }
+    // Real instrument interaction, not just navigation.
+    if(wave&&name==='chain/'){
+     const peak=page.locator('#peak'),before=await peak.innerText()
+     await page.getByRole('button',{name:'Rail overshoot'}).click()
+     assert.notEqual(await peak.innerText(),before)
+    }
+    if(!wave&&name==='noisy/'){
+     assert.equal(await page.locator('#total').innerText(),'$502.52')
+     await page.locator('#bad').click();assert.equal(await page.locator('#total').innerText(),'$1,040')
+    }
+    // Footer is actually reachable and its visible target retains the exact URL.
+    await page.getByRole('link',{name:'Explore LibLib',exact:true}).scrollIntoViewIfNeeded()
+    assert.ok(await page.getByRole('link',{name:'Explore LibLib',exact:true}).isVisible())
+    console.log('PASS',lib,name||'home',width,'CSS px',result.overflow)
+   }catch(err){failures.push([name,width,err.message]);console.error('FAIL',lib,name,width,err.message)}
+   finally{page.off('pageerror',onerror)}
+  }
+ }
+ }finally{await browser.close();server.close()}
+ assert.deepEqual(failures,[]);console.log('MOBILE_PAGES_PASS',lib,files.length,'routes',files.length*3,'viewport checks')
+})().catch(e=>{console.error(e);server.close();process.exitCode=1})

@@ -14,6 +14,8 @@ hr{border:0;border-top:1px solid #80949766;margin:19px 0}.track{height:10px;back
 #bars{margin-top:20px}#caption,#why{font-size:14px;margin:12px 0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{text-align:right;border-bottom:1px solid #c7c5b7;padding:7px 1px;overflow-wrap:anywhere}td:first-child,th:first-child{text-align:left}.zero{color:#836042}summary{cursor:pointer}footer{margin:24px 0;font-size:14px;color:#bed1d2}
 @media(max-width:730px){section{grid-template-columns:1fr}table{table-layout:fixed}td,th{font-size:13px}}
 </style>
+<link rel="stylesheet" href="../mobile.css">
+
 <main><nav>WAVE LIB / CASCADE <a href="https://svyable.github.io/lightcone/libs/field/#wave">Field Desk ↗</a></nav>
 <h1>Will the full chain clip?</h1>
 <p>Two filters feed an echo bank, followed by signed gain and output noise. Try moving the second echo by one sample. The gain stays fixed, but the worst peak almost doubles.</p>
@@ -33,13 +35,15 @@ hr{border:0;border-top:1px solid #80949766;margin:19px 0}.track{height:10px;back
 <aside aria-live="polite"><div id="status"></div><div id="results"><strong id="peak"></strong><div id="margin"></div>
 <div id="bars"></div><div id="why"></div><hr>
 <b id="target"></b><div id="caption"></div>
-<table><thead><tr><th>Delay</th><th>Net coefficient</th><th>Input index</th><th>Input mV</th></tr></thead><tbody id="rows"></tbody></table>
+<span class="mobile-scroll-hint">Scroll table horizontally if needed.</span><div class="mobile-scroll" role="region" aria-label="Scrollable data table" tabindex="0"><table><thead><tr><th>Delay</th><th>Net coefficient</th><th>Input index</th><th>Input mV</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="note"></div></div></aside></section>
 <details open><summary>What the numbers mean</summary>
 <p>Multiply coefficients along each route through A, B and the echo bank. Add coefficients with the same total delay. Multiply the sum of their magnitudes by the input peak and the magnitude of the master gain, then add the noise peak. At sample n, omit delays greater than n.</p>
 <p>The table gives one input reaching the selected peak. Set all unlisted samples to zero. A dash means the path is reading zero padding. A different sample can require a different input. The limit is inclusive. A peak above the limit means an overload is possible.</p>
 <p>One shared real input, zero initial state, fixed gains, integer delays and freely selectable bounded output noise. Intermediate stages have unlimited headroom. No feedback, band limits, quantization, saturation or intersample peaks. Use peak bounds, not RMS. Browser arithmetic uses scaled integers. Bars are approximate. Lean verifies the model separately.</p></details>
-<footer>WaveLib.Cascade.Stage · fir_echo_iff · all_safe_iff<br>Silent instrument · AI assistance from OpenAI Codex</footer></main>
+<footer>WaveLib.Cascade.Stage · fir_echo_iff · all_safe_iff<br>Silent instrument · AI assistance from OpenAI Codex
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+</footer></main>
 <script>
 const $=id=>document.getElementById(id), abs=z=>z<0n?-z:z
 function decimal(v,p){
