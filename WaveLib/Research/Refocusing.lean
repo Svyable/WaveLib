@@ -97,16 +97,16 @@ private theorem weight_pos (n i : ℕ) : 0 < weight n i := by
 
 private theorem weighted_length (n i : ℕ) (l : ℕ → ℝ) :
     weight n i * scaledLength n l i = l i := by
-  by_cases h : i = 0 ∨ i = n <;> simp [weight, scaledLength, h] <;> ring
+  by_cases h : i = 0 ∨ i = n <;> simp [weight, scaledLength, h]
 
 private theorem scaled_nonneg (n i : ℕ) (l : ℕ → ℝ) (h : 0 ≤ l i) :
     0 ≤ scaledLength n l i := by
-  by_cases hi : i = 0 ∨ i = n <;> simp [scaledLength, hi, h] <;> positivity
+  by_cases hi : i = 0 ∨ i = n <;> simp [scaledLength, hi, h]
 
 private theorem scaled_eq_iff (n i : ℕ) (l : ℕ → ℝ) (m : ℝ) :
     scaledLength n l i = m ↔ l i = idealLength n m i := by
   by_cases h : i = 0 ∨ i = n
-  · simp only [scaledLength, idealLength, if_pos h]
+  · simp only [scaledLength, idealLength, ite_eq_left h]
     constructor <;> intro h' <;> linarith
   · simp [scaledLength, idealLength, h]
 
@@ -121,12 +121,12 @@ theorem weight_sum {n : ℕ} (hn : 0 < n) :
         apply Finset.sum_congr rfl
         intro i hi
         have hin : i ≠ n := Nat.ne_of_lt (Finset.mem_range.mp hi)
-        by_cases h0 : i = 0 <;> simp [weight, h0, hin] <;> norm_num
+        by_cases h0 : i = 0 <;> simp [weight, h0, hin]; norm_num
       _ = _ := by
         rw [Finset.sum_sub_distrib]
         simp [Finset.mem_range.mpr hn]
   rw [h]
-  simp [weight] <;> ring
+  simp [weight]
 
 private theorem mean_nonneg {n : ℕ} {l q : ℕ → ℝ} (h : Balanced n l q) :
     0 ≤ meanLength n l := by
@@ -156,7 +156,8 @@ theorem segment_integral (l a s : ℝ) (hs : s ^ 2 = 1) :
   rw [hf, intervalIntegral.integral_add (h1.add h2) h3, intervalIntegral.integral_add h1 h2,
     intervalIntegral.integral_const, intervalIntegral.integral_const_mul, integral_id,
     integral_pow, hr, hs]
-  simp [smul_eq_mul] <;> ring
+  simp [smul_eq_mul]
+  ring
 
 /-- The algebraic objective is the sum of actual local interval integrals. -/
 theorem timingCost_eq_integrals {n : ℕ} {l q : ℕ → ℝ} (h : Balanced n l q) :
@@ -185,7 +186,8 @@ private theorem cost_decomp {n : ℕ} {l q : ℕ → ℝ} (h : Balanced n l q) :
         have hq1 : q 1 = l 0 := by
           have hh := h.2.2.2 0 (Nat.zero_lt_succ n)
           simpa [h.2.1, sign] using hh
-        simp [segmentCost, h.2.1, hq1, weight, scaledLength] <;> ring
+        simp [segmentCost, h.2.1, hq1, weight, scaledLength]
+        ring
       · by_cases hlast : i = n
         · subst i
           have hqn : q n = -(sign n * l n) := by
@@ -196,8 +198,10 @@ private theorem cost_decomp {n : ℕ} {l q : ℕ → ℝ} (h : Balanced n l q) :
           have hmid : ((q n + q (n + 1)) / 2) ^ 2 = l n ^ 2 / 4 := by
             rw [h.2.2.1, add_zero, div_pow, hsq]
             norm_num
-          simp [segmentCost, hmid, weight, scaledLength] <;> ring
-        · simp [segmentCost, weight, scaledLength, h0, hlast] <;> ring
+          simp [segmentCost, hmid, weight, scaledLength]
+          ring
+        · simp [segmentCost, weight, scaledLength, h0, hlast]
+          ring
     _ = _ := by rw [Finset.sum_add_distrib, Finset.sum_div]
 
 private theorem weighted_cube_identity {n : ℕ} (hn : 0 < n) (l : ℕ → ℝ) :
@@ -229,7 +233,6 @@ private theorem optimum_mean {n : ℕ} (hn : 0 < n) (l : ℕ → ℝ) :
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
   unfold optimum meanLength
   field_simp [hn']
-  ring
 
 /-- Exact nonnegative defect identity relative to equal refocusing timing. -/
 theorem timing_gap {n : ℕ} (hn : 0 < n) {l q : ℕ → ℝ} (h : Balanced n l q) :
@@ -277,14 +280,13 @@ private theorem ideal_step {n : ℕ} (hn : 0 < n) (m : ℝ) {i : ℕ} (hi : i < 
     idealPhase n m (i + 1) = idealPhase n m i + sign i * idealLength n m i := by
   by_cases h0 : i = 0
   · subst i
-    simp [idealPhase, idealLength, sign, show (1 : ℕ) ≠ n + 1 by omega] <;> ring
+    simp [idealPhase, idealLength, sign, hn.ne']
   · have hip : 0 < i := Nat.pos_of_ne_zero h0
     by_cases hlast : i = n
     · subst i
-      simp [idealPhase, idealLength, hn.ne', show n ≠ n + 1 by omega, sign_pred n hn] <;> ring
-    · have hnext : i + 1 ≠ n + 1 := by omega
-      have hprev : i ≠ n + 1 := by omega
-      simp [idealPhase, idealLength, h0, hlast, hnext, hprev, sign_pred i hip] <;> ring
+      simp [idealPhase, idealLength, hn.ne', sign_pred n hn] <;> ring
+    · have hprev : i ≠ n + 1 := by omega
+      simp [idealPhase, idealLength, h0, hlast, hprev, sign_pred i hip] <;> ring
 
 /-- Explicit ideal alternating phase is admissible, including zero duration. -/
 theorem ideal_balanced {n : ℕ} (hn : 0 < n) (m : ℝ) (hm : 0 ≤ m) :
@@ -304,15 +306,14 @@ theorem ideal_duration {n : ℕ} (hn : 0 < n) (m : ℝ) :
     _ = ∑ i ∈ Finset.range (n + 1), weight n i * m := by
       apply Finset.sum_congr rfl
       intro i _
-      by_cases hi : i = 0 ∨ i = n <;> simp [weight, idealLength, hi] <;> ring
+      by_cases hi : i = 0 ∨ i = n <;> simp [weight, idealLength, hi]; ring
     _ = _ := by rw [← Finset.sum_mul, weight_sum hn]
 
 private theorem ideal_midpoint {n : ℕ} (m : ℝ) {i : ℕ} (hi : 0 < i) (hin : i < n) :
     idealPhase n m i + idealPhase n m (i + 1) = 0 := by
   have h0 : i ≠ 0 := hi.ne'
   have hprev : i ≠ n + 1 := by omega
-  have hnext : i + 1 ≠ n + 1 := by omega
-  simp [idealPhase, h0, hprev, hnext, sign_pred i hi] <;> ring
+  simp [idealPhase, h0, hprev, hin.ne, sign_pred i hi] <;> ring
 
 private theorem phase_agrees {n : ℕ} (hn : 0 < n) {l q : ℕ → ℝ} (h : Balanced n l q)
     (m : ℝ) (hl : ∀ i < n + 1, l i = idealLength n m i) :
@@ -348,7 +349,7 @@ private theorem cost_eq_of_ideal {n : ℕ} (hn : 0 < n) {l q : ℕ → ℝ}
         have hn' : i ≠ n := fun hh => he (Or.inr hh)
         omega
       have hq := phase_agrees hn h (meanLength n l) hl
-      rw [if_neg he, hq i (by omega), hq (i + 1) (by omega),
+      rw [ite_eq_right he, hq i (by omega), hq (i + 1) (by omega),
         ideal_midpoint (meanLength n l) hi0 hin]
       ring
   have hg := timing_gap hn h
@@ -374,7 +375,7 @@ theorem timing_eq_iff {n : ℕ} (hn : 0 < n) {l q : ℕ → ℝ} (h : Balanced n
       have hs : weight n i * (scaledLength n l i - meanLength n l) ^ 2 ≤
           squaredDeviation n l := by
         unfold squaredDeviation
-        exact Finset.single_le_sum (fun j _ => mul_nonneg (weight_pos n j).le (sq_nonneg _)) hi'
+        exact Finset.single_le_sum (fun j _ => mul_nonneg (weight_pos n j).le (sq_nonneg (scaledLength n l j - meanLength n l))) hi'
       rw [hv] at hs
       have hp := weight_pos n i
       have hsq : (scaledLength n l i - meanLength n l) ^ 2 = 0 := by
