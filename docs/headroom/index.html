@@ -5,6 +5,8 @@
 <style>
 *{box-sizing:border-box}body{background:#102128;color:#f2f4e9;font:17px/1.5 system-ui;margin:0}main{max-width:960px;padding:4vw;margin:auto}header,section,.row{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}a,small{color:#83e3cc}header,small{font:600 13px monospace;letter-spacing:.1em}h1{font-size:clamp(38px,6vw,68px);letter-spacing:-.055em;line-height:1.04;margin:.65em 0 .3em}p{color:#bed0d1;max-width:68ch}section{margin:28px 0}form,article{padding:24px;border-radius:18px;background:#20363e;flex:1 1 260px;min-width:0}article{background:#f3f0db;color:#102128;flex-grow:1.6}label{display:block;font-size:14px}input,button{font:inherit;border:1px solid #648087;border-radius:7px;color:inherit;background:transparent;padding:8px 12px}input{width:100%;margin:4px 0 12px;font-variant-numeric:tabular-nums;background:#12262f}button{cursor:pointer;font-size:14px;margin:5px 3px 0 0}button:hover,button:focus{background:#34545b}strong{display:block;font-size:clamp(32px,5vw,54px);letter-spacing:-.04em;overflow-wrap:anywhere}#state{font-weight:700;color:#006458}.over #state{color:#a02d13}#meter{height:34px;background:#d8d7c6;position:relative;display:flex;margin:22px 0 12px}#signal{background:#138275}#noise{background:#e89542}#rail{border-left:3px solid;position:absolute;top:-7px;height:48px}#key{font-size:14px}hr{border:0;border-top:1px solid #bbbba9;margin:20px 0}#gainLimit{font-size:22px;font-weight:700;overflow-wrap:anywhere}#sample{font:16px/1.6 monospace}summary{cursor:pointer}footer{margin:32px 0;font-size:14px}
 </style>
+<link rel="stylesheet" href="../mobile.css">
+
 <main>
 <header><span>WAVE LIB / 081</span><a href="https://svyable.github.io/lightcone/libs/field/#wave">Lightcone Field Desk ↗</a></header>
 <h1>How much gain fits?</h1>
@@ -31,7 +33,9 @@ One sample reaching the peak<div id="sample"></div>
 <p>For y = gx + e, the largest possible |y| is |g|B + M when |x| ≤ B and |e| ≤ M. The example picks the sign of x to make the amplified signal positive. Exceeding the limit is possible above the threshold, even if a particular recording never clips.</p>
 <p>Use peak magnitudes in whole mV from 0 to 100,000 and gain from −100 to 100 in steps of 0.001. The decision uses integer microvolts. The gain ceiling is rounded down to that step. The graphic is approximate.</p>
 <p>Exact samples and a symmetric inclusive limit only. RMS levels cannot replace peak bounds. This model omits intersample overshoot, quantization, analog behavior and hardware tolerances. Lean covers the equations. The browser implementation is tested separately.</p></details>
-<footer>WaveLib.Channels · additiveChannel_safe_iff · W081<br>AI-assisted contribution · OpenAI Codex</footer>
+<footer>WaveLib.Channels · additiveChannel_safe_iff · W081<br>AI-assisted contribution · OpenAI Codex
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+</footer>
 </main>
 <script>
 const el=id=>document.getElementById(id), fields=[...document.querySelectorAll('input')]

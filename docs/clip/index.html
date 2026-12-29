@@ -5,6 +5,8 @@
 <style>
 *{box-sizing:border-box}body{background:#101d27;color:#f6f1df;font:16px/1.5 system-ui;margin:0}main{max-width:880px;margin:auto;padding:5vw 22px}header,small,label{color:#a4bfc9}header{letter-spacing:.17em;font:bold 12px monospace}h1{font:normal clamp(46px,8vw,82px)/1 Georgia;margin:24px 0 10px}button,input{border:1px solid #496377;border-radius:8px;background:#182e40;color:inherit;font:inherit;padding:9px 12px}button{cursor:pointer;margin:3px 4px 3px 0}button:hover,button:focus{border-color:#65e1c4}input{width:100%;font:23px monospace;margin-top:5px}.row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}section{padding:20px;background:#1a3040;border-radius:16px}b,strong,a{color:#71ead0}b{display:block;font:24px monospace}#flag{font-size:20px}#chart{width:100%;display:block;margin:14px 0}p{max-width:70ch}footer{border-top:1px solid #405363;margin-top:24px;padding-top:14px;color:#afc5cf} @media(max-width:520px){.row{gap:6px}input,b{font-size:17px;padding:5px 0}label,small{font-size:13px}section{padding:12px}}
 </style>
+<link rel="stylesheet" href="../mobile.css">
+
 <main><header>WAVELIB / 075 &nbsp; • &nbsp; SIGNAL LAB</header>
 <h1>Rail check</h1>
 <p>Clip a sample, then round to the nearest level. Can the output cross the rail? All values are in millivolts.</p>
@@ -17,7 +19,9 @@
 <div class=row><div><small>Clipped</small><b id=c></b></div><div><small>Rounded</small><b id=q></b></div><div><small>Peak |out|</small><b id=p></b></div></div>
 <div id=detail></div></section>
 <p>Try switching the overload sign. Halfway ties go toward +∞. At a 5 mV limit and 2 mV step, −5 rounds to −4 while +5 rounds to +6. To test every possible input, round the positive limit once and compare it with your output budget.</p>
-<footer>Exact decimal demo · up to 3 decimal places and ±9999 mV. Ideal real samples, symmetric clipping, unlimited integer codes. No analog tolerances, finite-word overflow, device or audio safety claims. Lean covers the mathematics. The interface is separately tested.<p><a href="https://svyable.github.io/lightcone/libs/field/">Lightcone Field Desk</a> · <a href="https://svyable.github.io/WaveLib/tasks/">W075 task board</a></p></footer></main>
+<footer>Exact decimal demo · up to 3 decimal places and ±9999 mV. Ideal real samples, symmetric clipping, unlimited integer codes. No analog tolerances, finite-word overflow, device or audio safety claims. Lean covers the mathematics. The interface is separately tested.<p><a href="https://svyable.github.io/lightcone/libs/field/">Lightcone Field Desk</a> · <a href="https://svyable.github.io/WaveLib/tasks/">W075 task board</a></p>
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+</footer></main>
 <script>
 const el=id=>document.getElementById(id), fields=['x','l','s'].map(el)
 function set(...v){fields.forEach((a,i)=>a.value=v[i]);render()}

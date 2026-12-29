@@ -14,6 +14,8 @@ hr{border:0;border-top:1px solid #80949766;margin:19px 0}.track{height:10px;back
 #bars{margin-top:20px}#caption,#why{font-size:14px;margin:12px 0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{text-align:right;border-bottom:1px solid #c7c5b7;padding:7px 1px;overflow-wrap:anywhere}td:first-child,th:first-child{text-align:left}.zero{color:#836042}summary{cursor:pointer}footer{margin:24px 0;font-size:14px;color:#bed1d2}
 @media(max-width:730px){section{grid-template-columns:1fr}table{table-layout:fixed}td,th{font-size:13px}}
 </style>
+<link rel="stylesheet" href="../mobile.css">
+
 <main><nav>WAVE LIB / DRIVE <a href="https://svyable.github.io/WaveLib/cascade/">Cascade Desk ↗</a></nav>
 <h1>Where does clipping start?</h1>
 <p>A clean final meter can hide distortion upstream. Set a limit after each filter, then find the highest common input gain that keeps every stage clean for every allowed signal.</p>
@@ -34,7 +36,7 @@ hr{border:0;border-top:1px solid #80949766;margin:19px 0}.track{height:10px;back
 <strong id="best"></strong><div id="constraint"></div>
 <div id="bars"></div><hr>
 <b>At the highest clean drive</b>
-<table><thead><tr><th>Stage</th><th>Peak mV</th><th>Limit mV</th><th>Spare mV</th></tr></thead><tbody id="budget"></tbody></table>
+<span class="mobile-scroll-hint">Scroll table horizontally if needed.</span><div class="mobile-scroll" role="region" aria-label="Scrollable data table" tabindex="0"><table><thead><tr><th>Stage</th><th>Peak mV</th><th>Limit mV</th><th>Spare mV</th></tr></thead><tbody id="budget"></tbody></table></div>
 <p id="trim" style="color:inherit"></p><div id="noise"></div><hr>
 <b>Can unity drive clip?</b><div id="unity"></div><div id="why"></div>
 </div></aside></section>
@@ -43,7 +45,9 @@ hr{border:0;border-top:1px solid #80949766;margin:19px 0}.track{height:10px;back
 <p>The model inserts the drive before filter A. Each stage has a symmetric hard limiter. Noise enters once, after the last limiter and before a final trim with unlimited headroom. Set trim to overall gain divided by drive. Higher clean drive reduces the worst output noise when both noise and overall gain are nonzero. The optimum can tie otherwise.</p>
 <p>Exact sampled model, zero padding, no feedback or intersample guarantee. No limit on the trim setting or on the final output. This does not optimize arbitrary independent interstage gains. Check hardware separately. If a setting is fractional, round drive down on your device and recalculate trim.</p>
 <p>Up to 12 entries per list. Whole mV from 0 to 100,000. Integer delays through 1,000,000. Gains and taps between −20 and 20, drive cap from 0 to 20, at most two decimals. Fractions and comparisons are exact. Bars are illustrative. The browser code is tested separately from the Lean proof.</p>
-</details><footer>WaveLib.Cascade.Rail · clean_iff · optimal · error_iff<br>Silent calculator · AI assistance from OpenAI Codex</footer></main>
+</details><footer>WaveLib.Cascade.Rail · clean_iff · optimal · error_iff<br>Silent calculator · AI assistance from OpenAI Codex
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+</footer></main>
 <script>
 const $=id=>document.getElementById(id), abs=z=>z<0n?-z:z
 function decimal(v,p){
