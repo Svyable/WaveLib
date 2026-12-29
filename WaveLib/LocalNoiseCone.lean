@@ -27,7 +27,7 @@ within a depth layer.
 open scoped BigOperators
 namespace WaveLib.LocalNoiseCone
 
-variable {X Ω : Type*} [Ring X] [DecidableEq X]
+variable {X Ω : Type*} [CommRing X] [DecidableEq X]
 
 /-- Sites at backward depth (k), counted once even if a ring wraps. -/
 def layer (k : ℕ) (x : X) : Finset X :=
