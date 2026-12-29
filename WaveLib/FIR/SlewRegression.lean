@@ -22,6 +22,11 @@ def lagThree : Fin 4 → ℝ := ![1,0,0,-1]
 theorem lagThree_native (x : ℕ → ℝ) (n : ℕ) :
     tapOutput lagThree x n = twoTapDifference 3 x n := by
   simp [tapOutput, lagThree, Fin.sum_univ_succ, twoTapDifference, delay, sub_eq_add_neg]
+  by_cases h : 3 ≤ n
+  · have h' : 2 < n := by omega
+    rw [ite_eq_left h', ite_eq_left h]
+  · have h' : ¬ 2 < n := by omega
+    rw [ite_eq_right h', ite_eq_right h, neg_zero]
 
 /-- A sensor whose full scale is 1 and whose slew is 1/4 has peak 3/4,
 rather than the unrestricted signed-tap peak 2. -/

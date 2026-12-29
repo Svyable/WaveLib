@@ -77,3 +77,9 @@ an existing Fin coordinate, and IsMaxOn membership versus its
 pointwise propositional form. The next scoped repair uses the coordinate's
 actual isLt and an explicit optimality inequality. The new theorem
 statements and their domains remain unchanged.
+
+Third native run 52432747095 built both proof-bearing modules and the
+native WaveLib umbrella without warnings in the new source. Only one
+regression elaboration remained: the Fin four-tap expression uses condition
+2<n while the native lag-three delay writes 3≤n. The final correction
+splits on these definitionally equivalent natural-number guards.
