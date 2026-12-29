@@ -40,3 +40,6 @@ input,select,textarea{max-width:100%;min-width:0}
  .row:has(>label>input){grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:360px){.intro h1{font-size:clamp(2.5rem,12vw,3rem)}.catalog-metrics>div{padding:.6rem .35rem}.catalog-metrics strong{font-size:1.5rem}.controls{padding:14px}.row:has(>label>input){grid-template-columns:1fr}}
+
+/* Long generated declaration titles and proof identifiers must wrap at desktop too. */
+.theorem-card,.connection-grid article,.catalog-filters label,.top nav,.cards article{min-width:0;overflow-wrap:anywhere}
