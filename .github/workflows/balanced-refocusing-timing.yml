@@ -1,0 +1,84 @@
+name: Balanced refocusing timing research
+on:
+  push:
+    branches: [audit/balanced-refocusing-timing]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 437cf23ecb637a025b7f9e02d6e7026eb6c5e6ea
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scope and pinned native toolchain
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "437cf23ecb637a025b7f9e02d6e7026eb6c5e6ea"
+          test "$(git hash-object WaveLib/Research/Refocusing.lean)" = "b39c6edc40b720ee89f152eb6d4a090a513c2268"
+          test "$(git diff --name-only 3536d0d71fff9d14778c396f089165941ab714cf HEAD)" = "WaveLib/Research/Refocusing.lean"
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.36.0"
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify exact dependency closure and get cache
+        run: |
+          set -euxo pipefail
+          lake update
+          python3 - <<'PY'
+          import json
+          receipt=next(r for r in json.load(open('docs/receipts.json'))['receipts'] if r.get('externalDependencyPins'))
+          pins=receipt['externalDependencyPins']
+          expected={'mathlib':pins['mathlib'], **{p['name']:p['rev'] for p in pins['transitive']}}
+          packages=json.load(open('lake-manifest.json'))['packages']
+          actual={p['name']:p['rev'] for p in packages}
+          assert len(packages)==len(expected) and actual==expected and actual['mathlib']=='fc4f59e577feb1a4956671bc04ac18aaaf8cd842',(actual,expected)
+          print('Exact dependency closure matched')
+          PY
+          lake exe cache get
+      - name: Warning-fatal source and native module
+        run: |
+          set -euxo pipefail
+          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/Research/Refocusing.lean; then exit 1; fi
+          lake build WaveLib.Research.Refocusing
+          lake env lean -DwarningAsError=true WaveLib/Research/Refocusing.lean
+      - name: Named standard-only axiom audits
+        run: |
+          set -euxo pipefail
+          cat > /tmp/RefocusingAudit.lean <<'LEAN'
+          import WaveLib.Research.Refocusing
+          #print axioms WaveLib.Refocusing.weight_sum
+          #print axioms WaveLib.Refocusing.segment_integral
+          #print axioms WaveLib.Refocusing.timingCost_eq_integrals
+          #print axioms WaveLib.Refocusing.timing_gap
+          #print axioms WaveLib.Refocusing.timing_stability
+          #print axioms WaveLib.Refocusing.timing_optimal
+          #print axioms WaveLib.Refocusing.ideal_balanced
+          #print axioms WaveLib.Refocusing.ideal_duration
+          #print axioms WaveLib.Refocusing.timing_eq_iff
+          #print axioms WaveLib.Refocusing.ideal_attains
+          #print axioms WaveLib.Refocusing.scaled_cost_eq_iff
+          #print axioms WaveLib.Refocusing.asymmetric_two
+          LEAN
+          lake env lean -DwarningAsError=true /tmp/RefocusingAudit.lean | tee /tmp/refocusing-axioms.txt
+          python3 - <<'PY'
+          import re
+          text=open('/tmp/refocusing-axioms.txt').read()
+          names=["weight_sum","segment_integral","timingCost_eq_integrals","timing_gap","timing_stability","timing_optimal","ideal_balanced","ideal_duration","timing_eq_iff","ideal_attains","scaled_cost_eq_iff","asymmetric_two"]
+          allowed={'propext','Classical.choice','Quot.sound'}
+          for name in names:
+              fqn='WaveLib.Refocusing.'+name
+              matched=re.search(r"'" + re.escape(fqn) + r"' depends on axioms:\s*\[([^\]]*)\]",text)
+              if matched:
+                  actual={a.strip() for a in matched.group(1).split(',') if a.strip()}
+                  assert actual<=allowed,(fqn,actual)
+              else:
+                  assert f"'{fqn}' does not depend on any axioms" in text,fqn
+          print(f'{len(names)} exact named standard-only audits passed')
+          PY
+      - name: Independent fresh kernel replay
+        run: |
+          set -euxo pipefail
+          lake env leanchecker --fresh WaveLib.Research.Refocusing
