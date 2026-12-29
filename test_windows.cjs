@@ -40,7 +40,13 @@ for(const L of [0,100,150])for(const s of [100,200]){
   assert.ok(fast.trace[0].every(v=>Math.abs(v)<=L))
   assert.equal(peak,Math.abs(value(fast.trace[0].map(v=>clip(v,L,s)))))
   assert.equal(fast.corner,solve(L,s,stages,false).corner)
+  const adaptive=solve(L,s,stages,'adaptive')
+  assert.equal(adaptive.peak,peak)
+  assert.equal(adaptive.corner,fast.corner)
+  assert.ok(adaptive.trace[0].every(v=>Math.abs(v)<=L))
+  assert.equal(peak,Math.abs(value(adaptive.trace[0].map(v=>clip(v,L,s)))))
+  assert.ok(adaptive.limits.every((x,i,a)=>x<=peak && (!i||x>=a[i-1])))
   cases++
  }
 }
-console.log(cases,'signed response tables, minimal widths and raw witnesses passed')
+console.log(cases,'signed response tables, minimal widths, fixed and adaptive raw witnesses passed')
