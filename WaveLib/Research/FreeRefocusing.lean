@@ -93,7 +93,11 @@ private theorem weighted_length (i : ℕ) (l : ℕ → ℝ) :
 
 private theorem scaled_nonneg (i : ℕ) (l : ℕ → ℝ) (h : 0 ≤ l i) :
     0 ≤ scaledLength l i := by
-  by_cases hi : i = 0 <;> simp [scaledLength, hi, h]
+  by_cases hi : i = 0
+  · subst i
+    simp only [scaledLength, if_pos rfl]
+    exact mul_nonneg (by norm_num) h
+  · simpa only [scaledLength, if_neg hi] using h
 
 private theorem scaled_eq_iff (i : ℕ) (l : ℕ → ℝ) (m : ℝ) :
     scaledLength l i = m ↔ l i = idealLength m i := by
@@ -388,7 +392,6 @@ theorem terminal_residual {n : ℕ} {l q : ℕ → ℝ} (h : Admissible n l q)
   have hd : (2 * (n : ℝ) + 1) ≠ 0 := by positivity
   have hw : (n : ℝ) + 1 / 2 ≠ 0 := by positivity
   field_simp [hd, hw]
-  ring
 
 /-- For fixed T, reverse at times (2j−1)T/(2n+1), 1 ≤ j ≤ n. -/
 theorem pulse_time {n : ℕ} (T : ℝ) {j : ℕ} (hj : 0 < j) :
@@ -399,7 +402,6 @@ theorem pulse_time {n : ℕ} (T : ℝ) {j : ℕ} (hj : 0 < j) :
   have hd : (2 * (n : ℝ) + 1) ≠ 0 := by positivity
   have hw : (n : ℝ) + 1 / 2 ≠ 0 := by positivity
   field_simp [hd, hw]
-  ring
 
 /-- Nonzero scale factors preserve equality with the ideal cost; zero makes every timing tie. -/
 theorem scaled_cost_eq_iff {n : ℕ} {l q : ℕ → ℝ} (h : Admissible n l q)
