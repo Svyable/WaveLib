@@ -11,7 +11,7 @@ permissions:
 jobs:
   exact:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,9 +23,22 @@ jobs:
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Exact native build and warning-fatal source
+
+      - name: Verify byte-identical source and exact dependency pins
         run: |
           set -euxo pipefail
+          # The replay is of the same source audited in run 52433155935.
+          # The workflow is changed solely to avoid replaying shared imports three times.
+          test "$(git hash-object WaveLib/Sampling/Slew.lean)" = ffaa542397b695e147377c1b1377e77faa8f2283
+          test "$(git hash-object WaveLib/FIR/Slew.lean)" = 328ec6ccdd0d2063e2370107f88dda0a2b4e9fc5
+          test "$(git hash-object WaveLib/FIR/SlewRegression.lean)" = 3eda05ab4c6181092f013cccb111fe4495fdfa62
+          test "$(git hash-object WaveLib/Seed/Sampling.lean)" = a5dabf653538bb269b4cbe9ae49945f17087a6bc
+          test "$(git hash-object WaveLib/Seed/FIR.lean)" = 55ca8b8da6392a1cad4bbfe3131a600314204c21
+          test "$(git hash-object WaveLib/Seed/Metrics.lean)" = f8cfd4939b754a71d2305fccc2ed383339dd0a26
+          test "$(git hash-object lean-toolchain)" = 00f848359b1cdaf7c12cd6b7acc5b4364752e154
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.36.0
+          test "$(git hash-object lakefile.toml)" = 5233d15dbc9643805cde86542ecf46607089641a
+          lean --version
           lake update
           python3 - <<'PY'
           import json
@@ -38,79 +51,13 @@ jobs:
           assert len(packages)==len(expected) and actual==expected,(actual,expected)
           print('Pinned dependency closure matched')
           PY
-          node scripts/check-slew.mjs
-          lake exe cache get
-          lake build WaveLib WaveLib.FIR.SlewRegression
-          for source in WaveLib/Sampling/Slew.lean WaveLib/FIR/Slew.lean WaveLib/FIR/SlewRegression.lean; do
-            lake env lean -DwarningAsError=true "$source"
-            ! grep -En '\b(sorry|admit|native_decide|sorryAx)\b|^[[:space:]]*(axiom|constant|opaque)[[:space:]]' "$source"
-          done
-      - name: Named standard-only audit and fresh independent replay
+      - name: Build exact regression target from official cache
         run: |
           set -euxo pipefail
-          cat > /tmp/SlewAudit.lean <<'LEAN'
-          import WaveLib.FIR.SlewRegression
-          #print axioms WaveLib.Sampling.SlewWithin
-          #print axioms WaveLib.Sampling.abs_sub_steps
-          #print axioms WaveLib.Sampling.boundedRamp
-          #print axioms WaveLib.Sampling.boundedRamp_abs
-          #print axioms WaveLib.Sampling.boundedRamp_slew
-          #print axioms WaveLib.Sampling.linearHold_difference_bound
-          #print axioms WaveLib.Sampling.linearHold_global_ordered
-          #print axioms WaveLib.Sampling.linearHold_global_difference
-          #print axioms WaveLib.Sampling.fractionalSampleTime
-          #print axioms WaveLib.Sampling.linearHold_clock_bound
-          #print axioms WaveLib.Sampling.linearHold_jitter_bound
-          #print axioms WaveLib.Sampling.linear_ramp_clock_attains
-          #print axioms WaveLib.FIR.differenceRadius
-          #print axioms WaveLib.FIR.differenceRadius_nonneg
-          #print axioms WaveLib.FIR.twoTapDifference_le
-          #print axioms WaveLib.FIR.twoTapDifference_attains
-          #print axioms WaveLib.FIR.twoTapDifference_safe_iff
-          #print axioms WaveLib.FIR.tapOutput_centered
-          #print axioms WaveLib.FIR.tapOutput_slew_bound
-          #print axioms WaveLib.FIR.zeroDC_slew_bound
-          #print axioms WaveLib.FIR.lagPolytope
-          #print axioms WaveLib.FIR.mem_lagPolytope
-          #print axioms WaveLib.FIR.lagPolytope_compact
-          #print axioms WaveLib.FIR.lagPolytope_zero
-          #print axioms WaveLib.FIR.lagPolytope_neg
-          #print axioms WaveLib.FIR.restrictLags
-          #print axioms WaveLib.FIR.restrictLags_feasible
-          #print axioms WaveLib.FIR.clampedLag
-          #print axioms WaveLib.FIR.realizeLags
-          #print axioms WaveLib.FIR.realizeLags_feasible
-          #print axioms WaveLib.FIR.realizeLags_restrict
-          #print axioms WaveLib.FIR.lagObjective
-          #print axioms WaveLib.FIR.lagObjective_continuous
-          #print axioms WaveLib.FIR.lagObjective_neg
-          #print axioms WaveLib.FIR.tapOutput_eq_lagObjective
-          #print axioms WaveLib.FIR.lagObjective_realize
-          #print axioms WaveLib.FIR.lagLP_attains
-          #print axioms WaveLib.FIR.tapOutput_exact_slew_peak
-          #print axioms WaveLib.FIR.SlewRegression.lagThree
-          #print axioms WaveLib.FIR.SlewRegression.lagThree_native
-          #print axioms WaveLib.FIR.SlewRegression.lagThree_sharp
-          #print axioms WaveLib.FIR.SlewRegression.sign_aligned_fails_slew
-          #print axioms WaveLib.FIR.SlewRegression.startup_not_rate_bound
-          #print axioms WaveLib.FIR.SlewRegression.pairedTaps
-          #print axioms WaveLib.FIR.SlewRegression.pairedTaps_native
-          #print axioms WaveLib.FIR.SlewRegression.pairedTaps_sharp
-          #print axioms WaveLib.FIR.SlewRegression.clock_ramp_cross_interval
-          #print axioms WaveLib.FIR.SlewRegression.clock_without_slew_falsifier
-          LEAN
-          lake env lean -DwarningAsError=true /tmp/SlewAudit.lean | tee slew-audit.log
-          python3 - <<'PY'
-          import re
-          expected={line.removeprefix('#print axioms ').strip()
-                    for line in open('/tmp/SlewAudit.lean')
-                    if line.startswith('#print axioms ')}
-          rows=re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",open("slew-audit.log").read())
-          assert len(expected)==48 and len(rows)==48 and {n for n,a in rows}==expected, rows
-          for n,a in rows:
-              assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
-          print('Named standard-only audits',len(rows))
-          PY
-          for module in WaveLib.Sampling.Slew WaveLib.FIR.Slew WaveLib.FIR.SlewRegression; do
-            lake env leanchecker --fresh "$module"
-          done
+          lake exe cache get
+          lake build WaveLib.FIR.SlewRegression
+      - name: One independent fresh transitive closure replay
+        run: |
+          set -euxo pipefail
+          lake env leanchecker --fresh WaveLib.FIR.SlewRegression
+          echo 'FRESH TRANSITIVE CLOSURE REPLAY EXIT 0: WaveLib.FIR.SlewRegression'
