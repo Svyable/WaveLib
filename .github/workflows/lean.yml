@@ -263,3 +263,51 @@ jobs:
               assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
           PY
           lake env leanchecker --fresh WaveLib.FIR.OverlapSave
+      - name: Finite local fault cone native audit and independent replay
+        run: |
+          set -euo pipefail
+          lake build +WaveLib.LocalNoiseConeRegression
+          for source in WaveLib/LocalNoiseCone.lean WaveLib/LocalNoiseConeRegression.lean; do
+            lake env lean -DwarningAsError=true -DautoImplicit=false "$source"
+          done
+          ! grep -En '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/LocalNoiseCone{,Regression}.lean
+          cat > /tmp/ConeAudit.lean <<'LEAN'
+          import WaveLib
+          import WaveLib.LocalNoiseConeRegression
+          #print axioms WaveLib.LocalNoiseCone.trace_offset
+          #print axioms WaveLib.LocalNoiseCone.trace
+          #print axioms WaveLib.LocalNoiseCone.footprint_card
+          #print axioms WaveLib.LocalNoiseCone.line_layer_card
+          #print axioms WaveLib.LocalNoiseCone.line_footprint_card
+          #print axioms WaveLib.LocalNoiseCone.ring_layer_card
+          #print axioms WaveLib.LocalNoiseCone.ring_footprint_card
+          #print axioms WaveLib.LocalNoiseCone.ring_footprint_le
+          #print axioms WaveLib.LocalNoiseCone.mass_cover
+          #print axioms WaveLib.LocalNoiseCone.cone
+          #print axioms WaveLib.LocalNoiseCone.cone_line
+          #print axioms WaveLib.LocalNoiseCone.cone_ring_exact
+          #print axioms WaveLib.LocalNoiseCone.cone_ring
+          #print axioms WaveLib.LocalNoiseCone.Regression.closed
+          #print axioms WaveLib.LocalNoiseCone.Regression.weight_total
+          #print axioms WaveLib.LocalNoiseCone.Regression.marginal
+          #print axioms WaveLib.LocalNoiseCone.Regression.all_bad
+          #print axioms WaveLib.LocalNoiseCone.Regression.line_sharp
+          #print axioms WaveLib.LocalNoiseCone.Regression.line_certified
+          #print axioms WaveLib.LocalNoiseCone.Regression.ring_five_three
+          #print axioms WaveLib.LocalNoiseCone.Regression.ring_two_three
+          #print axioms WaveLib.LocalNoiseCone.Regression.ring_closed
+          #print axioms WaveLib.LocalNoiseCone.Regression.ring_marginal
+          #print axioms WaveLib.LocalNoiseCone.Regression.ring_sharp
+          #print axioms WaveLib.LocalNoiseCone.Regression.ring_certified
+          #print axioms WaveLib.LocalNoiseCone.Regression.closure_needed
+          LEAN
+          lake env lean -DwarningAsError=true /tmp/ConeAudit.lean | tee cone-audit.log
+          python3 - <<'PY'
+          import re
+          rows=re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",open("cone-audit.log").read())
+          assert len(rows)==26 and len({n for n,a in rows})==26,rows
+          for n,a in rows:
+              assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
+          PY
+          lake env leanchecker --fresh WaveLib.LocalNoiseConeRegression
+          python3 docs/research/check-fault-cone.py

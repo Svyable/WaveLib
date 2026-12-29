@@ -31,3 +31,5 @@ public import WaveLib.MinimalWindows
 public import WaveLib.OnlineWindows
 public import WaveLib.AdaptiveWindows
 public import WaveLib.AnytimeWindows
+
+public import WaveLib.LocalNoiseCone
