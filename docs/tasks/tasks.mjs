@@ -16,6 +16,16 @@ export function filterTasks(tasks,{query="",family="",difficulty="",status="",in
   (!status||status===(solutionEvidence(t,inventory)?"verified":"open"))&&
   (!q||[t.id,t.title,t.declaration,t.module,t.description,t.statement,t.family,...t.dependencies].join(" ").toLowerCase().includes(q)));
 }
+// Search links are live discovery shortcuts, not a proof or claim registry.
+export function workSearchLinks(task){
+ if(!/^W\d{3}$/.test(task?.id??""))return [];
+ const base="https://github.com/Svyable/WaveLib/";
+ const term='"'+task.id+'"';
+ return [
+  {label:"Check open PRs ↗",href:base+"pulls?q="+encodeURIComponent("is:pr is:open "+term)},
+  {label:"Check open issues ↗",href:base+"issues?q="+encodeURIComponent("is:issue is:open "+term)}
+ ];
+}
 const seedSourcePin="10af31714b537d180633d3f8a5c66c74eb4ac0c5";
 export function sourceLink(task, inventory){
  const row=inventory?.declarations?.find(d=>d.name===task.declaration && d.module===task.module);
@@ -48,7 +58,7 @@ async function mount(){
     const resolved=solutionEvidence(t,inv);
     const meta=node("div",null,"meta");meta.append(node("strong",t.id),node("span",t.family),node("span",t.difficulty,"tag"),node("span",resolved?"verified":"open","tag"));a.append(meta,node("h3",t.title),node("code",t.declaration),node("p",t.description),node("p",t.statement,"statement"));
     const row=inv?.declarations?.find(d=>d.name===t.declaration && d.module===t.module);
-    const proofState=node("p",resolved?"Solution theorem audited · matching proof receipt":t.solution?"Solution proposed · awaiting matching theorem receipt":row?.status==="definition-audit"?"Definition audited · follow-up theorem open":"Follow-up theorem open · see pinned seed source","proof-state");
+    const proofState=node("p",resolved?"Solution theorem audited · matching proof receipt":t.solution?"Solution proposed · awaiting matching theorem receipt":row?.status==="definition-audit"?"Definition audited · no mapped verified solution receipt":"No mapped verified solution receipt · see pinned seed source","proof-state");
     a.append(proofState);
     if(resolved){
      const proof=node("a","Open audited Lean solution ↗","source");proof.href=resolved.currentUrl;
@@ -61,10 +71,16 @@ async function mount(){
     for(const id of t.dependencies){const dl=node("a",id,"task-jump");dl.href="#"+id;deps.append(dl);}
     details.append(summary,list,deps);
     const url=sourceLink(t,inv), link=node("a",url.includes("#L")?"Open exact current source ↗":"Open pinned seed module ↗","source");link.href=url;
-    a.append(details,link);grid.append(a);
+    a.append(details,link);
+    if(!resolved){
+     const claims=node("div",null,"claim-links");
+     for(const item of workSearchLinks(t)){const check=node("a",item.label);check.href=item.href;claims.append(check);}
+     a.append(claims);
+    }
+    grid.append(a);
    }
    const closed=data.tasks.filter(t=>solutionEvidence(t,inv)).length;
-   status.textContent="Showing "+selected.length+" of "+data.tasks.length+" proof challenges · "+(data.tasks.length-closed)+" open · "+closed+" verified.";
+   status.textContent="Showing "+selected.length+" of "+data.tasks.length+" proof challenges · "+(data.tasks.length-closed)+" open (receipt status) · "+closed+" verified.";
   };
   for(const id of ["search","family","difficulty","proof-status"])$(id).addEventListener("input",render);
   const clear=()=>{for(const id of ["search","family","difficulty","proof-status"])$(id).value="";render();};

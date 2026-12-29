@@ -3,7 +3,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {discover} from "./generate-catalog.mjs";
-import {filterTasks,sourceLink,solutionEvidence} from "./tasks/tasks.mjs";
+import {filterTasks,sourceLink,solutionEvidence,workSearchLinks} from "./tasks/tasks.mjs";
 const read=p=>readFile(new URL(p,import.meta.url),"utf8");
 const data=JSON.parse(await read("./tasks.json"));
 test("100 unique seed challenges match 100 real seed declarations, one per definition",async()=>{
@@ -61,4 +61,23 @@ test("solution lineage only resolves on a matching named theorem receipt",async(
  assert.equal(solutionEvidence(t,{declarations:[{...row,kind:"def"}]}),null);
  assert.equal(solutionEvidence(t,{declarations:[{...row,status:"source-only",evidence:null}]}),null);
  assert.equal(solutionEvidence(t,{declarations:[{...row,evidence:{...row.evidence,namedAudit:false}}]}),null);
+});
+
+test("claim-first links are searches, not ownership or verification claims",async()=>{
+ const task=data.tasks.find(t=>t.id==="W004");
+ const [pr,issue]=workSearchLinks(task);
+ const p=new URL(pr.href),i=new URL(issue.href);
+ assert.equal(p.origin,"https://github.com");
+ assert.equal(p.pathname,"/Svyable/WaveLib/pulls");
+ assert.equal(p.searchParams.get("q"),'is:pr is:open "W004"');
+ assert.equal(i.pathname,"/Svyable/WaveLib/issues");
+ assert.equal(i.searchParams.get("q"),'is:issue is:open "W004"');
+ assert.deepEqual(workSearchLinks({id:"W004&state=closed"}),[]);
+ assert.deepEqual(workSearchLinks(null),[]);
+ const html=await read("./tasks/index.html");
+ for(const id of ["W004","W005","W069","W070","W080"])assert.ok(html.includes('href="#'+id+'"'));
+ assert.match(html,/Open is a receipt status, not availability/);
+ assert.match(html,/CLAIM FIRST/);
+ assert.match(html,/NO LEAN INSTALL/);
+ assert.match(html,/href="https:\/\/github.com\/Svyable\/WaveLib\/branches"/);
 });
