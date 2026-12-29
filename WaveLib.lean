@@ -30,3 +30,4 @@ public import WaveLib.WindowDP
 public import WaveLib.MinimalWindows
 public import WaveLib.OnlineWindows
 public import WaveLib.AdaptiveWindows
+public import WaveLib.AnytimeWindows
