@@ -1,0 +1,86 @@
+name: Positive FID and unknown damping audit
+on:
+  push:
+    branches: [research/positive-fid-damping-20261229]
+permissions:
+  contents: read
+concurrency:
+  group: positive-fid-damping
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exact source and dependency pin
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.36.0"
+          grep -F 'rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"' lakefile.toml
+          ! grep -nE '\b(sorry|admit|native_decide|unsafe)\b|^[[:space:]]*axiom ' WaveLib/PositivePhase*.lean
+      - name: Pinned Lean and targeted Mathlib cache
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+          MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
+          python3 -c 'import json; ps=json.load(open("lake-manifest.json"))["packages"]; assert next(p["rev"] for p in ps if p["name"]=="mathlib")=="fc4f59e577feb1a4956671bc04ac18aaaf8cd842"'
+          lake exe cache get Mathlib.Basic.Complex.BigOperators Mathlib.Algebra.Polynomial.Eval.Degree Mathlib.Algebra.Polynomial.BigOperators Mathlib.Tactic.Ring Mathlib.Tactic.NormNum Mathlib.Tactic.Positivity Mathlib.Tactic.Linarith Mathlib.RingTheory.RootsOfUnity.Complex Mathlib.Algebra.Ring.GeomSum
+      - name: Native build and warning-fatal sources
+        run: |
+          set -euo pipefail
+          lake build +WaveLib.PositivePhaseDamping +WaveLib.PositivePhaseMomentsSharp
+          for source in WaveLib/PositivePhase{Moments,MomentsSharp,Damping}.lean; do
+            lake env lean -DwarningAsError=true -DautoImplicit=false "$source"
+          done
+      - name: Named theorem audits
+        run: |
+          set -euo pipefail
+          cat > /tmp/PositivePhaseAudit.lean <<'LEAN'
+          import WaveLib.PositivePhaseDamping
+          import WaveLib.PositivePhaseMomentsSharp
+          #print axioms WaveLib.PositivePhaseMoments.moment
+          #print axioms WaveLib.PositivePhaseMoments.cross_reduce
+          #print axioms WaveLib.PositivePhaseMoments.mixed_eq
+          #print axioms WaveLib.PositivePhaseMoments.polynomial_eq
+          #print axioms WaveLib.PositivePhaseMoments.normSq_eq
+          #print axioms WaveLib.PositivePhaseMoments.annihilator
+          #print axioms WaveLib.PositivePhaseMoments.annihilator_degree
+          #print axioms WaveLib.PositivePhaseMoments.annihilator_eval_eq_zero
+          #print axioms WaveLib.PositivePhaseMoments.identifiable
+          #print axioms WaveLib.PositivePhaseMoments.fid_identifiable
+          #print axioms WaveLib.PositivePhaseMoments.tri
+          #print axioms WaveLib.PositivePhaseMoments.innovation
+          #print axioms WaveLib.PositivePhaseMoments.triangular_kernel
+          #print axioms WaveLib.PositivePhaseMoments.arForm
+          #print axioms WaveLib.PositivePhaseMoments.arForm_eq
+          #print axioms WaveLib.PositivePhaseMoments.arForm_pos
+          #print axioms WaveLib.PositivePhaseMoments.damped_mixed_eq
+          #print axioms WaveLib.PositivePhaseMoments.damped_polynomial_eq
+          #print axioms WaveLib.PositivePhaseMoments.no_strict_damping
+          #print axioms WaveLib.PositivePhaseMoments.radius_identified
+          #print axioms WaveLib.PositivePhaseMoments.damped_fid_identified
+          #print axioms WaveLib.PositivePhaseMoments.polygon
+          #print axioms WaveLib.PositivePhaseMoments.sharp_sample_count
+          #print axioms WaveLib.PositivePhaseMoments.sharp_radius_ambiguity
+          LEAN
+          lake env lean -DwarningAsError=true /tmp/PositivePhaseAudit.lean | tee /tmp/positive-phase-audits.txt
+          python3 - <<'PY'
+          import re
+          receipt=open('/tmp/positive-phase-audits.txt').read()
+          names=re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",receipt,re.S)
+          assert len(names)==24,names
+          allowed={'propext','Classical.choice','Quot.sound'}
+          for name, axioms in names:
+              assert set(a.strip() for a in axioms.split(',') if a.strip())<=allowed,(name,axioms)
+          print('PASS 24/24 standard-only or axiom-free declarations')
+          PY
+      - name: Fresh independent kernel replay
+        run: |
+          set -euo pipefail
+          lake env leanchecker --fresh WaveLib.PositivePhaseDamping
+          lake env leanchecker --fresh WaveLib.PositivePhaseMomentsSharp
