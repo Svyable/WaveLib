@@ -11,14 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 437cf23ecb637a025b7f9e02d6e7026eb6c5e6ea
+          ref: f5eea748048586d1c7a972a3e3390c3641c60c93
           fetch-depth: 0
           persist-credentials: false
       - name: Scope and pinned native toolchain
         run: |
           set -euxo pipefail
-          test "$(git rev-parse HEAD)" = "437cf23ecb637a025b7f9e02d6e7026eb6c5e6ea"
-          test "$(git hash-object WaveLib/Research/Refocusing.lean)" = "b39c6edc40b720ee89f152eb6d4a090a513c2268"
+          test "$(git rev-parse HEAD)" = "f5eea748048586d1c7a972a3e3390c3641c60c93"
+          test "$(git hash-object WaveLib/Research/Refocusing.lean)" = "19dcef6d48a3cc19638f7912dc6fd4220821a827"
           test "$(git diff --name-only 3536d0d71fff9d14778c396f089165941ab714cf HEAD)" = "WaveLib/Research/Refocusing.lean"
           test "$(cat lean-toolchain)" = "leanprover/lean4:v4.36.0"
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
