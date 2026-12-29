@@ -81,16 +81,16 @@ theorem prune_cover (upper : ℕ → List ℝ → ℝ)
   classical
   cases j with
   | zero =>
-    rw [prune, if_pos rfl]
+    rw [prune, ite_eq_left rfl]
     exact ⟨fun _ hx => hx, fun q hq _ => Or.inr ⟨q,hq,le_rfl⟩⟩
   | succ j =>
     let live := u.filter (fun q => B < upper (j+1) q)
     have spec (v : List ℝ) (hv : v ∈ live.image List.tail) :
         pickTail live v ∈ live ∧ (pickTail live v).tail = v := by
       have e : ∃ q ∈ live, q.tail = v := Finset.mem_image.mp hv
-      rw [pickTail, dif_pos e]
+      rw [pickTail, dite_eq_left e]
       exact e.choose_spec
-    rw [prune, if_neg (Nat.succ_ne_zero j)]
+    rw [prune, ite_eq_right (Nat.succ_ne_zero j)]
     apply trim_sound
     · intro q hq
       obtain ⟨v,hv,rfl⟩ := Finset.mem_image.mp hq
