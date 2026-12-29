@@ -9,21 +9,21 @@
 
 <main><header>WAVELIB / NONLINEAR SIGNALS</header><h1>Window Desk</h1>
 <p>Find the largest output a chain of digital filters can actually produce. Each stage mixes adjacent samples, clips the sum, then rounds it to its own grid.</p>
-<button onclick="preset(0)">Hidden peak</button><button onclick="preset(1)">Shared sample</button><button onclick="preset(2)">Half-step ties</button>
+<button onclick="preset(0)">Hidden peak</button><button onclick="preset(1)">Shared sample</button><button onclick="preset(2)">Half-step ties</button><button onclick="preset(3)">18-stage stress test</button>
 <div class="grid outer"><section><h2>01 / Input converter</h2>
 <div class=grid><label>Bound & rail ± mV<input id=l></label><label>Step · mV<input id=s></label></div>
 <h2>02 / Filter stages</h2><small>Each row computes a × left + b × right before clipping and rounding. Read from top to bottom.</small>
 <div id=rows></div><button onclick="add([1,1,2,1]);render()">+ Stage</button><button onclick="removeRow()">− Stage</button>
-<p><small>1–5 stages. Enter up to two decimals, magnitude ≤ 100. Rails ≥ 0 and steps > 0. The demo searches up to 100,000 words.</small></p><div id=bad role=alert></div></section>
-<section id=result aria-live=polite><h2>03 / Exact peak magnitude</h2><output id=peak></output><p id=compare></p><b id=gap></b><p id=words></p><h2>One maximizing window · mV</h2><div id=trace></div></section></div>
+<p><small>1–24 stages. Enter up to two decimals, magnitude ≤ 100. Rails ≥ 0 and steps > 0. Up to 100,000 distinct states per layer and 500,000 transitions per search.</small></p><div id=bad role=alert></div></section>
+<section id=result aria-live=polite><h2>03 / Exact peak magnitude</h2><output id=peak></output><p id=compare></p><b id=gap></b><p id=words></p><details><summary>Distinct states by layer</summary><p id=layers></p><small>Read from right to left. Equal boundary values at every level have identical futures. Keep one predecessor per state. The separate corner check is excluded from the transition count. Worst-case growth remains exponential.</small></details><h2>Replayed maximizing window · mV</h2><div id=trace></div></section></div>
 <footer>Every raw sample may vary independently within the bound. The first converter makes the search finite. Halfway ties round toward +∞, so a grid point can exceed its rail. Shared samples stay identical across overlapping pairs. The independent estimate allows each pair to choose its own inputs. The corner search uses only ± the raw bound.
-<p>One complete sliding window, no feedback, past state, word overflow or intersample claims. Integer arithmetic in this interface is tested separately from the Lean proof. <a href="https://github.com/Svyable/WaveLib/pull/14">Proof review</a> · <a href="https://svyable.github.io/lightcone/libs/field/">Field Desk</a></p>
+<p>One complete sliding window, no feedback, past state, word overflow or intersample claims. Integer arithmetic in this interface is tested separately from the Lean proof. <a href="https://github.com/Svyable/WaveLib/pull/18">Proof review</a> · <a href="https://svyable.github.io/lightcone/libs/field/">Field Desk</a></p>
 <a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
 </footer></main>
 <script>
 const el=id=>document.getElementById(id),rows=el('rows')
 function add(vals){
- if(rows.children.length>=5)return
+ if(rows.children.length>=24)return
  const d=document.createElement('div');d.className='stage'
  vals.forEach((v,i)=>{const label=document.createElement('label');label.textContent=['a','b','Rail','Step'][i];const input=document.createElement('input');input.value=v;label.append(input);d.append(label)})
  rows.append(d)
@@ -31,7 +31,7 @@ function add(vals){
 function removeRow(){if(rows.children.length>1)rows.lastChild.remove();render()}
 function preset(i){
  rows.replaceChildren();el('l').value=i===2?5:1;el('s').value=i===2?2:1
- const list=i===2?[[1,0,5,2],[-2,0,15,1]]:[[1,1,i?2:1,1],[1,-1,4,1]]
+ const list=i===3?Array.from({length:18},()=>[1,1,1,1]):i===2?[[1,0,5,2],[-2,0,15,1]]:[[1,1,i?2:1,1],[1,-1,4,1]]
  list.forEach(add);render()
 }
 function read(f){
@@ -41,33 +41,57 @@ function read(f){
 function solve(L,S,stages){
  if([[0,0,L,S],...stages].some(([a,b,l,s])=>l<0||s<=0))throw Error('Use nonnegative rails and positive steps.')
  const q=(x,l,s)=>s*Math.floor((2*Math.max(-l,Math.min(l,x))+s)/(2*s))
- const lo=q(-L,L,S),hi=q(L,L,S),n=stages.length+1,count=(1+(hi-lo)/S)**n
- if(count>100000)throw Error('Over 100,000 words. Increase the input step or remove a stage.')
+ const lo=q(-L,L,S),hi=q(L,L,S),n=stages.length+1,count=BigInt(1+(hi-lo)/S)**BigInt(n)
  const apply=([a,b,l,s],u,v)=>q(a*u+b*v,100*l,100*s)/100
  let low=lo,high=hi
  for(const f of stages){
  const ends=[apply(f,low,low),apply(f,low,high),apply(f,high,low),apply(f,high,high)]
  low=Math.min(...ends);high=Math.max(...ends)
  }
- let peak=-1,corner=0,trace=[],word=[]
- function visit(){
- if(word.length<n){for(let k=lo;k<=hi;k+=S){word.push(k);visit();word.pop()}return}
- let y=word.slice(),history=[y]
- for(const f of stages){const z=[];for(let j=1;j<y.length;j++)z.push(apply(f,y[j-1],y[j]));y=z;history.push(y)}
- const p=Math.abs(y[0])
- if(word.every(v=>v===lo||v===hi))corner=Math.max(corner,p)
- if(p>peak){peak=p;trace=[word.map(v=>Math.max(-L,Math.min(L,v))),...history]}
+ // Boundary order here is input first, output last.
+ function search(stride){
+  const zero=Array(n).fill(0)
+  let frontier=new Map([['seed',{state:zero}]]),work=0,widths=[]
+  for(let depth=0;depth<n;depth++){
+   const next=new Map()
+   for(const prev of frontier.values())for(let k=lo;k<=hi;k+=stride){
+    if(++work>500000)throw Error('Over 500,000 transitions. Increase the step or remove a stage.')
+    const state=[k]
+    for(let i=0;i<n-1;i++)state.push(apply(stages[i],state[i],prev.state[i]))
+    const key=state.join(',')
+    if(!next.has(key))next.set(key,{state,prev})
+    if(next.size>100000)throw Error('Over 100,000 states. Increase the step or remove a stage.')
+   }
+   frontier=next;widths.push(next.size)
+  }
+  let peak=-1,best
+  for(const rec of frontier.values()){
+   const p=Math.abs(rec.state[n-1])
+   if(p>peak){peak=p;best=rec}
+  }
+  const word=[]
+  while(best.prev){word.push(best.state[0]);best=best.prev}
+  return {peak,word,widths,work}
  }
- visit();return {peak,corner,free:Math.max(-low,high),count,trace}
+ const {peak,word,widths,work}=search(S)
+ const corner=hi-lo<=S?peak:search(hi-lo).peak
+ const raw=word.map(v=>Math.max(-L,Math.min(L,v)))
+ let y=raw.map(v=>q(v,L,S)),trace=[raw,y]
+ for(const f of stages){
+  y=y.slice(1).map((v,i)=>apply(f,y[i],v));trace.push(y)
+ }
+ if(Math.abs(y[0])!==peak)throw Error('Witness replay failed.')
+ return {peak,corner,free:Math.max(-low,high),count,trace,widths,work}
 }
 function render(){
  el('result').hidden=true
  try{
- const {peak,corner,free,count,trace}=solve(read(el('l')),read(el('s')),Array.from(rows.children,d=>Array.from(d.querySelectorAll('input'),read)))
+ const {peak,corner,free,count,trace,widths,work}=solve(read(el('l')),read(el('s')),Array.from(rows.children,d=>Array.from(d.querySelectorAll('input'),read)))
  el('peak').textContent=peak/100+' mV'
  el('compare').textContent='Corners only: '+corner/100+' mV · Independent pairs: '+free/100+' mV'
  el('gap').textContent=corner<peak?'Corner search misses '+(peak-corner)/100+' mV.':free>peak?'Ignoring overlap adds '+(free-peak)/100+' mV.':'Both estimates match here.'
- el('words').textContent=count.toLocaleString('en-US')+' code words checked.'
+ el('words').textContent=count.toLocaleString('en-US')+' possible words · '+work.toLocaleString('en-US')+' full-search transitions · '+Math.max(...widths).toLocaleString('en-US')+' states at widest layer.'
+ el('layers').textContent=widths.join(' → ')
  el('trace').innerHTML=trace.map((row,i)=>'<small>'+(i===0?'Raw input':i===1?'Input converter':'Stage '+(i-1))+'</small><div>'+row.map(v=>'<code class="'+(v<0?'neg':v?'pos':'zero')+'">'+v/100+'</code>').join('')+'</div>').join('')
  el('result').hidden=false;el('bad').textContent=''
  }catch(e){el('bad').textContent=e.message}
