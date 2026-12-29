@@ -103,6 +103,7 @@ theorem arForm_eq (q : ℝ) (n : ℕ) (c : ℕ → ℂ) :
       intro a ha
       simp only [Complex.ofReal_mul, ← Complex.mul_conj, map_sum, map_mul,
         Complex.conj_ofReal, Finset.sum_mul, Finset.mul_sum]
+      rw [Finset.sum_comm]
       apply Finset.sum_congr rfl
       intro i hi
       apply Finset.sum_congr rfl
