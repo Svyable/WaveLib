@@ -23,3 +23,6 @@ public import WaveLib.Seed.NativeFourier
 public import WaveLib.Chain
 public import WaveLib.Windows
 public import WaveLib.FIR.OverlapSave
+
+public import WaveLib.Sampling.Slew
+public import WaveLib.FIR.Slew

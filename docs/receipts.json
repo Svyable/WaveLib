@@ -1460,6 +1460,516 @@
         "replay": "Independent leanchecker --verbose WaveLib.Seed.NativeFourier; hosted job exit 0"
       },
       "sourceUrl": "https://github.com/Svyable/WaveLib/blob/5e76d62538bb053a573c192e145814175bc82330/WaveLib/Seed/NativeFourier.lean"
+    },
+    {
+      "module": "WaveLib.Sampling.Slew",
+      "source": "WaveLib/Sampling/Slew.lean",
+      "sourceBlob": "ffaa542397b695e147377c1b1377e77faa8f2283",
+      "proofCommit": "09a8252997896d6b4bffc12dad5eca825af2c0e8",
+      "sourceEquivalentHead": "4bd2f8daf445df035ecddd86edc060e74f80cb80",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a",
+        "WaveLib/Seed/Sampling.lean": "a5dabf653538bb269b4cbe9ae49945f17087a6bc"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 18261,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/52441558159/job/162225598362",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "mixed",
+        "names": [
+          "WaveLib.Sampling.SlewWithin",
+          "WaveLib.Sampling.abs_sub_steps",
+          "WaveLib.Sampling.boundedRamp",
+          "WaveLib.Sampling.boundedRamp_abs",
+          "WaveLib.Sampling.boundedRamp_slew",
+          "WaveLib.Sampling.linearHold_difference_bound",
+          "WaveLib.Sampling.linearHold_global_ordered",
+          "WaveLib.Sampling.linearHold_global_difference",
+          "WaveLib.Sampling.fractionalSampleTime",
+          "WaveLib.Sampling.linearHold_clock_bound",
+          "WaveLib.Sampling.linearHold_jitter_bound",
+          "WaveLib.Sampling.linear_ramp_clock_attains"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.Sampling.SlewWithin": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.abs_sub_steps": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.boundedRamp": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.boundedRamp_abs": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.boundedRamp_slew": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.linearHold_difference_bound": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.linearHold_global_ordered": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.linearHold_global_difference": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.fractionalSampleTime": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.linearHold_clock_bound": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.linearHold_jitter_bound": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.linear_ramp_clock_attains": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "auditRun": "https://github.com/Svyable/WaveLib/actions/runs/52433155935/job/162197511250",
+        "auditRunScope": "Exact byte-identical source: warning-fatal checks and all named standard-only audits succeeded; later separate FIR fresh replay hit overall job timeout.",
+        "replay": "Independent leanchecker --fresh WaveLib.FIR.SlewRegression replayed the entire transitive closure including this module; exit 0 on workflow-only child 4bd2f8da.",
+        "replayRun": "https://github.com/Svyable/WaveLib/actions/runs/52441558159/job/162225598362"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/09a8252997896d6b4bffc12dad5eca825af2c0e8/WaveLib/Sampling/Slew.lean"
+    },
+    {
+      "module": "WaveLib.FIR.Slew",
+      "source": "WaveLib/FIR/Slew.lean",
+      "sourceBlob": "328ec6ccdd0d2063e2370107f88dda0a2b4e9fc5",
+      "proofCommit": "09a8252997896d6b4bffc12dad5eca825af2c0e8",
+      "sourceEquivalentHead": "4bd2f8daf445df035ecddd86edc060e74f80cb80",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a",
+        "WaveLib/Seed/Sampling.lean": "a5dabf653538bb269b4cbe9ae49945f17087a6bc",
+        "WaveLib/Seed/FIR.lean": "55ca8b8da6392a1cad4bbfe3131a600314204c21",
+        "WaveLib/Seed/Metrics.lean": "f8cfd4939b754a71d2305fccc2ed383339dd0a26",
+        "WaveLib/Sampling/Slew.lean": "ffaa542397b695e147377c1b1377e77faa8f2283"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 18261,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/52441558159/job/162225598362",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "mixed",
+        "names": [
+          "WaveLib.FIR.differenceRadius",
+          "WaveLib.FIR.differenceRadius_nonneg",
+          "WaveLib.FIR.twoTapDifference_le",
+          "WaveLib.FIR.twoTapDifference_attains",
+          "WaveLib.FIR.twoTapDifference_safe_iff",
+          "WaveLib.FIR.tapOutput_centered",
+          "WaveLib.FIR.tapOutput_slew_bound",
+          "WaveLib.FIR.zeroDC_slew_bound",
+          "WaveLib.FIR.lagPolytope",
+          "WaveLib.FIR.mem_lagPolytope",
+          "WaveLib.FIR.lagPolytope_compact",
+          "WaveLib.FIR.lagPolytope_zero",
+          "WaveLib.FIR.lagPolytope_neg",
+          "WaveLib.FIR.restrictLags",
+          "WaveLib.FIR.restrictLags_feasible",
+          "WaveLib.FIR.clampedLag",
+          "WaveLib.FIR.realizeLags",
+          "WaveLib.FIR.realizeLags_feasible",
+          "WaveLib.FIR.realizeLags_restrict",
+          "WaveLib.FIR.lagObjective",
+          "WaveLib.FIR.lagObjective_continuous",
+          "WaveLib.FIR.lagObjective_neg",
+          "WaveLib.FIR.tapOutput_eq_lagObjective",
+          "WaveLib.FIR.lagObjective_realize",
+          "WaveLib.FIR.lagLP_attains",
+          "WaveLib.FIR.tapOutput_exact_slew_peak"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.FIR.differenceRadius": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.differenceRadius_nonneg": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.twoTapDifference_le": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.twoTapDifference_attains": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.twoTapDifference_safe_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.tapOutput_centered": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.tapOutput_slew_bound": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.zeroDC_slew_bound": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.lagPolytope": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.mem_lagPolytope": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.lagPolytope_compact": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.lagPolytope_zero": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.lagPolytope_neg": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.restrictLags": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.restrictLags_feasible": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.clampedLag": [
+            "propext",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.realizeLags": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.realizeLags_feasible": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.realizeLags_restrict": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.lagObjective": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.lagObjective_continuous": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.lagObjective_neg": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.tapOutput_eq_lagObjective": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.lagObjective_realize": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.lagLP_attains": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.tapOutput_exact_slew_peak": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "auditRun": "https://github.com/Svyable/WaveLib/actions/runs/52433155935/job/162197511250",
+        "auditRunScope": "Exact byte-identical source: warning-fatal checks and all named standard-only audits succeeded; later separate FIR fresh replay hit overall job timeout.",
+        "replay": "Independent leanchecker --fresh WaveLib.FIR.SlewRegression replayed the entire transitive closure including this module; exit 0 on workflow-only child 4bd2f8da.",
+        "replayRun": "https://github.com/Svyable/WaveLib/actions/runs/52441558159/job/162225598362"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/09a8252997896d6b4bffc12dad5eca825af2c0e8/WaveLib/FIR/Slew.lean"
+    },
+    {
+      "module": "WaveLib.FIR.SlewRegression",
+      "source": "WaveLib/FIR/SlewRegression.lean",
+      "sourceBlob": "3eda05ab4c6181092f013cccb111fe4495fdfa62",
+      "proofCommit": "09a8252997896d6b4bffc12dad5eca825af2c0e8",
+      "sourceEquivalentHead": "4bd2f8daf445df035ecddd86edc060e74f80cb80",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a",
+        "WaveLib/Seed/Sampling.lean": "a5dabf653538bb269b4cbe9ae49945f17087a6bc",
+        "WaveLib/Seed/FIR.lean": "55ca8b8da6392a1cad4bbfe3131a600314204c21",
+        "WaveLib/Seed/Metrics.lean": "f8cfd4939b754a71d2305fccc2ed383339dd0a26",
+        "WaveLib/Sampling/Slew.lean": "ffaa542397b695e147377c1b1377e77faa8f2283",
+        "WaveLib/FIR/Slew.lean": "328ec6ccdd0d2063e2370107f88dda0a2b4e9fc5"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 18261,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/52441558159/job/162225598362",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "mixed",
+        "names": [
+          "WaveLib.FIR.SlewRegression.lagThree",
+          "WaveLib.FIR.SlewRegression.lagThree_native",
+          "WaveLib.FIR.SlewRegression.lagThree_sharp",
+          "WaveLib.FIR.SlewRegression.sign_aligned_fails_slew",
+          "WaveLib.FIR.SlewRegression.startup_not_rate_bound",
+          "WaveLib.FIR.SlewRegression.pairedTaps",
+          "WaveLib.FIR.SlewRegression.pairedTaps_native",
+          "WaveLib.FIR.SlewRegression.pairedTaps_sharp",
+          "WaveLib.FIR.SlewRegression.clock_ramp_cross_interval",
+          "WaveLib.FIR.SlewRegression.clock_without_slew_falsifier"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.FIR.SlewRegression.lagThree": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.SlewRegression.lagThree_native": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.SlewRegression.lagThree_sharp": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.SlewRegression.sign_aligned_fails_slew": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.SlewRegression.startup_not_rate_bound": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.SlewRegression.pairedTaps": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.SlewRegression.pairedTaps_native": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.SlewRegression.pairedTaps_sharp": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.SlewRegression.clock_ramp_cross_interval": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.FIR.SlewRegression.clock_without_slew_falsifier": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "auditRun": "https://github.com/Svyable/WaveLib/actions/runs/52433155935/job/162197511250",
+        "auditRunScope": "Exact byte-identical source: warning-fatal checks and all named standard-only audits succeeded; later separate FIR fresh replay hit overall job timeout.",
+        "replay": "Independent leanchecker --fresh WaveLib.FIR.SlewRegression replayed the entire transitive closure including this module; exit 0 on workflow-only child 4bd2f8da.",
+        "replayRun": "https://github.com/Svyable/WaveLib/actions/runs/52441558159/job/162225598362"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/09a8252997896d6b4bffc12dad5eca825af2c0e8/WaveLib/FIR/SlewRegression.lean"
     }
   ]
 }
