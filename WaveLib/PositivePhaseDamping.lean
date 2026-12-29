@@ -107,7 +107,6 @@ theorem arForm_eq (q : ℝ) (n : ℕ) (c : ℕ → ℂ) :
       intro i hi
       apply Finset.sum_congr rfl
       intro j hj
-      simp only [Complex.ofReal_mul, map_mul, Complex.conj_ofReal]
       ring
 
 /-- The kernel is strictly positive when q lies inside the unit interval and
