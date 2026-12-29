@@ -37,7 +37,8 @@ theorem marginal (t : ℕ) (x : ℤ) :
   unfold mass
   rw [Fin.sum_univ_four]
   simp only [fault, weight]
-  norm_num <;> split_ifs <;> norm_num <;> omega
+  norm_num
+  split_ifs <;> norm_num <;> omega
 
 theorem all_bad (a : Fin 4) : bad a 2 0 := by
   fin_cases a <;> norm_num [bad, fault]
@@ -83,7 +84,9 @@ theorem ring_marginal (t : ℕ) (x : ZMod 1) :
   classical
   unfold mass
   rw [Fin.sum_univ_two]
-  norm_num [ringFault, ringWeight] <;> split_ifs <;> norm_num <;> omega
+  norm_num [ringFault, ringWeight]
+  split_ifs <;> norm_num
+  omega
 
 /-- Sharpness even when the line cone would overcount wrapped sites. -/
 theorem ring_sharp : mass ringWeight (fun a => ringBad a 2 0) = 1 := by
