@@ -12,16 +12,24 @@ with sync_playwright() as p:
    assert t.inner_text('#peak')==v and t.evaluate('document.documentElement.scrollWidth<=innerWidth')
  t.locator('button').first.click()
  assert 'misses 1 mV' in t.inner_text('#gap')
- assert t.locator('#trace div').first.inner_text().split()==['-1','0','1'] or t.locator('#trace div').first.locator('code').all_text_contents()==['-1','0','1']
+ assert t.locator('#trace div').first.locator('code').all_text_contents()==['1','0','-1']
  t.locator('button').nth(1).click()
  assert 'adds 2 mV' in t.inner_text('#gap')
  t.fill('#s','0')
  assert t.is_hidden('#result')
+ t.fill('#l','10')
  t.fill('#s','0.01')
- assert '100,000' in t.inner_text('#bad')
+ assert 'Over ' in t.inner_text('#bad')
+ t.fill('#l','1')
  t.fill('#s','0.5')
  t.get_by_text('+ Stage',exact=True).click()
  assert t.locator('#trace div').count()==5
  t.get_by_text('− Stage',exact=True).click()
  assert t.locator('#trace div').count()==4
+ t.locator('button').nth(3).click()
+ assert t.inner_text('#peak')=='1 mV'
+ assert '1,162,261,467' in t.inner_text('#words') and '153,111' in t.inner_text('#words')
+ assert t.locator('#trace div').count()==20
+ t.set_viewport_size({'width':375,'height':810})
+ assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
  print('Window Desk checks passed')
