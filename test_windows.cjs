@@ -15,7 +15,7 @@ for(const L of [0,100,150])for(const s of [100,200]){
    for(const [a,b,l,t] of stages)y=y.slice(1).map((v,i)=>clip((a*y[i]+b*v)/100,l,t))
    return y[0]
   }
-  const {peak,trace,sizes,tables,outputs}=solve(L,s,stages)
+  const {peak,trace,sizes,tables,outputs}=solve(L,s,stages,false)
   const profiles=sizes.map(()=>new Set())
   function check(w,id){
    const depth=w.length
@@ -35,6 +35,11 @@ for(const L of [0,100,150])for(const s of [100,200]){
   assert.equal(peak,Math.max(...direct.map(Math.abs)))
   assert.ok(trace[0].every(v=>Math.abs(v)<=L))
   assert.equal(peak,Math.abs(value(trace[0].map(v=>clip(v,L,s)))))
+  const fast=solve(L,s,stages,true)
+  assert.equal(fast.peak,peak)
+  assert.ok(fast.trace[0].every(v=>Math.abs(v)<=L))
+  assert.equal(peak,Math.abs(value(fast.trace[0].map(v=>clip(v,L,s)))))
+  assert.equal(fast.corner,solve(L,s,stages,false).corner)
   cases++
  }
 }

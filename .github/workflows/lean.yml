@@ -178,6 +178,9 @@ jobs:
           #print axioms WaveLib.Windows.DP.online
           #print axioms WaveLib.Windows.DP.online_cover
           #print axioms WaveLib.Windows.DP.online_peak
+          #print axioms WaveLib.Windows.DP.pickTail
+          #print axioms WaveLib.Windows.DP.prune
+          #print axioms WaveLib.Windows.DP.prune_cover
           LEAN
           python3 - <<'PY'
           import json
@@ -196,7 +199,7 @@ jobs:
           tasks=json.load(open('docs/tasks.json'))['tasks']
           expected={t['declaration'] for t in tasks}|{name for t in tasks for name in t.get('solution',{}).get('auditNames',[])}
           rows=re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",open("audit.log").read())
-          assert len(rows)==len(expected)+124,rows
+          assert len(rows)==len(expected)+127,rows
           assert expected <= {n for n,_ in rows}
           for n,a in rows:
               assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)

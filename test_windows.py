@@ -17,6 +17,7 @@ with sync_playwright() as p:
  assert 'adds 2 mV' in t.inner_text('#gap')
  t.fill('#s','0')
  assert t.is_hidden('#result')
+ t.select_option('#mode','full')
  t.fill('#l','10')
  t.fill('#s','0.01')
  assert 'Over ' in t.inner_text('#bad')
@@ -35,5 +36,12 @@ with sync_playwright() as p:
  assert t.locator('#layers tr').last.locator('td').all_text_contents()==['19','5523','3']
  assert t.locator('#trace div').count()==20
  t.set_viewport_size({'width':375,'height':810})
+ assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+ t.select_option('#mode','online')
+ assert '0 search transitions' in t.inner_text('#words')
+ assert '1 branch cut' in t.inner_text('#compressed')
+ t.get_by_text('9 differences',exact=True).click()
+ assert '838 duplicate' in t.inner_text('#compressed') and '24 branches' in t.inner_text('#compressed')
+ assert t.inner_text('#peak')=='1 mV'
  assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
  print('Window Desk checks passed')

@@ -63,6 +63,46 @@ theorem trim_sound (sub : b ⊆ a)
   · exact Or.inl (small w)
   exact Or.inr ⟨t,ht,by rw [tail_merge fs s L h e]⟩
 
+/-- Choose one live representative per tail, with no comparison of future words. -/
+def pickTail (a : Layer) (key : List ℝ) : List ℝ := by
+  classical
+  exact if h : ∃ q ∈ a, q.tail = key then h.choose else []
+
+/-- The bound is computed before expanding a layer. At horizon zero keep
+the whole terminal layer because the readout is no longer dead. -/
+def prune (upper : ℕ → List ℝ → ℝ) (B : ℝ) (j : ℕ) (u : Layer) : Layer :=
+  if j = 0 then u else
+    let live := u.filter (fun q => B < upper j q)
+    (live.image List.tail).image (pickTail live)
+
+theorem prune_cover (upper : ℕ → List ℝ → ℝ)
+    (sound : ∀ j q w, |response fs s L j q w| ≤ upper j q) (j : ℕ) (u : Layer) :
+    Covers fs s L B j u (prune upper B j u) := by
+  classical
+  cases j with
+  | zero =>
+    rw [prune, if_pos rfl]
+    exact ⟨fun _ hx => hx, fun q hq _ => Or.inr ⟨q,hq,le_rfl⟩⟩
+  | succ j =>
+    let live := u.filter (fun q => B < upper (j+1) q)
+    have spec (v : List ℝ) (hv : v ∈ live.image List.tail) :
+        pickTail live v ∈ live ∧ (pickTail live v).tail = v := by
+      have e : ∃ q ∈ live, q.tail = v := Finset.mem_image.mp hv
+      rw [pickTail, dif_pos e]
+      exact e.choose_spec
+    rw [prune, if_neg (Nat.succ_ne_zero j)]
+    apply trim_sound
+    · intro q hq
+      obtain ⟨v,hv,rfl⟩ := Finset.mem_image.mp hq
+      exact (Finset.mem_filter.mp (spec v hv).1).1
+    · intro q hq
+      rcases le_or_gt (upper (j+1) q) B with small | big
+      · exact Or.inl fun w => (sound _ _ w).trans small
+      have hv : q.tail ∈ live.image List.tail :=
+        Finset.mem_image.mpr ⟨q,Finset.mem_filter.mpr ⟨hq,big⟩,rfl⟩
+      exact Or.inr ⟨pickTail live q.tail, Finset.mem_image.mpr ⟨q.tail,hv,rfl⟩,
+        (spec _ hv).2.symm⟩
+
 def expand (fs : Cells) (s L : ℝ) (a : Layer) : Layer :=
   ((codes s L) ×ˢ a).image (fun p => step fs ((p.1 : ℝ) * s) p.2)
 
