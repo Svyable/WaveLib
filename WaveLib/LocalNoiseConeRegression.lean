@@ -45,7 +45,7 @@ theorem all_bad (a : Fin 4) : bad a 2 0 := by
 theorem line_sharp : mass weight (fun a => bad a 2 0) = 1 := by
   classical
   unfold mass
-  simp only [if_pos (all_bad _), weight]
+  simp only [ite_eq_left (all_bad _), weight]
   norm_num [Fin.sum_univ_four]
 
 /-- The bound is also certified through the general native cone theorem. -/

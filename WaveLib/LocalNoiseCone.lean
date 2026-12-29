@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: 0BSD
 module
 public import Mathlib.Data.ZMod.Basic
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Push
@@ -65,12 +65,17 @@ theorem trace_offset {bad fault : Ω → ℕ → X → Prop}
       apply closed w n x hf ?_ ?_ ?_ hbad
       · simpa using h0
       · simpa using h1
-      · convert h2 using 1 <;> push_cast <;> ring
+      · have he : x + ((2:ℕ):X) - 1 = x+1 := by norm_num <;> ring
+        rw [he] at h2
+        exact h2
     obtain ⟨d,hd,hp⟩ := hprev
     obtain ⟨k,hk,j,hj,hf'⟩ := ih _ hp
     refine ⟨k+1, by omega, j+d, by omega, ?_⟩
     rw [show n+1-1-(k+1) = n-1-k by omega]
-    convert hf' using 1 <;> push_cast <;> ring
+    have he : x + ((j+d:ℕ):X) - ((k+1:ℕ):X) =
+        (x+(d:X)-1) + (j:X) - (k:X) := by push_cast; ring
+    rw [he]
+    exact hf'
 
 /-- The path witness lies in the deduplicated geometric footprint. -/
 theorem trace {bad fault : Ω → ℕ → X → Prop}
@@ -90,6 +95,7 @@ theorem footprint_card (n : ℕ) (x : X) :
 theorem line_layer_card (k : ℕ) (x : ℤ) : (layer k x).card = 2*k+1 := by
   rw [layer, Finset.card_image_of_injOn, Finset.card_range]
   intro a _ b _ hab
+  change x + (a:ℤ) - (k:ℤ) = x + (b:ℤ) - (k:ℤ) at hab
   omega
 
 /-- Exact distinct update-site count on the infinite line. -/
@@ -146,7 +152,7 @@ theorem ring_footprint_le (N : ℕ) [NeZero N] (n : ℕ) (x : ZMod N) :
   · calc
       _ ≤ ∑ _ ∈ Finset.range n, N :=
         Finset.sum_le_sum fun _ _ => min_le_right _ _
-      _ = n*N := by simp [nsmul_eq_mul]
+      _ = n*N := by simp
 
 section Probability
 variable [Fintype Ω]
@@ -168,11 +174,12 @@ theorem mass_cover {J : Type*} (w : Ω → ℝ) (hw : ∀ a, 0 ≤ w a)
   intro a _
   by_cases ha : P a
   · obtain ⟨j,hj,hq⟩ := cover a ha
-    rw [if_pos ha]
+    rw [ite_eq_left ha]
     calc
-      w a = (if Q j a then w a else 0) := (if_pos hq).symm
-      _ ≤ _ := Finset.single_le_sum (fun j _ => by split_ifs <;> simp [hw]) hj
-  · rw [if_neg ha]
+      w a = (if Q j a then w a else 0) := (ite_eq_left hq).symm
+      _ ≤ _ := Finset.single_le_sum (f := fun i : J => if Q i a then w a else 0)
+        (fun i _ => by split_ifs <;> simp [hw]) hj
+  · rw [ite_eq_right ha]
     exact Finset.sum_nonneg fun j _ => by split_ifs <;> simp [hw]
 
 /-- Each distinct possible local fault contributes at most its marginal cap. -/
