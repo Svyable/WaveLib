@@ -84,7 +84,7 @@ headroom at a fixed sample index for all rate-limited inputs. -/
 theorem twoTapDifference_safe_iff {B S C : ℝ} (hb : 0 ≤ B) (hs : 0 ≤ S)
     (g : ℝ) (d n : ℕ) :
     (∀ x : ℕ → ℝ, (∀ k, |x k| ≤ B) → SlewWithin x S →
-      |g*twoTapDifference d x n| ≤ C) ↔ |g|*differenceRadius B S d n ≤ C := by
+      |g*twoTapDifference d x n| ≤ C) ↔ |g| *differenceRadius B S d n ≤ C := by
   constructor
   · intro h
     obtain ⟨x,hx,hsl,he⟩ := twoTapDifference_attains hb hs d n
@@ -110,14 +110,14 @@ theorem tapOutput_centered {K : ℕ} (h : Fin K → ℝ) (x : ℕ → ℝ) (n : 
 Startup lags use the true zero-padded radius; the DC term stays explicit. -/
 theorem tapOutput_slew_bound {K : ℕ} (h : Fin K → ℝ) {x : ℕ → ℝ} {B S : ℝ}
     (hx : ∀ k, |x k| ≤ B) (hs : SlewWithin x S) (n : ℕ) :
-    |tapOutput h x n| ≤ |tapDCGain h|*B +
-      ∑ i, |h i|*differenceRadius B S i.val n := by
+    |tapOutput h x n| ≤ |tapDCGain h| *B +
+      ∑ i, |h i| *differenceRadius B S i.val n := by
   rw [tapOutput_centered]
-  have ha : |tapDCGain h*x n| ≤ |tapDCGain h|*B := by
+  have ha : |tapDCGain h*x n| ≤ |tapDCGain h| *B := by
     rw [abs_mul]
     exact mul_le_mul_of_nonneg_left (hx n) (abs_nonneg _)
   have hb : |∑ i, h i*twoTapDifference i.val x n| ≤
-      ∑ i, |h i|*differenceRadius B S i.val n := by
+      ∑ i, |h i| *differenceRadius B S i.val n := by
     refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun i _ => ?_)
     rw [abs_mul]
     exact mul_le_mul_of_nonneg_left (twoTapDifference_le hx hs i.val n) (abs_nonneg _)
@@ -130,7 +130,7 @@ theorem tapOutput_slew_bound {K : ℕ} (h : Fin K → ℝ) {x : ℕ → ℝ} {B 
 /-- Zero-DC filters consume only the difference budget. -/
 theorem zeroDC_slew_bound {K : ℕ} (h : Fin K → ℝ) (hdc : tapDCGain h=0)
     {x : ℕ → ℝ} {B S : ℝ} (hx : ∀ k, |x k| ≤ B) (hs : SlewWithin x S) (n : ℕ) :
-    |tapOutput h x n| ≤ ∑ i, |h i|*differenceRadius B S i.val n := by
+    |tapOutput h x n| ≤ ∑ i, |h i| *differenceRadius B S i.val n := by
   simpa [hdc] using tapOutput_slew_bound h hx hs n
 
 
@@ -247,10 +247,11 @@ theorem lagObjective_continuous {K : ℕ} (h : Fin K → ℝ) (n : ℕ) :
   apply continuous_finsetSum univ
   intro i _
   by_cases hi : i.val ≤ n
-  · simp [hi]
-    all_goals fun_prop
-  · simp [hi]
-    all_goals fun_prop
+  · have hc : Continuous (fun y : Fin (min K (n+1)) → ℝ =>
+        h i * y ⟨i.val, by omega⟩) := continuous_const.mul (continuous_apply _)
+    simpa [hi] using hc
+  · simpa [hi] using (continuous_const :
+      Continuous (fun _ : Fin (min K (n+1)) → ℝ => (0 : ℝ)))
 
 theorem lagObjective_neg {K : ℕ} (h : Fin K → ℝ) (n : ℕ)
     (y : Fin (min K (n+1)) → ℝ) :

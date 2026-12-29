@@ -62,7 +62,8 @@ theorem boundedRamp_slew {B S : ℝ} (hs : 0 ≤ S) (start : ℕ) :
   have hhi' : (((k+1)-start : ℕ) : ℝ) ≤ ((k-start : ℕ) : ℝ)+1 := by
     exact_mod_cast hhi
   have hab : a ≤ b := by
-    exact add_le_add_left (mul_le_mul_of_nonneg_right hlo' hs) _
+    dsimp [a,b]
+    linarith [mul_le_mul_of_nonneg_right hlo' hs]
   have hab' : b ≤ a+S := by
     dsimp [a,b]
     linarith [mul_le_mul_of_nonneg_right hhi' hs]
@@ -80,7 +81,7 @@ theorem boundedRamp_slew {B S : ℝ} (hs : 0 ≤ S) (start : ℕ) :
 The algebraic result needs no interval restriction on the two weights. -/
 theorem linearHold_difference_bound {x : ℕ → ℝ} {S : ℝ} (hx : SlewWithin x S)
     (n : ℕ) (α β : ℝ) :
-    |linearHold x n β - linearHold x n α| ≤ |β-α|*S := by
+    |linearHold x n β - linearHold x n α| ≤ |β-α| *S := by
   have he : linearHold x n β - linearHold x n α =
       (β-α)*difference x n := by
     unfold linearHold difference
@@ -92,7 +93,7 @@ theorem linearHold_global_ordered {x : ℕ → ℝ} {S α β : ℝ} (hs : SlewWi
     {m n : ℕ} (hmn : m ≤ n) (ha' : α ≤ 1)
     (hb : 0 ≤ β) :
     |linearHold x n β-linearHold x m α| ≤
-      |(n : ℝ)+β-((m : ℝ)+α)|*S := by
+      |(n : ℝ)+β-((m : ℝ)+α)| *S := by
   by_cases he : m=n
   · subst n
     rw [show (m : ℝ)+β-((m : ℝ)+α)=β-α by ring]
@@ -121,7 +122,7 @@ fractional positions describing exactly the same physical time. -/
 theorem linearHold_global_difference {x : ℕ → ℝ} {S α β : ℝ} (hs : SlewWithin x S)
     (m n : ℕ) (ha : 0 ≤ α) (ha' : α ≤ 1) (hb : 0 ≤ β) (hb' : β ≤ 1) :
     |linearHold x n β-linearHold x m α| ≤
-      |(n : ℝ)+β-((m : ℝ)+α)|*S := by
+      |(n : ℝ)+β-((m : ℝ)+α)| *S := by
   rcases le_total m n with h|h
   · exact linearHold_global_ordered hs h ha' hb
   · simpa only [abs_sub_comm] using linearHold_global_ordered hs h hb' ha
@@ -135,15 +136,16 @@ theorem linearHold_clock_bound {x : ℕ → ℝ} {T S α β : ℝ} (ht : 0 < T)
     (hs : SlewWithin x S) (m n : ℕ)
     (ha : 0 ≤ α) (ha' : α ≤ 1) (hb : 0 ≤ β) (hb' : β ≤ 1) :
     |linearHold x n β-linearHold x m α| ≤
-      (S/T)*|fractionalSampleTime T n β-fractionalSampleTime T m α| := by
+      (S/T)* |fractionalSampleTime T n β-fractionalSampleTime T m α| := by
   have he : fractionalSampleTime T n β-fractionalSampleTime T m α =
       T*((n : ℝ)+β-((m : ℝ)+α)) := by
     unfold fractionalSampleTime sampleTime
     ring
-  have hscale : (S/T)*(T*|(n : ℝ)+β-((m : ℝ)+α)|) =
-      |(n : ℝ)+β-((m : ℝ)+α)|*S := by
-    field_simp [ht.ne']
-    all_goals ring
+  have hscale : (S/T)*(T* |(n : ℝ)+β-((m : ℝ)+α)|) =
+      |(n : ℝ)+β-((m : ℝ)+α)| *S := by
+    calc
+      _ = S* |(n : ℝ)+β-((m : ℝ)+α)| := by field_simp [ht.ne']
+      _ = _ := mul_comm _ _
   rw [he, abs_mul, abs_of_nonneg ht.le, hscale]
   exact linearHold_global_difference hs m n ha ha' hb hb'
 
@@ -163,7 +165,7 @@ theorem linear_ramp_clock_attains {T S : ℝ} (ht : 0<T) (hs : 0≤S)
     (m n : ℕ) (α β : ℝ) :
     SlewWithin (fun k => (k : ℝ)*S) S ∧
       |linearHold (fun k => (k : ℝ)*S) n β-linearHold (fun k => (k : ℝ)*S) m α| =
-      (S/T)*|fractionalSampleTime T n β-fractionalSampleTime T m α| := by
+      (S/T)* |fractionalSampleTime T n β-fractionalSampleTime T m α| := by
   constructor
   · intro k
     have he : difference (fun k => (k : ℝ)*S) k = S := by
@@ -182,6 +184,6 @@ theorem linear_ramp_clock_attains {T S : ℝ} (ht : 0<T) (hs : 0≤S)
       unfold fractionalSampleTime sampleTime
       ring
     rw [he, abs_mul, abs_of_nonneg ht.le]
-    field_simp [ht.ne'] <;> ring
+    field_simp [ht.ne']
 
 end WaveLib.Sampling

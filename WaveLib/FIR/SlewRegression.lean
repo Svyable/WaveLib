@@ -21,15 +21,14 @@ def lagThree : Fin 4 → ℝ := ![1,0,0,-1]
 
 theorem lagThree_native (x : ℕ → ℝ) (n : ℕ) :
     tapOutput lagThree x n = twoTapDifference 3 x n := by
-  simp [tapOutput, lagThree, Fin.sum_univ_succ, twoTapDifference, delay]
-  all_goals ring
+  simp [tapOutput, lagThree, Fin.sum_univ_succ, twoTapDifference, delay, sub_eq_add_neg]
 
 /-- A sensor whose full scale is 1 and whose slew is 1/4 has peak 3/4,
 rather than the unrestricted signed-tap peak 2. -/
 theorem lagThree_sharp :
-    (∀ x : ℕ → ℝ, (∀ k, |x k|≤1) → SlewWithin x (1/4) →
-      |tapOutput lagThree x 3|≤3/4) ∧
-    ∃ x : ℕ → ℝ, (∀ k, |x k|≤1) ∧ SlewWithin x (1/4) ∧
+    (∀ x : ℕ → ℝ, (∀ k, |x k| ≤1) → SlewWithin x (1/4) →
+      |tapOutput lagThree x 3| ≤3/4) ∧
+    ∃ x : ℕ → ℝ, (∀ k, |x k| ≤1) ∧ SlewWithin x (1/4) ∧
       tapOutput lagThree x 3=3/4 := by
   constructor
   · intro x hx hs
@@ -46,7 +45,7 @@ theorem lagThree_sharp :
 /-- The unrestricted sign-aligned witness is not permitted under rate limiting. -/
 theorem sign_aligned_fails_slew :
     let x : ℕ → ℝ := fun k => if k=3 then 1 else -1
-    (∀ k, |x k|≤1) ∧ tapOutput lagThree x 3=2 ∧ ¬ SlewWithin x (1/4) := by
+    (∀ k, |x k| ≤1) ∧ tapOutput lagThree x 3=2 ∧ ¬ SlewWithin x (1/4) := by
   dsimp only
   refine ⟨?_,?_,?_⟩
   · intro k
@@ -76,34 +75,41 @@ def pairedTaps : Fin 4 → ℝ := ![1,-1,1,-1]
 theorem pairedTaps_native (x : ℕ → ℝ) :
     tapOutput pairedTaps x 3 = (x 3-x 2)+(x 1-x 0) := by
   norm_num [tapOutput,pairedTaps,Fin.sum_univ_succ,delay]
-  all_goals ring
+  ring
 
 /-- Direct client: two paired differences attain 2*S when S≤B.
 The centered independent-lag bound need not equal this joint optimum. -/
 theorem pairedTaps_sharp {B S : ℝ} (hs : 0≤S) (hb : S≤B) :
-    (∀ x : ℕ → ℝ, (∀ k, |x k|≤B) → SlewWithin x S →
-      |tapOutput pairedTaps x 3|≤2*S) ∧
-    ∃ x : ℕ → ℝ, (∀ k, |x k|≤B) ∧ SlewWithin x S ∧
+    (∀ x : ℕ → ℝ, (∀ k, |x k| ≤B) → SlewWithin x S →
+      |tapOutput pairedTaps x 3| ≤2*S) ∧
+    ∃ x : ℕ → ℝ, (∀ k, |x k| ≤B) ∧ SlewWithin x S ∧
       tapOutput pairedTaps x 3=2*S := by
   constructor
   · intro x _ h
     rw [pairedTaps_native]
     have h2 := h 2
     have h0 := h 0
-    change |x 3-x 2|≤S at h2
-    change |x 1-x 0|≤S at h0
+    change |x 3-x 2| ≤S at h2
+    change |x 1-x 0| ≤S at h0
     have he := (abs_add_le (x 3-x 2) (x 1-x 0)).trans (add_le_add h2 h0)
     linarith
   · let x : ℕ → ℝ := fun k => if k%2=0 then 0 else S
+    have hr (k : ℕ) : 0 ≤ x k ∧ x k ≤ S := by
+      unfold x
+      split
+      · exact ⟨le_rfl, hs⟩
+      · exact ⟨hs, le_rfl⟩
     refine ⟨x,?_,?_,?_⟩
     · intro k
-      by_cases h : k%2=0 <;> simp [x,h,abs_of_nonneg hs,hb,hs.trans hb]
+      exact (abs_le.mpr ⟨by linarith [(hr k).1], (hr k).2.trans hb⟩)
     · intro k
-      by_cases h : k%2=0 <;> by_cases h' : (k+1)%2=0 <;>
-        simp [difference,x,h,h',abs_of_nonneg hs,hs]
+      change |x (k+1)-x k| ≤ S
+      obtain ⟨a,b⟩ := hr k
+      obtain ⟨c,d⟩ := hr (k+1)
+      exact abs_le.mpr ⟨by linarith, by linarith⟩
     · rw [pairedTaps_native]
       norm_num [x]
-      all_goals ring
+      ring
 
 /-- A positive cross-interval clock gap attains its bound:
 T=10 ms, S=0.2 amplitude/sample, time gap 55 ms, amplitude error 1.1. -/
@@ -124,7 +130,7 @@ This input changes by one million units per sample. -/
 theorem clock_without_slew_falsifier :
     fractionalSampleTime 1 0 (1/1000)-fractionalSampleTime 1 0 0=1/1000 ∧
     |linearHold (fun k => (k : ℝ)*1000000) 0 (1/1000) -
-      linearHold (fun k => (k : ℝ)*1000000) 0 0|=1000 := by
+      linearHold (fun k => (k : ℝ)*1000000) 0 0| =1000 := by
   norm_num [fractionalSampleTime,sampleTime,linearHold]
 
 end WaveLib.FIR.SlewRegression

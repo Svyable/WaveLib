@@ -64,3 +64,9 @@ all three new modules with warnings fatal, audit the 48 new declarations
 (37 theorems and 11 definitions) using the standard axioms only, and
 freshly replay each new module. No theorem claim until those gates pass.
 No change to the 100 original tasks, no fake receipts or score claims.
+
+First native run 52431812639 confirmed the pinned Mathlib closure and all
+integer-grid tests but stopped at shared Sampling/Slew: lexical spacing
+around absolute-value multiplication, additive commutation, and redundant
+field-simp tactic. These were repaired without changing mathematical
+statements. A direct independent exact-head gate is still required.
