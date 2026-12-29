@@ -230,6 +230,7 @@ jobs:
             module="${source%.lean}"
             lake env leanchecker --verbose "${module//\//.}"
           done
+          lake env leanchecker --fresh WaveLib.AnytimeWindows
       - name: Overlap-save native port audit and independent replay
         if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/conjure-overlap-save-adapter' }}
         run: |
@@ -261,5 +262,4 @@ jobs:
           for n,a in rows:
               assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
           PY
-          lake env leanchecker --fresh WaveLib.AnytimeWindows
           lake env leanchecker --fresh WaveLib.FIR.OverlapSave
