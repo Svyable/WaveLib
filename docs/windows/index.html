@@ -4,7 +4,7 @@
 <title>Window Desk · WaveLib</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101d25;color:#faf3e4;font:16px/1.46 system-ui}main{max-width:1040px;margin:auto;padding:36px 5%}header,small,label,footer{color:#acc3ca}header{letter-spacing:2px;font:13px monospace}h1{font:clamp(44px,7vw,76px)/1 Georgia;margin:22px 0 12px}h2{font-size:18px;margin:0 0 12px}button,input{background:#142630;color:inherit;border:1px solid #52717b;border-radius:7px;font:inherit;padding:9px;min-width:0}button{cursor:pointer;margin:0 5px 6px 0}button:hover{border-color:#72e4ca}input{width:100%;color:white;margin:4px 0 10px;font:17px monospace}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stage{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}section{min-width:0;padding:18px;background:#1b333e;border-radius:16px;margin:14px 0}p{max-width:74ch}label,footer{font-size:14px}b,a{color:#7be6ca}output{display:block;font:46px Georgia}#result{border-top:3px solid #7be6ca}#bad{color:#ffbf80}#trace div{display:flex;gap:4px;justify-content:center;margin:5px 0 12px;flex-wrap:wrap}code{padding:7px 9px;border-radius:6px;background:#21544f;color:#a3ffe2}code.neg{background:#553b2d;color:#ffd2a8}code.zero{background:#30434d;color:#cfdee6} @media(max-width:780px){.outer{display:block}section{padding:14px}input{padding:7px 3px}code{padding:5px}}
-</style>
+details{margin:12px 0}summary{cursor:pointer}table{width:100%;text-align:right;font-variant-numeric:tabular-nums;margin:10px 0}td:last-child{color:#7be6ca}th,td{padding:3px;border-bottom:1px solid #46616c}</style>
 <link rel="stylesheet" href="../mobile.css">
 
 <main><header>WAVELIB / NONLINEAR SIGNALS</header><h1>Window Desk</h1>
@@ -15,9 +15,9 @@
 <h2>02 / Filter stages</h2><small>Each row computes a × left + b × right before clipping and rounding. Read from top to bottom.</small>
 <div id=rows></div><button onclick="add([1,1,2,1]);render()">+ Stage</button><button onclick="removeRow()">− Stage</button>
 <p><small>1–24 stages. Enter up to two decimals, magnitude ≤ 100. Rails ≥ 0 and steps > 0. Up to 100,000 distinct states per layer and 500,000 transitions per search.</small></p><div id=bad role=alert></div></section>
-<section id=result aria-live=polite><h2>03 / Exact peak magnitude</h2><output id=peak></output><p id=compare></p><b id=gap></b><p id=words></p><details><summary>Distinct states by layer</summary><p id=layers></p><small>Read from right to left. Equal boundary values at every level have identical futures. Keep one predecessor per state. The separate corner check is excluded from the transition count. Worst-case growth remains exponential.</small></details><h2>Replayed maximizing window · mV</h2><div id=trace></div></section></div>
+<section id=result aria-live=polite><h2>03 / Exact peak magnitude</h2><output id=peak></output><p id=compare></p><b id=gap></b><p id=words></p><b id=compressed></b><details><summary>Compare states by layer</summary><table><thead><tr><th>Read</th><th>Boundary</th><th>Minimal</th></tr></thead><tbody id=layers></tbody></table><small>Read from right to left. Each layer merges states giving the same signed output for every remaining word. Build the full graph first, then minimize backward. Counts describe graph size, not runtime. The separate corner check is excluded from the transition count. Worst-case growth remains exponential.</small></details><h2>Replayed maximizing window · mV</h2><div id=trace></div></section></div>
 <footer>Every raw sample may vary independently within the bound. The first converter makes the search finite. Halfway ties round toward +∞, so a grid point can exceed its rail. Shared samples stay identical across overlapping pairs. The independent estimate allows each pair to choose its own inputs. The corner search uses only ± the raw bound.
-<p>One complete sliding window, no feedback, past state, word overflow or intersample claims. Integer arithmetic in this interface is tested separately from the Lean proof. <a href="https://github.com/Svyable/WaveLib/pull/18">Proof review</a> · <a href="https://svyable.github.io/lightcone/libs/field/">Field Desk</a></p>
+<p>One complete sliding window, no feedback, past state, word overflow or intersample claims. Integer arithmetic in this interface is tested separately from the Lean proof. <a href="https://github.com/Svyable/WaveLib/pull/19">Proof review</a> · <a href="https://svyable.github.io/lightcone/libs/field/">Field Desk</a></p>
 <a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
 </footer></main>
 <script>
@@ -50,48 +50,78 @@ function solve(L,S,stages){
  }
  // Boundary order here is input first, output last.
  function search(stride){
-  const zero=Array(n).fill(0)
-  let frontier=new Map([['seed',{state:zero}]]),work=0,widths=[]
+  let frontier=[Array(n).fill(0)],work=0
+  const widths=[],edges=[]
   for(let depth=0;depth<n;depth++){
-   const next=new Map()
-   for(const prev of frontier.values())for(let k=lo;k<=hi;k+=stride){
-    if(++work>500000)throw Error('Over 500,000 transitions. Increase the step or remove a stage.')
-    const state=[k]
-    for(let i=0;i<n-1;i++)state.push(apply(stages[i],state[i],prev.state[i]))
-    const key=state.join(',')
-    if(!next.has(key))next.set(key,{state,prev})
-    if(next.size>100000)throw Error('Over 100,000 states. Increase the step or remove a stage.')
+   const ids=new Map(),next=[],rows=[]
+   for(const prev of frontier){
+    const row=[]
+    for(let k=lo;k<=hi;k+=stride){
+     if(++work>500000)throw Error('Over 500,000 transitions. Increase the step or remove a stage.')
+     const state=[k]
+     for(let i=0;i<n-1;i++)state.push(apply(stages[i],state[i],prev[i]))
+     const key=state.join(',')
+     if(!ids.has(key)){ids.set(key,next.length);next.push(state)}
+     if(next.length>100000)throw Error('Over 100,000 states. Increase the step or remove a stage.')
+     row.push(ids.get(key))
+    }
+    rows.push(row)
    }
-   frontier=next;widths.push(next.size)
+   edges.push(rows);widths.push(next.length);frontier=next
   }
-  let peak=-1,best
-  for(const rec of frontier.values()){
-   const p=Math.abs(rec.state[n-1])
-   if(p>peak){peak=p;best=rec}
+  // Terminal labels retain sign. Earlier labels encode all ordered successors.
+  const outputs=[],end=new Map(),tables=[],sizes=[]
+  let cls=frontier.map(state=>{
+   const v=state[n-1]
+   if(!end.has(v)){end.set(v,outputs.length);outputs.push(v)}
+   return end.get(v)
+  })
+  for(let i=n-1;i>=0;i--){
+   sizes[i]=new Set(cls).size
+   const ids=new Map(),table=[]
+   cls=edges[i].map(row=>{
+    const children=row.map(j=>cls[j]),key=children.join(',')
+    if(!ids.has(key)){ids.set(key,table.length);table.push(children)}
+    return ids.get(key)
+   })
+   tables[i]=table
   }
+  // Recover predecessors from the reduced machine only.
+  let paths=[null],reduced=0
+  for(const table of tables){
+   const next=[]
+   table.forEach((row,i)=>row.forEach((j,k)=>{
+    reduced++
+    if(!next[j])next[j]={value:lo+k*stride,prev:paths[i]}
+   }))
+   paths=next
+  }
+  let best=0
+  outputs.forEach((v,i)=>{if(Math.abs(v)>Math.abs(outputs[best]))best=i})
   const word=[]
-  while(best.prev){word.push(best.state[0]);best=best.prev}
-  return {peak,word,widths,work}
+  for(let p=paths[best];p;p=p.prev)word.push(p.value)
+  return {peak:Math.abs(outputs[best]),signed:outputs[best],word,widths,work,sizes,reduced,tables,outputs}
  }
- const {peak,word,widths,work}=search(S)
+ const {peak,signed,word,widths,work,sizes,reduced,tables,outputs}=search(S)
  const corner=hi-lo<=S?peak:search(hi-lo).peak
  const raw=word.map(v=>Math.max(-L,Math.min(L,v)))
  let y=raw.map(v=>q(v,L,S)),trace=[raw,y]
  for(const f of stages){
   y=y.slice(1).map((v,i)=>apply(f,y[i],v));trace.push(y)
  }
- if(Math.abs(y[0])!==peak)throw Error('Witness replay failed.')
- return {peak,corner,free:Math.max(-low,high),count,trace,widths,work}
+ if(y[0]!==signed)throw Error('Witness replay failed.')
+ return {peak,corner,free:Math.max(-low,high),count,trace,widths,work,sizes,reduced,tables,outputs}
 }
 function render(){
  el('result').hidden=true
  try{
- const {peak,corner,free,count,trace,widths,work}=solve(read(el('l')),read(el('s')),Array.from(rows.children,d=>Array.from(d.querySelectorAll('input'),read)))
+ const {peak,corner,free,count,trace,widths,work,sizes,reduced}=solve(read(el('l')),read(el('s')),Array.from(rows.children,d=>Array.from(d.querySelectorAll('input'),read)))
  el('peak').textContent=peak/100+' mV'
  el('compare').textContent='Corners only: '+corner/100+' mV · Independent pairs: '+free/100+' mV'
  el('gap').textContent=corner<peak?'Corner search misses '+(peak-corner)/100+' mV.':free>peak?'Ignoring overlap adds '+(free-peak)/100+' mV.':'Both estimates match here.'
  el('words').textContent=count.toLocaleString('en-US')+' possible words · '+work.toLocaleString('en-US')+' full-search transitions · '+Math.max(...widths).toLocaleString('en-US')+' states at widest layer.'
- el('layers').textContent=widths.join(' → ')
+ el('compressed').textContent='Minimal machine · '+reduced.toLocaleString('en-US')+' transitions · '+Math.max(...sizes).toLocaleString('en-US')+' states at widest layer'
+ el('layers').innerHTML=widths.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+v+'</td><td>'+sizes[i]+'</td></tr>').join('')
  el('trace').innerHTML=trace.map((row,i)=>'<small>'+(i===0?'Raw input':i===1?'Input converter':'Stage '+(i-1))+'</small><div>'+row.map(v=>'<code class="'+(v<0?'neg':v?'pos':'zero')+'">'+v/100+'</code>').join('')+'</div>').join('')
  el('result').hidden=false;el('bad').textContent=''
  }catch(e){el('bad').textContent=e.message}

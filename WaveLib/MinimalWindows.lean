@@ -31,7 +31,7 @@ theorem refine_iff (h : ℕ) (q t : List ℝ) :
     funext w
     exact congrFun (e (w 0)) (fun i => w i.succ)
 
-/-- Distinct response classes admit a distinguishing word. -/
+/-- Distinct response classes have a distinguishing word. -/
 theorem separates {h : ℕ} {q t : List ℝ}
     (hne : response fs s L h q ≠ response fs s L h t) :
     ∃ w, response fs s L h q w ≠ response fs s L h t w := by

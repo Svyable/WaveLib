@@ -29,6 +29,10 @@ with sync_playwright() as p:
  t.locator('button').nth(3).click()
  assert t.inner_text('#peak')=='1 mV'
  assert '1,162,261,467' in t.inner_text('#words') and '153,111' in t.inner_text('#words')
+ assert '1,155 transitions' in t.inner_text('#compressed') and '39 states' in t.inner_text('#compressed')
+ t.locator('summary').click()
+ assert t.locator('#layers tr').count()==19
+ assert t.locator('#layers tr').last.locator('td').all_text_contents()==['19','5523','3']
  assert t.locator('#trace div').count()==20
  t.set_viewport_size({'width':375,'height':810})
  assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
