@@ -30,7 +30,7 @@ private theorem diagonal (q : ℝ) (i : ℕ) :
       intro a ha
       have hai : a ≤ i := Nat.le_of_lt_succ (Finset.mem_range.mp ha)
       have hsub : i+1-a = i-a+1 := by omega
-      simp only [tri, if_pos hai, if_pos (show a ≤ i+1 by omega), hsub, pow_succ]
+      simp only [tri, ite_eq_left hai, ite_eq_left (show a ≤ i+1 by omega), hsub, pow_succ]
       ring
     rw [hsum, ih]
     simp [tri, innovation]
@@ -54,7 +54,7 @@ private theorem kernel_of_le (q : ℝ) {i j n : ℕ} (hij : i ≤ j) (hin : i < 
   have hai : a ≤ i := by omega
   have haj : a ≤ j := by omega
   have hd : j-a = (j-i)+(i-a) := by omega
-  simp only [tri, if_pos hai, if_pos haj, hd, pow_add]
+  simp only [tri, ite_eq_left hai, ite_eq_left haj, hd, pow_add]
   ring
 
 /-- The AR(1) kernel equals the innovation Gram matrix entrywise. -/
@@ -62,9 +62,9 @@ theorem triangular_kernel (q : ℝ) {i j n : ℕ} (hi : i < n) (hj : j < n) :
     (∑ a ∈ Finset.range n, innovation q a * tri q i a * tri q j a) =
       q ^ (if i ≤ j then j-i else i-j) := by
   by_cases h : i ≤ j
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact kernel_of_le q h hi
-  · rw [if_neg h, ← kernel_of_le q (show j ≤ i by omega) hj]
+  · rw [ite_eq_right h, ← kernel_of_le q (show j ≤ i by omega) hj]
     apply Finset.sum_congr rfl
     intro a ha
     ring
@@ -161,23 +161,23 @@ theorem damped_mixed_eq {t : Finset ℂ} {w v : ℂ → ℝ} {q : ℝ} {k a b : 
       (∑ z ∈ t, (f z : ℂ) * (z ^ a * (conj z)^b)) =
         if b ≤ a then moment t f (a-b) else conj (moment t f (b-a)) := by
     by_cases hab : b ≤ a
-    · rw [if_pos hab]
+    · rw [ite_eq_left hab]
       apply Finset.sum_congr rfl
       intro z hz
-      rw [cross_reduce (hu z hz), if_pos hab]
-    · rw [if_neg hab]
+      rw [cross_reduce (hu z hz), ite_eq_left hab]
+    · rw [ite_eq_right hab]
       unfold moment
       rw [map_sum]
       apply Finset.sum_congr rfl
       intro z hz
-      rw [cross_reduce (hu z hz), if_neg hab, map_mul, map_pow, Complex.conj_ofReal]
+      rw [cross_reduce (hu z hz), ite_eq_right hab, map_mul, map_pow, Complex.conj_ofReal]
   rw [reduce v, reduce w]
   by_cases hba : b ≤ a
-  · rw [if_pos hba, if_pos hba, h _ (by omega)]
+  · rw [ite_eq_left hba, ite_eq_left hba, h _ (by omega)]
     have hd : (if a ≤ b then b-a else a-b) = a-b := by
       split <;> omega
     rw [hd]
-  · rw [if_neg hba, if_neg hba, if_pos (show a ≤ b by omega), h _ (by omega),
+  · rw [ite_eq_right hba, ite_eq_right hba, ite_eq_left (show a ≤ b by omega), h _ (by omega),
       map_mul, map_pow, Complex.conj_ofReal]
 
 /-- Transfer a nonnegative polynomial test on the outer circle to the inner

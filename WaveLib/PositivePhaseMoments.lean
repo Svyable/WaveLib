@@ -61,20 +61,20 @@ theorem mixed_eq {t : Finset ℂ} {w v : ℂ → ℝ} {k a b : ℕ}
       _ = moment t w (a-b) := by
         apply Finset.sum_congr rfl
         intro z hz
-        rw [cross_reduce (hu z hz), if_pos hab]
+        rw [cross_reduce (hu z hz), ite_eq_left hab]
       _ = moment t v (a-b) := h _ (by omega)
       _ = _ := by
         symm
         apply Finset.sum_congr rfl
         intro z hz
-        rw [cross_reduce (hu z hz), if_pos hab]
+        rw [cross_reduce (hu z hz), ite_eq_left hab]
   · calc
       _ = conj (moment t w (b-a)) := by
         unfold moment
         rw [map_sum]
         apply Finset.sum_congr rfl
         intro z hz
-        rw [cross_reduce (hu z hz), if_neg hab, map_mul, map_pow, Complex.conj_ofReal]
+        rw [cross_reduce (hu z hz), ite_eq_right hab, map_mul, map_pow, Complex.conj_ofReal]
       _ = conj (moment t v (b-a)) := congrArg _ (h _ (by omega))
       _ = _ := by
         symm
@@ -82,7 +82,7 @@ theorem mixed_eq {t : Finset ℂ} {w v : ℂ → ℝ} {k a b : ℕ}
         rw [map_sum]
         apply Finset.sum_congr rfl
         intro z hz
-        rw [cross_reduce (hu z hz), if_neg hab, map_mul, map_pow, Complex.conj_ofReal]
+        rw [cross_reduce (hu z hz), ite_eq_right hab, map_mul, map_pow, Complex.conj_ofReal]
 
 /-- All polynomial tests of degree at most k have the same weighted expectation. -/
 theorem polynomial_eq {t : Finset ℂ} {w v : ℂ → ℝ} {k : ℕ}
@@ -152,8 +152,8 @@ def annihilator (s : Finset ℂ) : ℂ[X] := ∏ a ∈ s, (X - C a)
 theorem annihilator_degree (s : Finset ℂ) : (annihilator s).natDegree ≤ s.card := by
   unfold annihilator
   calc
-    _ ≤ ∑ a ∈ s, (X - C a).natDegree := Polynomial.natDegree_prod_le
-    _ = _ := by simp [Polynomial.natDegree_X_sub_C]
+    _ ≤ ∑ a ∈ s, (X - C a).natDegree := Polynomial.natDegree_prod_le s _
+    _ = _ := by simp
 
 theorem annihilator_eval_eq_zero (s : Finset ℂ) (z : ℂ) :
     (annihilator s).eval z = 0 ↔ z ∈ s := by
