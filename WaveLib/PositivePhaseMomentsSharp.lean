@@ -63,7 +63,7 @@ theorem sharp_sample_count (k : ℕ) (hk : 0 < k) :
     rw [Finset.card_image_of_injOn (hζ.injOn_pow_mul hρne), Finset.card_range]
   · intro z hz
     obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hz
-    simp [map_mul, map_pow, hζunit]
+    simp [map_pow, hζunit]
   · intro z hz
     obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hz
     simp [map_mul, map_pow, hζunit, hρunit]
@@ -98,7 +98,7 @@ theorem sharp_radius_ambiguity (k : ℕ) (hk : 0 < k) (r R : ℝ) :
     rw [Finset.card_image_of_injOn (hζ.injOn_pow_mul one_ne_zero), Finset.card_range]
   · intro z hz
     obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp hz
-    simp [map_mul, map_pow, hζunit]
+    simp [map_pow, hζunit]
   · intro j hj
     rw [polygon_moment hζ one_ne_zero]
     by_cases hz : j = 0

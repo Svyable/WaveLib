@@ -34,7 +34,6 @@ private theorem diagonal (q : ℝ) (i : ℕ) :
       ring
     rw [hsum, ih]
     simp [tri, innovation]
-    ring
 
 private theorem kernel_of_le (q : ℝ) {i j n : ℕ} (hij : i ≤ j) (hin : i < n) :
     (∑ a ∈ Finset.range n, innovation q a * tri q i a * tri q j a) =
@@ -51,7 +50,7 @@ private theorem kernel_of_le (q : ℝ) {i j n : ℕ} (hij : i ≤ j) (hin : i < 
   rw [← htrunc, ← mul_one (q ^ (j-i)), ← diagonal q i, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro a ha
-  have hai : a ≤ i := by omega
+  have hai : a ≤ i := Nat.le_of_lt_succ (Finset.mem_range.mp ha)
   have haj : a ≤ j := by omega
   have hd : j-a = (j-i)+(i-a) := by omega
   simp only [tri, ite_eq_left hai, ite_eq_left haj, hd, pow_add]
@@ -99,10 +98,11 @@ theorem arForm_eq (q : ℝ) (n : ℕ) (c : ℕ → ℂ) :
               rw [Finset.sum_comm]
           _ = _ := Finset.sum_comm
     _ = _ := by
+      rw [Complex.ofReal_sum]
       apply Finset.sum_congr rfl
       intro a ha
-      rw [Complex.ofReal_mul, ← Complex.mul_conj,
-        map_sum, Finset.sum_mul, Finset.mul_sum]
+      simp only [Complex.ofReal_mul, ← Complex.mul_conj, map_sum, map_mul,
+        Complex.conj_ofReal, Finset.sum_mul, Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro i hi
       apply Finset.sum_congr rfl
@@ -115,8 +115,7 @@ the last coefficient is nonzero. This suffices for nonzero polynomials. -/
 theorem arForm_pos {q : ℝ} (hq : 0 ≤ q) (hq1 : q < 1)
     (d : ℕ) (c : ℕ → ℂ) (hc : c d ≠ 0) :
     0 < (arForm q (d+1) c).re := by
-  rw [arForm_eq, Complex.re_sum]
-  simp only [Complex.ofReal_re]
+  rw [arForm_eq, Complex.ofReal_re]
   have hweighted (a : ℕ) : 0 < innovation q a := by
     unfold innovation
     split
@@ -304,7 +303,7 @@ theorem radius_identified {t s u : Finset ℂ} {w v : ℂ → ℝ}
     apply mul_left_cancel₀ (pow_ne_zero j (by exact_mod_cast hb.ne' : (b : ℂ) ≠ 0))
     rw [← he j hj, Complex.ofReal_div, div_pow]
     have hbC : (b : ℂ) ≠ 0 := by exact_mod_cast hb.ne'
-    field_simp [hbC]
+    rw [← mul_assoc, mul_comm ((b : ℂ)^j), div_mul_cancel₀ _ (pow_ne_zero j hbC)]
   by_contra! hne
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · exact no_strict_damping (div_nonneg hr.le hR.le) ((div_lt_one hR).2 hlt)
