@@ -13,14 +13,29 @@ for(const L of [0,100,150])for(const s of [100,200]){
     100*((seed+2*i)%5-2),100*((Math.floor(seed/5)+i)%3-1),100*(1+(seed+i)%3),100*(1+i%2)])
   function value(y){
    for(const [a,b,l,t] of stages)y=y.slice(1).map((v,i)=>clip((a*y[i]+b*v)/100,l,t))
-   return Math.abs(y[0])
+   return y[0]
   }
-  function exhaustive(w){return w.length===stages.length+1?value(w):Math.max(...alphabet.map(k=>exhaustive([...w,k])))}
-  const {peak,trace}=solve(L,s,stages)
-  assert.equal(peak,exhaustive([]))
+  const {peak,trace,sizes,tables,outputs}=solve(L,s,stages)
+  const profiles=sizes.map(()=>new Set())
+  function check(w,id){
+   const depth=w.length
+   let values
+   if(depth===stages.length+1){
+    const result=value(w)
+    assert.ok(outputs[id]===result)
+    values=[result]
+   }else{
+    values=alphabet.flatMap((x,i)=>check([x,...w],tables[depth][id][i]))
+   }
+   if(depth)profiles[depth-1].add(JSON.stringify(values))
+   return values
+  }
+  const direct=check([],0)
+  profiles.forEach((p,i)=>assert.equal(sizes[i],p.size))
+  assert.equal(peak,Math.max(...direct.map(Math.abs)))
   assert.ok(trace[0].every(v=>Math.abs(v)<=L))
-  assert.equal(peak,value(trace[0].map(v=>clip(v,L,s))))
+  assert.equal(peak,Math.abs(value(trace[0].map(v=>clip(v,L,s)))))
   cases++
  }
 }
-console.log(cases,'exhaustive comparisons and raw witnesses passed')
+console.log(cases,'signed response tables, minimal widths and raw witnesses passed')
