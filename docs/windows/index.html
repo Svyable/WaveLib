@@ -10,14 +10,16 @@ details{margin:12px 0}summary{cursor:pointer}table{width:100%;text-align:right;f
 <main><header>WAVELIB / NONLINEAR SIGNALS</header><h1>Window Desk</h1>
 <p>Find the largest output a chain of digital filters can actually produce. Each stage mixes adjacent samples, clips the sum, then rounds it to its own grid.</p>
 <button onclick="preset(0)">Hidden peak</button><button onclick="preset(1)">Shared sample</button><button onclick="preset(2)">Half-step ties</button><button onclick="preset(3)">18-stage stress test</button><button onclick="preset(4)">9 differences</button>
-<div class="grid outer"><section><label>Search method<select id=mode><option value=adaptive>Adaptive peak · improve witness</option><option value=online>Fixed seed · online pruning</option><option value=full>Full graph · all responses</option></select></label><h2>01 / Input converter</h2>
+<div class="grid outer"><section><label>Search method<select id=mode><option value=anytime>Anytime · stop at a gap or budget</option><option selected value=adaptive>Adaptive peak · improve witness</option><option value=online>Fixed seed · online pruning</option><option value=full>Full graph · all responses</option></select></label>
+<div id=controls hidden><div class=grid><label>Transition cap<input id=budget value=0 inputmode=numeric></label><label>Allowed gap · mV<input id=eps value=0 inputmode=decimal></label></div>
+<p><small>0–500,000 search transitions. Stop before a layer would exceed the cap, or when the gap meets your tolerance. Bounds and witness probes still run. Try 9 differences at 0, then 3.</small></p></div><h2>01 / Input converter</h2>
 <div class=grid><label>Bound & rail ± mV<input id=l></label><label>Step · mV<input id=s></label></div>
 <h2>02 / Filter stages</h2><small>Each row computes a × left + b × right before clipping and rounding. Read from top to bottom.</small>
 <div id=rows></div><button onclick="add([1,1,2,1]);render()">+ Stage</button><button onclick="removeRow()">− Stage</button>
 <p><small>1–24 stages. Enter up to two decimals, magnitude ≤ 100. Rails ≥ 0 and steps > 0. Up to 100,000 distinct states per layer and 500,000 transitions per search.</small></p><div id=bad role=alert></div></section>
-<section id=result aria-live=polite><h2>03 / Exact peak magnitude</h2><output id=peak></output><p id=compare></p><b id=gap></b><p id=words></p><b id=compressed></b><div id=onlineInfo><p id=seed></p><p id=progress></p><small>Cut a branch when its output interval cannot beat the best replayed word. Adaptive mode tests one completion of the first live suffix per later layer. Merge equal boundaries after dropping the outgoing sample. Search transitions exclude seed, probe steps, final replay and the corner check. Worst-case growth remains exponential.</small></div><details><summary>Compare layers · best in mV</summary><table><thead><tr id=head></tr></thead><tbody id=layers></tbody></table><small id=fullInfo>Read from right to left. Each layer merges states giving the same signed output for every remaining word. Build the full graph first, then minimize backward. Counts describe graph size, not runtime. The separate corner check is excluded from the transition count. Worst-case growth remains exponential.</small></details><h2>Replayed maximizing window · mV</h2><div id=trace></div></section></div>
+<section id=result aria-live=polite><h2 id=title>03 / Exact peak magnitude</h2><output id=peak></output><div id=certificate hidden style="padding:14px;border:1px solid #54717b;border-radius:12px"><b id=status></b><p id=interval></p><meter id=meter style="width:100%" aria-label="Attained fraction of ceiling"></meter><p id=advice></p></div><p id=compare></p><b id=gap></b><p id=words></p><b id=compressed></b><div id=onlineInfo><p id=seed></p><p id=progress></p><small>Cut a branch when its output interval cannot beat the best replayed word. Adaptive mode tests one completion of the first live suffix per later layer. Merge equal boundaries after dropping the outgoing sample. Search transitions exclude seed, probe steps, final replay and the corner check. Worst-case growth remains exponential.</small></div><details><summary>Compare layers · best in mV</summary><table><thead><tr id=head></tr></thead><tbody id=layers></tbody></table><small id=fullInfo>Read from right to left. Each layer merges states giving the same signed output for every remaining word. Build the full graph first, then minimize backward. Counts describe graph size, not runtime. The separate corner check is excluded from the transition count. Worst-case growth remains exponential.</small></details><h2 id=replayed>Replayed maximizing window · mV</h2><div id=trace></div></section></div>
 <footer>Every raw sample may vary independently within the bound. The first converter makes the search finite. Halfway ties round toward +∞, so a grid point can exceed its rail. Shared samples stay identical across overlapping pairs. The independent estimate allows each pair to choose its own inputs. The corner search uses only ± the raw bound.
-<p>One complete sliding window, no feedback, past state, word overflow or intersample claims. Integer arithmetic in this interface is tested separately from the Lean proof. <a href="https://github.com/Svyable/WaveLib/pull/21">Proof review</a> · <a href="https://svyable.github.io/lightcone/libs/field/">Field Desk</a></p>
+<p>One complete sliding window, no feedback, past state, word overflow or intersample claims. Integer arithmetic in this interface is tested separately from the Lean proof. <a href="https://github.com/Svyable/WaveLib/pull/22">Proof review</a> · <a href="https://svyable.github.io/lightcone/libs/field/">Field Desk</a></p>
 <a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
 </footer></main>
 <script>
@@ -38,7 +40,9 @@ function read(f){
  if(!/^-?\d{1,3}(\.\d{1,2})?$/.test(f.value)||Math.abs(+f.value)>100)throw Error('Enter a decimal between −100 and 100.')
  return Math.round(+f.value*100)
 }
-function solve(L,S,stages,online="adaptive"){
+function solve(L,S,stages,online="adaptive",budget=500000,eps=0){
+ const anytime=online==='anytime'
+ if(anytime&&(!Number.isInteger(budget)||budget<0||budget>500000||eps<0))throw Error('Use a whole transition cap from 0 to 500,000 and a nonnegative gap.')
  if([[0,0,L,S],...stages].some(([a,b,l,s])=>l<0||s<=0))throw Error('Use nonnegative rails and positive steps.')
  const q=(x,l,s)=>s*Math.floor((2*Math.max(-l,Math.min(l,x))+s)/(2*s))
  const lo=q(-L,L,S),hi=q(L,L,S),n=stages.length+1,count=BigInt(1+(hi-lo)/S)**BigInt(n)
@@ -127,11 +131,12 @@ function solve(L,S,stages,online="adaptive"){
   for(let i=0;i<n;i++)base=move(base,lo)
   let signed=base[n-1],word=Array(n).fill(lo),work=0,merged=0,pruned=0,checks=0
   const floor=Math.abs(signed),widths=[],cuts=[],joins=[],limits=[],updates=[]
+  let cap=Infinity,reason='Exact',history=[]
   let threshold=floor,probes=0,probeSteps=0
   let frontier=[{state:zero,word:[]}]
-  for(let depth=0;depth<n && frontier.length;depth++){
+  layers: for(let depth=0;depth<n && frontier.length;depth++){
    // Probe only complete legal words. Corner search uses endpoint codes only.
-   if(online==='adaptive' && depth>0){
+   if((online==='adaptive'||anytime) && depth>0){
     const suffix=frontier[0].word
     const fill=stride===S && lo<=0 && hi>=0 ? 0 : lo
     const candidate=[hi,...Array(n-depth-1).fill(fill),...suffix]
@@ -144,11 +149,25 @@ function solve(L,S,stages,online="adaptive"){
     }
    }
    limits.push(threshold)
+   if(anytime){
+    let top=threshold,live=0
+    for(const prev of frontier){
+     checks++
+     prev.bound=upper(prev.state,n-depth)
+     top=Math.max(top,prev.bound)
+     if(prev.bound>threshold)live++
+    }
+    cap=Math.min(cap,top)
+    history.push([depth,threshold,cap,work])
+    if(cap<=threshold) {pruned+=frontier.length;break}
+    if(cap-threshold<=eps){reason='Within tolerance';break}
+    if(work+live*(1+(hi-lo)/stride)>budget){reason='Transition cap';break}
+   }
    const next=new Map()
    let cut=0,join=0
    for(const prev of frontier){
-    checks++
-    if(upper(prev.state,n-depth)<=threshold){cut++;continue}
+    if(!anytime)checks++
+    if((anytime?prev.bound:upper(prev.state,n-depth))<=threshold){cut++;continue}
     for(let k=lo;k<=hi;k+=stride){
      if(++work>500000)throw Error('Over 500,000 transitions. Increase the step or remove a stage.')
      const state=move(prev.state,k)
@@ -159,6 +178,7 @@ function solve(L,S,stages,online="adaptive"){
      const key=state.slice(0,-1).join(',')
      if(next.has(key)){join++;continue}
      next.set(key,{state,word:[k,...prev.word]})
+     if(anytime&&next.size>100000){reason='State limit · previous checkpoint';break layers}
      if(next.size>100000)throw Error('Over 100,000 states. Increase the step or remove a stage.')
     }
    }
@@ -166,12 +186,16 @@ function solve(L,S,stages,online="adaptive"){
    pruned+=cut;merged+=join;frontier=next.values()
    frontier=Array.from(frontier)
   }
-  return {peak:Math.abs(signed),signed,word,widths,work,checks,merged,pruned,cuts,joins,floor,limits,updates,probes,probeSteps}
+  if(anytime&&reason==='Exact'){
+   cap=Math.abs(signed)
+   if(!frontier.length)history.push([widths.length,cap,cap,work])
+  }
+  return {cap,history,reason,peak:Math.abs(signed),signed,word,widths,work,checks,merged,pruned,cuts,joins,floor,limits,updates,probes,probeSteps}
  }
  const engine=online?prune:search
  const report=engine(S)
  const {peak,signed,word,widths,work,sizes,reduced,tables,outputs}=report
- const corner=hi-lo<=S?peak:engine(hi-lo).peak
+ const corner=anytime?null:hi-lo<=S?peak:engine(hi-lo).peak
  const raw=word.map(v=>Math.max(-L,Math.min(L,v)))
  let y=raw.map(v=>q(v,L,S)),trace=[raw,y]
  for(const f of stages){
@@ -183,27 +207,48 @@ function solve(L,S,stages,online="adaptive"){
 function render(){
  el('result').hidden=true
  try{
- const mode=el("mode").value, online=mode!=="full"
- const {peak,corner,free,count,trace,widths,work,sizes,reduced,checks,merged,pruned,cuts,joins,floor,limits,updates,probes,probeSteps}=solve(read(el('l')),read(el('s')),Array.from(rows.children,d=>Array.from(d.querySelectorAll('input'),read)),mode==='adaptive'?'adaptive':online)
+ const mode=el("mode").value, online=mode!=="full",anytime=mode==='anytime'
+ el('controls').hidden=!anytime
+ const budget=el('budget').value
+ if(anytime&&!/^\d+$/.test(budget))throw Error('Enter a whole transition cap.')
+ const {cap,reason,history,peak,corner,free,count,trace,widths,work,sizes,reduced,checks,merged,pruned,cuts,joins,floor,limits,updates,probes,probeSteps}=solve(read(el('l')),read(el('s')),Array.from(rows.children,d=>Array.from(d.querySelectorAll('input'),read)),anytime?mode:mode==='adaptive'?'adaptive':online,+budget,anytime?read(el('eps')):0)
+ const exact=!anytime||cap===peak
+ el('title').textContent=exact?'03 / Exact peak magnitude':'03 / Attained lower bound'
+ el('replayed').textContent=exact?'Replayed maximizing window · mV':'Replayed feasible window · mV'
+ el('certificate').hidden=!anytime
+ el('compare').hidden=el('gap').hidden=anytime
+ if(anytime){
+  el('status').textContent=reason+' · gap '+(cap-peak)/100+' mV'
+  el('interval').textContent=peak/100+' ≤ true peak ≤ '+cap/100+' mV'
+  el('meter').value=cap?peak/cap:1
+  el('advice').textContent=exact?'The replay reaches the ceiling.':('Allow '+cap/100+' mV for guaranteed headroom in this model. The replay may fall short by up to '+(cap-peak)/100+' mV.')
+ }
  el('peak').textContent=peak/100+' mV'
+ if(!anytime){
  el('compare').textContent='Corners only: '+corner/100+' mV · Independent pairs: '+free/100+' mV'
  el('gap').textContent=corner<peak?'Corner search misses '+(peak-corner)/100+' mV.':free>peak?'Ignoring overlap adds '+(free-peak)/100+' mV.':'Both estimates match here.'
+ }
  el('onlineInfo').hidden=!online;el('fullInfo').hidden=online
  el('head').innerHTML=online?'<th>Read</th><th>Live</th><th>Cut</th><th>Join</th><th>Best</th>':'<th>Read</th><th>Boundary</th><th>Minimal</th>'
  if(online){
   el('words').textContent=count.toLocaleString('en-US')+' possible words · '+work.toLocaleString('en-US')+' search transitions · '+checks.toLocaleString('en-US')+' bound checks'
   el('compressed').textContent=pruned+(pruned===1?' branch cut · ':' branches cut · ')+merged+' duplicate successors merged'
   el('seed').textContent='The constant low input reached '+floor/100+' mV in '+(trace.length-1)+' seed steps.'
-  el('progress').textContent=mode==='adaptive'?probes+' probes · '+probeSteps+' probe steps. '+(updates.length?updates.map(u=>'After '+u.depth+' read: '+u.threshold/100+' mV').join(' → '):'No probe improved the seed.'):'Fixed threshold throughout.'
+  el('progress').textContent=anytime||mode==='adaptive'?probes+' probes · '+probeSteps+' probe steps. '+(updates.length?updates.map(u=>'After '+u.depth+' read: '+u.threshold/100+' mV').join(' → '):'No probe improved the seed.'):'Fixed threshold throughout.'
   el('layers').innerHTML=widths.map((v,i)=>'<tr><td>'+i+'</td><td>'+v+'</td><td>'+cuts[i]+'</td><td>'+joins[i]+'</td><td>'+limits[i]/100+'</td></tr>').join('')
  }else{
  el('words').textContent=count.toLocaleString('en-US')+' possible words · '+work.toLocaleString('en-US')+' full-search transitions · '+Math.max(...widths).toLocaleString('en-US')+' states at widest layer.'
  el('compressed').textContent='Minimal machine · '+reduced.toLocaleString('en-US')+' transitions · '+Math.max(...sizes).toLocaleString('en-US')+' states at widest layer'
  el('layers').innerHTML=widths.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+v+'</td><td>'+sizes[i]+'</td></tr>').join('')
  }
+ if(anytime){
+  el('head').innerHTML='<th>Read</th><th>Steps</th><th>Best</th><th>Upper</th><th>Gap</th>'
+  el('layers').innerHTML=history.map(([d,b,u,w])=>'<tr><td>'+d+'</td><td>'+w+'</td><td>'+b/100+'</td><td>'+u/100+'</td><td>'+(u-b)/100+'</td></tr>').join('')
+ }
  el('trace').innerHTML=trace.map((row,i)=>'<small>'+(i===0?'Raw input':i===1?'Input converter':'Stage '+(i-1))+'</small><div>'+row.map(v=>'<code class="'+(v<0?'neg':v?'pos':'zero')+'">'+v/100+'</code>').join('')+'</div>').join('')
  el('result').hidden=false;el('bad').textContent=''
  }catch(e){el('bad').textContent=e.message}
 }
 document.addEventListener('input',render);preset(0)
+if(location.hash==='#anytime'){el('mode').value='anytime';preset(4)}
 </script></html>

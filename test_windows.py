@@ -54,3 +54,23 @@ with sync_playwright() as p:
  assert t.inner_text('#peak')=='1 mV'
  assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
  print('Window Desk adaptive checks passed')
+ t.goto(Path('docs/windows/index.html').resolve().as_uri()+'#anytime')
+ t.reload()
+ for width in [375,1200]:
+  t.set_viewport_size({'width':width,'height':810})
+  t.fill('#budget','0')
+  assert '0 ≤ true peak ≤ 1 mV' == t.inner_text('#interval')
+  assert 'Transition cap' in t.inner_text('#status')
+  assert t.is_hidden('#gap') and t.is_visible('#certificate')
+  assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  t.fill('#eps','1')
+  assert 'Within tolerance' in t.inner_text('#status')
+  t.fill('#eps','0')
+  t.fill('#budget','3')
+  assert t.inner_text('#status')=='Exact · gap 0 mV'
+  assert t.inner_text('#peak')=='1 mV'
+  assert '3 search transitions' in t.inner_text('#words')
+  assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  t.fill('#budget','-1')
+  assert t.is_hidden('#result')
+ print('Anytime budget and gap controls passed')

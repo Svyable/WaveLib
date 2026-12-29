@@ -5,7 +5,7 @@ const assert = require('node:assert/strict')
 const html = fs.readFileSync('docs/windows/index.html', 'utf8')
 const solve = require('node:vm').runInNewContext('('+html.split('function solve')[1].split('function render')[0].replace(/^/,'function solve')+')')
 function clip(x,L,s){return Math.round(Math.min(L,Math.max(-L,x))/s)*s}
-let cases=0
+let cases=0,stops=0
 for(const L of [0,100,150])for(const s of [100,200]){
  const alphabet=[...new Set(Array.from({length:2*L+1},(_,i)=>clip(i-L,L,s)))]
  for(let seed=0;seed<90;seed++){
@@ -46,7 +46,22 @@ for(const L of [0,100,150])for(const s of [100,200]){
   assert.ok(adaptive.trace[0].every(v=>Math.abs(v)<=L))
   assert.equal(peak,Math.abs(value(adaptive.trace[0].map(v=>clip(v,L,s)))))
   assert.ok(adaptive.limits.every((x,i,a)=>x<=peak && (!i||x>=a[i-1])))
+  for(const budget of [0,1,3,9,27,81,500000])for(const eps of [0,100]){
+   const a=solve(L,s,stages,'anytime',budget,eps)
+   assert.ok(a.peak<=peak&&peak<=a.cap&&a.work<=budget)
+   assert.equal(a.peak,Math.abs(value(a.trace[0].map(v=>clip(v,L,s)))))
+   assert.ok(a.trace[0].every(v=>Math.abs(v)<=L))
+   assert.equal(a.reason==='Exact',a.peak===a.cap)
+   if(a.reason==='Within tolerance')assert.ok(peak-a.peak<=eps)
+   if(!eps&&budget===500000)assert.equal(a.peak,a.cap)
+   a.history.forEach(([,b,u,w],i,h)=>{
+    assert.ok(b<=peak&&peak<=u&&w<=budget)
+    if(i)assert.ok(h[i-1][1]<=b&&h[i-1][2]>=u)
+   })
+   stops++
+  }
   cases++
  }
 }
 console.log(cases,'signed response tables, minimal widths, fixed and adaptive raw witnesses passed')
+console.log(stops,'anytime certificates passed')
