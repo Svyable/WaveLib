@@ -95,9 +95,9 @@ private theorem scaled_nonneg (i : ℕ) (l : ℕ → ℝ) (h : 0 ≤ l i) :
     0 ≤ scaledLength l i := by
   by_cases hi : i = 0
   · subst i
-    simp only [scaledLength, if_pos rfl]
+    simp only [scaledLength]
     exact mul_nonneg (by norm_num) h
-  · simpa only [scaledLength, if_neg hi] using h
+  · simpa only [scaledLength, ite_eq_right hi] using h
 
 private theorem scaled_eq_iff (i : ℕ) (l : ℕ → ℝ) (m : ℝ) :
     scaledLength l i = m ↔ l i = idealLength m i := by
@@ -313,7 +313,8 @@ private theorem cost_eq_of_ideal {n : ℕ} {l q : ℕ → ℝ}
     · simp [he]
     · have hi0 : 0 < i := Nat.pos_of_ne_zero he
       have hq := phase_agrees h (meanLength n l) hl
-      rw [ite_eq_right he, hq i (by omega), hq (i + 1) (by omega),
+      have hi' : i < n + 1 := Finset.mem_range.mp hi
+      rw [ite_eq_right he, hq i (Nat.le_of_lt hi'), hq (i + 1) (Nat.succ_le_of_lt hi'),
         ideal_midpoint (meanLength n l) hi0]
       ring
   have hg := timing_gap h
