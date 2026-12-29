@@ -9,6 +9,7 @@ with sync_playwright() as p:
   t.set_viewport_size({'width':width,'height':810})
   for i,v in enumerate(['2 mV','2 mV','12 mV']):
    t.locator('button').nth(i).click()
+   assert t.is_visible('#result'), t.inner_text('#bad')
    assert t.inner_text('#peak')==v and t.evaluate('document.documentElement.scrollWidth<=innerWidth')
  t.locator('button').first.click()
  assert 'misses 1 mV' in t.inner_text('#gap')
@@ -38,6 +39,7 @@ with sync_playwright() as p:
  t.set_viewport_size({'width':375,'height':810})
  assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
  t.select_option('#mode','online')
+ assert '19 seed steps' in t.inner_text('#seed')
  assert '0 search transitions' in t.inner_text('#words')
  assert '1 branch cut' in t.inner_text('#compressed')
  t.get_by_text('9 differences',exact=True).click()

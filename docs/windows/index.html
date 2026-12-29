@@ -178,7 +178,7 @@ function render(){
  if(online){
   el('words').textContent=count.toLocaleString('en-US')+' possible words · '+work.toLocaleString('en-US')+' search transitions · '+checks.toLocaleString('en-US')+' bound checks'
   el('compressed').textContent=pruned+(pruned===1?' branch cut · ':' branches cut · ')+merged+' duplicate successors merged'
-  el('seed').textContent='The constant low input reached '+floor/100+' mV in '+(stages.length+1)+' seed steps.'
+  el('seed').textContent='The constant low input reached '+floor/100+' mV in '+(trace.length-1)+' seed steps.'
   el('layers').innerHTML=widths.map((v,i)=>'<tr><td>'+i+'</td><td>'+v+'</td><td>'+cuts[i]+'</td><td>'+joins[i]+'</td></tr>').join('')
  }else{
  el('words').textContent=count.toLocaleString('en-US')+' possible words · '+work.toLocaleString('en-US')+' full-search transitions · '+Math.max(...widths).toLocaleString('en-US')+' states at widest layer.'
