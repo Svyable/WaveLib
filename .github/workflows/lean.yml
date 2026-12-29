@@ -43,10 +43,10 @@ jobs:
           lake exe cache get
           lake build WaveLib.OnePole WaveLib WaveLib.Seed.Regression WaveLib.FIR.SlewRegression
           lake env lean -DwarningAsError=true WaveLib/OnePole.lean
-          for source in WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/RailChannel.lean WaveLib/InternalRails.lean WaveLib/Chain.lean WaveLib/Windows.lean WaveLib/WindowDP.lean WaveLib/MinimalWindows.lean WaveLib/OnlineWindows.lean WaveLib/Seed/*.lean WaveLib/Sampling/Slew.lean WaveLib/FIR/Slew.lean WaveLib/FIR/SlewRegression.lean; do
+          for source in WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/RailChannel.lean WaveLib/InternalRails.lean WaveLib/Chain.lean WaveLib/Windows.lean WaveLib/WindowDP.lean WaveLib/MinimalWindows.lean WaveLib/OnlineWindows.lean WaveLib/AdaptiveWindows.lean WaveLib/Seed/*.lean WaveLib/Sampling/Slew.lean WaveLib/FIR/Slew.lean WaveLib/FIR/SlewRegression.lean; do
             lake env lean -DwarningAsError=true "$source"
           done
-          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/RailChannel.lean WaveLib/InternalRails.lean WaveLib/Chain.lean WaveLib/Windows.lean WaveLib/WindowDP.lean WaveLib/MinimalWindows.lean WaveLib/OnlineWindows.lean WaveLib/Seed/*.lean; then exit 1; fi
+          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/RailChannel.lean WaveLib/InternalRails.lean WaveLib/Chain.lean WaveLib/Windows.lean WaveLib/WindowDP.lean WaveLib/MinimalWindows.lean WaveLib/OnlineWindows.lean WaveLib/AdaptiveWindows.lean WaveLib/Seed/*.lean; then exit 1; fi
           node scripts/check-slew.mjs
       - name: Named axiom audit and independent kernel replay
         run: |
@@ -181,6 +181,17 @@ jobs:
           #print axioms WaveLib.Windows.DP.pickTail
           #print axioms WaveLib.Windows.DP.prune
           #print axioms WaveLib.Windows.DP.prune_cover
+          #print axioms WaveLib.Windows.DP.Covers.raiseBound
+          #print axioms WaveLib.Windows.DP.Trial
+          #print axioms WaveLib.Windows.DP.replay
+          #print axioms WaveLib.Windows.DP.score
+          #print axioms WaveLib.Windows.DP.improve
+          #print axioms WaveLib.Windows.DP.improve_score
+          #print axioms WaveLib.Windows.DP.adaptive
+          #print axioms WaveLib.Windows.DP.adaptive_mono
+          #print axioms WaveLib.Windows.DP.adaptive_cover
+          #print axioms WaveLib.Windows.DP.exhausted
+          #print axioms WaveLib.Windows.DP.adaptive_peak
           LEAN
           python3 - <<'PY'
           import json
@@ -199,14 +210,14 @@ jobs:
           tasks=json.load(open('docs/tasks.json'))['tasks']
           expected={t['declaration'] for t in tasks}|{name for t in tasks for name in t.get('solution',{}).get('auditNames',[])}
           rows=re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",open("audit.log").read())
-          assert len(rows)==len(expected)+127,rows
+          assert len(rows)==len(expected)+138,rows
           assert expected <= {n for n,_ in rows}
           for n,a in rows:
               assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
           PY
           # The umbrella only re-exports modules; replay every theorem-bearing module.
           lake env leanchecker --verbose WaveLib.OnePole
-          for source in WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/RailChannel.lean WaveLib/InternalRails.lean WaveLib/Chain.lean WaveLib/Windows.lean WaveLib/WindowDP.lean WaveLib/MinimalWindows.lean WaveLib/OnlineWindows.lean WaveLib/Seed/*.lean; do
+          for source in WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/RailChannel.lean WaveLib/InternalRails.lean WaveLib/Chain.lean WaveLib/Windows.lean WaveLib/WindowDP.lean WaveLib/MinimalWindows.lean WaveLib/OnlineWindows.lean WaveLib/AdaptiveWindows.lean WaveLib/Seed/*.lean; do
             module="${source%.lean}"
             lake env leanchecker --verbose "${module//\//.}"
           done

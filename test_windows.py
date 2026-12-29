@@ -46,4 +46,11 @@ with sync_playwright() as p:
  assert '838 duplicate' in t.inner_text('#compressed') and '24 branches' in t.inner_text('#compressed')
  assert t.inner_text('#peak')=='1 mV'
  assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
- print('Window Desk checks passed')
+ t.select_option('#mode','adaptive')
+ assert t.is_visible('#result'), t.inner_text('#bad')
+ assert '3 search transitions' in t.inner_text('#words')
+ assert '10 probe steps' in t.inner_text('#progress')
+ assert 'After 1 read: 1 mV' in t.inner_text('#progress')
+ assert t.inner_text('#peak')=='1 mV'
+ assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+ print('Window Desk adaptive checks passed')
