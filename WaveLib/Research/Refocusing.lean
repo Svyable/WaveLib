@@ -284,9 +284,11 @@ private theorem ideal_step {n : ℕ} (hn : 0 < n) (m : ℝ) {i : ℕ} (hi : i < 
   · have hip : 0 < i := Nat.pos_of_ne_zero h0
     by_cases hlast : i = n
     · subst i
-      simp [idealPhase, idealLength, hn.ne', sign_pred n hn] <;> ring
+      simp [idealPhase, idealLength, hn.ne', sign_pred n hn]
+      ring
     · have hprev : i ≠ n + 1 := by omega
-      simp [idealPhase, idealLength, h0, hlast, hprev, sign_pred i hip] <;> ring
+      simp [idealPhase, idealLength, h0, hlast, hprev, sign_pred i hip]
+      ring
 
 /-- Explicit ideal alternating phase is admissible, including zero duration. -/
 theorem ideal_balanced {n : ℕ} (hn : 0 < n) (m : ℝ) (hm : 0 ≤ m) :
@@ -313,7 +315,8 @@ private theorem ideal_midpoint {n : ℕ} (m : ℝ) {i : ℕ} (hi : 0 < i) (hin :
     idealPhase n m i + idealPhase n m (i + 1) = 0 := by
   have h0 : i ≠ 0 := hi.ne'
   have hprev : i ≠ n + 1 := by omega
-  simp [idealPhase, h0, hprev, hin.ne, sign_pred i hi] <;> ring
+  simp [idealPhase, h0, hprev, hin.ne, sign_pred i hi]
+  ring
 
 private theorem phase_agrees {n : ℕ} (hn : 0 < n) {l q : ℕ → ℝ} (h : Balanced n l q)
     (m : ℝ) (hl : ∀ i < n + 1, l i = idealLength n m i) :
