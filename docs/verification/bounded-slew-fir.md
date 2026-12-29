@@ -70,3 +70,10 @@ integer-grid tests but stopped at shared Sampling/Slew: lexical spacing
 around absolute-value multiplication, additive commutation, and redundant
 field-simp tactic. These were repaired without changing mathematical
 statements. A direct independent exact-head gate is still required.
+
+Second native run 52432350681 built the complete Sampling/Slew module.
+FIR/Slew reached two elaboration errors only: cardinal positivity for
+an existing Fin coordinate, and IsMaxOn membership versus its
+pointwise propositional form. The next scoped repair uses the coordinate's
+actual isLt and an explicit optimality inequality. The new theorem
+statements and their domains remain unchanged.

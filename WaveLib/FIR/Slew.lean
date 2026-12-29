@@ -228,7 +228,7 @@ endpoints of the actual accessed window. -/
 theorem realizeLags_restrict {m n : ℕ} (hm : m ≤ n+1) (y : Fin m → ℝ) :
     restrictLags (realizeLags n y) n = y := by
   funext i
-  have hp : 0 < m := by omega
+  have hp : 0 < m := Nat.zero_lt_of_lt i.isLt
   have he : clampedLag hp n (n-i.val) = i := by
     apply Fin.ext
     change min (m-1) (n-(n-i.val)) = i.val
@@ -285,7 +285,8 @@ theorem lagLP_attains {K : ℕ} (h : Fin K → ℝ) (n : ℕ) {B S : ℝ}
   obtain ⟨y,hy,hmax⟩ := (lagPolytope_compact (min K (n+1)) B S).exists_isMaxOn
     hne (lagObjective_continuous h n).continuousOn
   refine ⟨y,hy,fun z hz => abs_le.mpr ⟨?_, hmax hz⟩⟩
-  have hn := hmax (lagPolytope_neg hz)
+  have hn : lagObjective h n (fun i => -z i) ≤ lagObjective h n y :=
+    hmax (lagPolytope_neg hz)
   rw [lagObjective_neg] at hn
   linarith
 
