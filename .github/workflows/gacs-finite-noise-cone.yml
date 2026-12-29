@@ -1,0 +1,86 @@
+name: Gacs finite noise cone audit
+on:
+  push:
+    branches: [research/gacs-finite-noise-cone-20261229]
+permissions:
+  contents: read
+concurrency:
+  group: gacs-finite-noise-cone
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify source and toolchain pins
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.36.0"
+          grep -F 'rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"' lakefile.toml
+          grep -F 'b768293bce3a15d01b15ca559da3ab2be9e4be51' WaveLib/LocalNoiseCone.lean
+          ! grep -nE '\b(sorry|admit|axiom|unsafe)\b' WaveLib/LocalNoiseCone{,Regression}.lean
+      - name: Pinned Lean and targeted cache
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+          lake update
+          python3 -c 'import json; ps=json.load(open("lake-manifest.json"))["packages"]; assert next(p["rev"] for p in ps if p["name"]=="mathlib")=="fc4f59e577feb1a4956671bc04ac18aaaf8cd842"'
+          lake exe cache get Mathlib.Data.ZMod.Basic Mathlib.Data.Real.Basic Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Tactic.Push Mathlib.Tactic.Ring Mathlib.Tactic.NormNum Mathlib.Tactic.FinCases
+      - name: Native build and warning-fatal sources
+        run: |
+          set -euo pipefail
+          lake build +WaveLib.LocalNoiseConeRegression
+          lake env lean -DwarningAsError=true -DautoImplicit=false WaveLib/LocalNoiseCone.lean
+          lake env lean -DwarningAsError=true -DautoImplicit=false WaveLib/LocalNoiseConeRegression.lean
+      - name: Named theorem audits
+        run: |
+          set -euo pipefail
+          cat > /tmp/ConeAudit.lean <<'LEAN'
+          import WaveLib.LocalNoiseConeRegression
+          #print axioms WaveLib.LocalNoiseCone.trace_offset
+          #print axioms WaveLib.LocalNoiseCone.trace
+          #print axioms WaveLib.LocalNoiseCone.footprint_card
+          #print axioms WaveLib.LocalNoiseCone.line_layer_card
+          #print axioms WaveLib.LocalNoiseCone.line_footprint_card
+          #print axioms WaveLib.LocalNoiseCone.ring_layer_card
+          #print axioms WaveLib.LocalNoiseCone.ring_footprint_card
+          #print axioms WaveLib.LocalNoiseCone.ring_footprint_le
+          #print axioms WaveLib.LocalNoiseCone.mass_cover
+          #print axioms WaveLib.LocalNoiseCone.cone
+          #print axioms WaveLib.LocalNoiseCone.cone_line
+          #print axioms WaveLib.LocalNoiseCone.cone_ring_exact
+          #print axioms WaveLib.LocalNoiseCone.cone_ring
+          #print axioms WaveLib.LocalNoiseCone.Regression.closed
+          #print axioms WaveLib.LocalNoiseCone.Regression.weight_total
+          #print axioms WaveLib.LocalNoiseCone.Regression.marginal
+          #print axioms WaveLib.LocalNoiseCone.Regression.all_bad
+          #print axioms WaveLib.LocalNoiseCone.Regression.line_sharp
+          #print axioms WaveLib.LocalNoiseCone.Regression.line_certified
+          #print axioms WaveLib.LocalNoiseCone.Regression.ring_five_three
+          #print axioms WaveLib.LocalNoiseCone.Regression.ring_two_three
+          #print axioms WaveLib.LocalNoiseCone.Regression.ring_closed
+          #print axioms WaveLib.LocalNoiseCone.Regression.ring_marginal
+          #print axioms WaveLib.LocalNoiseCone.Regression.ring_sharp
+          #print axioms WaveLib.LocalNoiseCone.Regression.ring_certified
+          #print axioms WaveLib.LocalNoiseCone.Regression.closure_needed
+          LEAN
+          lake env lean -DwarningAsError=true /tmp/ConeAudit.lean | tee /tmp/cone-audits.txt
+          python3 - <<'PY'
+          import re
+          receipt=open('/tmp/cone-audits.txt').read()
+          names=re.findall(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",receipt,re.S)
+          assert len(names)==26,names
+          allowed={'propext','Classical.choice','Quot.sound'}
+          for name, axioms in names:
+              assert set(a.strip() for a in axioms.split(',') if a.strip())<=allowed,(name,axioms)
+          print('PASS 26/26 standard-only declarations')
+          PY
+      - name: Fresh independent kernel replay
+        run: |
+          set -euo pipefail
+          lake env leanchecker --fresh WaveLib.LocalNoiseConeRegression
