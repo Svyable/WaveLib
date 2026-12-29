@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: 0BSD
 module
 public import WaveLib.LocalNoiseCone
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 

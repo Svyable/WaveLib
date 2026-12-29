@@ -30,7 +30,7 @@ jobs:
           lean --version
           MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
           python3 -c 'import json; ps=json.load(open("lake-manifest.json"))["packages"]; assert next(p["rev"] for p in ps if p["name"]=="mathlib")=="fc4f59e577feb1a4956671bc04ac18aaaf8cd842"'
-          lake exe cache get Mathlib.Data.ZMod.Basic Mathlib.Basic.Real.Basic Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Tactic.Push Mathlib.Tactic.Ring Mathlib.Tactic.NormNum Mathlib.Tactic.FinCases
+          lake exe cache get Mathlib.Data.ZMod.Basic Mathlib.Basic.Real.Basic Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Tactic.Push Mathlib.Tactic.Ring Mathlib.Tactic.NormNum Mathlib.Tactic.FinCases Mathlib.Algebra.BigOperators.Fin
       - name: Native build and warning-fatal sources
         run: |
           set -euo pipefail

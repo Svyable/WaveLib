@@ -65,7 +65,7 @@ theorem trace_offset {bad fault : Ω → ℕ → X → Prop}
       apply closed w n x hf ?_ ?_ ?_ hbad
       · simpa using h0
       · simpa using h1
-      · have he : x + ((2:ℕ):X) - 1 = x+1 := by norm_num <;> ring
+      · have he : x + ((2:ℕ):X) - 1 = x+1 := by norm_num; ring
         rw [he] at h2
         exact h2
     obtain ⟨d,hd,hp⟩ := hprev
