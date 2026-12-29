@@ -1,0 +1,116 @@
+# SPDX-License-Identifier: 0BSD
+name: Bounded slew and clock interpolation
+on:
+  push:
+    branches: [main, research/bounded-slew-fir-clock]
+    paths: ['WaveLib/FIR/Slew*.lean', 'WaveLib/Sampling/Slew.lean', 'WaveLib.lean', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/slew.yml']
+  pull_request:
+    paths: ['WaveLib/FIR/Slew*.lean', 'WaveLib/Sampling/Slew.lean', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/slew.yml']
+permissions:
+  contents: read
+jobs:
+  exact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Exact native build and warning-fatal source
+        run: |
+          set -euxo pipefail
+          lake update
+          python3 - <<'PY'
+          import json
+          receipt=next(r for r in json.load(open('docs/receipts.json'))['receipts']
+                       if r.get('externalDependencyPins'))
+          pins=receipt['externalDependencyPins']
+          expected={'mathlib':pins['mathlib'], **{p['name']:p['rev'] for p in pins['transitive']}}
+          packages=json.load(open('lake-manifest.json'))['packages']
+          actual={p['name']:p['rev'] for p in packages}
+          assert len(packages)==len(expected) and actual==expected,(actual,expected)
+          print('Pinned dependency closure matched')
+          PY
+          node scripts/check-slew.mjs
+          lake exe cache get
+          lake build WaveLib WaveLib.FIR.SlewRegression
+          for source in WaveLib/Sampling/Slew.lean WaveLib/FIR/Slew.lean WaveLib/FIR/SlewRegression.lean; do
+            lake env lean -DwarningAsError=true "$source"
+            ! grep -En '\b(sorry|admit|native_decide|sorryAx)\b|^[[:space:]]*(axiom|constant|opaque)[[:space:]]' "$source"
+          done
+      - name: Named standard-only audit and fresh independent replay
+        run: |
+          set -euxo pipefail
+          cat > /tmp/SlewAudit.lean <<'LEAN'
+          import WaveLib.FIR.SlewRegression
+          #print axioms WaveLib.Sampling.SlewWithin
+          #print axioms WaveLib.Sampling.abs_sub_steps
+          #print axioms WaveLib.Sampling.boundedRamp
+          #print axioms WaveLib.Sampling.boundedRamp_abs
+          #print axioms WaveLib.Sampling.boundedRamp_slew
+          #print axioms WaveLib.Sampling.linearHold_difference_bound
+          #print axioms WaveLib.Sampling.linearHold_global_ordered
+          #print axioms WaveLib.Sampling.linearHold_global_difference
+          #print axioms WaveLib.Sampling.fractionalSampleTime
+          #print axioms WaveLib.Sampling.linearHold_clock_bound
+          #print axioms WaveLib.Sampling.linearHold_jitter_bound
+          #print axioms WaveLib.Sampling.linear_ramp_clock_attains
+          #print axioms WaveLib.FIR.differenceRadius
+          #print axioms WaveLib.FIR.differenceRadius_nonneg
+          #print axioms WaveLib.FIR.twoTapDifference_le
+          #print axioms WaveLib.FIR.twoTapDifference_attains
+          #print axioms WaveLib.FIR.twoTapDifference_safe_iff
+          #print axioms WaveLib.FIR.tapOutput_centered
+          #print axioms WaveLib.FIR.tapOutput_slew_bound
+          #print axioms WaveLib.FIR.zeroDC_slew_bound
+          #print axioms WaveLib.FIR.lagPolytope
+          #print axioms WaveLib.FIR.mem_lagPolytope
+          #print axioms WaveLib.FIR.lagPolytope_compact
+          #print axioms WaveLib.FIR.lagPolytope_zero
+          #print axioms WaveLib.FIR.lagPolytope_neg
+          #print axioms WaveLib.FIR.restrictLags
+          #print axioms WaveLib.FIR.restrictLags_feasible
+          #print axioms WaveLib.FIR.clampedLag
+          #print axioms WaveLib.FIR.realizeLags
+          #print axioms WaveLib.FIR.realizeLags_feasible
+          #print axioms WaveLib.FIR.realizeLags_restrict
+          #print axioms WaveLib.FIR.lagObjective
+          #print axioms WaveLib.FIR.lagObjective_continuous
+          #print axioms WaveLib.FIR.lagObjective_neg
+          #print axioms WaveLib.FIR.tapOutput_eq_lagObjective
+          #print axioms WaveLib.FIR.lagObjective_realize
+          #print axioms WaveLib.FIR.lagLP_attains
+          #print axioms WaveLib.FIR.tapOutput_exact_slew_peak
+          #print axioms WaveLib.FIR.SlewRegression.lagThree
+          #print axioms WaveLib.FIR.SlewRegression.lagThree_native
+          #print axioms WaveLib.FIR.SlewRegression.lagThree_sharp
+          #print axioms WaveLib.FIR.SlewRegression.sign_aligned_fails_slew
+          #print axioms WaveLib.FIR.SlewRegression.startup_not_rate_bound
+          #print axioms WaveLib.FIR.SlewRegression.pairedTaps
+          #print axioms WaveLib.FIR.SlewRegression.pairedTaps_native
+          #print axioms WaveLib.FIR.SlewRegression.pairedTaps_sharp
+          #print axioms WaveLib.FIR.SlewRegression.clock_ramp_cross_interval
+          #print axioms WaveLib.FIR.SlewRegression.clock_without_slew_falsifier
+          LEAN
+          lake env lean -DwarningAsError=true /tmp/SlewAudit.lean | tee slew-audit.log
+          python3 - <<'PY'
+          import re
+          expected={line.removeprefix('#print axioms ').strip()
+                    for line in open('/tmp/SlewAudit.lean')
+                    if line.startswith('#print axioms ')}
+          rows=re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",open("slew-audit.log").read())
+          assert len(expected)==48 and len(rows)==48 and {n for n,a in rows}==expected, rows
+          for n,a in rows:
+              assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
+          print('Named standard-only audits',len(rows))
+          PY
+          for module in WaveLib.Sampling.Slew WaveLib.FIR.Slew WaveLib.FIR.SlewRegression; do
+            lake env leanchecker --fresh "$module"
+          done
