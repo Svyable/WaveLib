@@ -46,3 +46,5 @@ public import WaveLib.Seed.AddressedRecovery
 public import WaveLib.Seed.SparseRecovery
 public import WaveLib.Seed.Haar
 public import WaveLib.Seed.GraphCompiler
+public import WaveLib.Seed.DecisionCompression
+public import WaveLib.Seed.BinaryDesign

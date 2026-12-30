@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: 0BSD
+name: Decision bridge
+on:
+  pull_request:
+    paths: ['integration/DecisionBridge.lean', 'WaveLib/Seed/DecisionCompression.lean', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/decision-bridge.yml']
+  push:
+    branches: [main]
+    paths: ['integration/DecisionBridge.lean', 'WaveLib/Seed/DecisionCompression.lean', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/decision-bridge.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MEL: aeb20b405adcb2c4cd15592a401380b142e36958
+      SOURCE: MathEconLib/Decision/BlackwellGarbling.lean
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Svyable/matheconlib
+          ref: ${{ env.MEL }}
+          persist-credentials: false
+          path: vendor/mel
+          sparse-checkout: |
+            MathEconLib/Decision/BlackwellGarbling.lean
+            lean-toolchain
+          sparse-checkout-cone-mode: false
+      - name: Verify the exact WaveLib and MathEconLib inputs
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$(git -C vendor/mel rev-parse HEAD)" = "$MEL"
+          test "$(git hash-object vendor/mel/$SOURCE)" = "e26c6f211f1df3ebc7b9726f5e64e3f7de97e67e"
+          cmp lean-toolchain vendor/mel/lean-toolchain
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile the original deterministic decision adapter against MathEconLib
+        run: |
+          set -euxo pipefail
+          lake update
+          lake exe cache get
+          lake build +WaveLib.Seed.DecisionCompression
+          mkdir -p MathEconLib/Decision .lake/build/lib/lean/{MathEconLib/Decision,integration}
+          cp "vendor/mel/$SOURCE" "$SOURCE"
+          lake env lean -DautoImplicit=false -o .lake/build/lib/lean/MathEconLib/Decision/BlackwellGarbling.olean "$SOURCE"
+          lake env lean -DautoImplicit=false -DwarningAsError=true -o .lake/build/lib/lean/integration/DecisionBridge.olean integration/DecisionBridge.lean
+      - name: Check every adapter declaration and replay all imports from scratch
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re, subprocess
+          src = open("integration/DecisionBridge.lean").read()
+          assert not re.search(r"\b(sorry|admit|native_decide|axiom)\b", src)
+          names = ["WaveLib.Blackwell."+x for x in re.findall(r"^(?:theorem|def|lemma) (\w+)",src,re.M)]
+          assert len(names) == len(set(names)) >= 10
+          with open("/tmp/BridgeAudit.lean","w") as f:
+              print("import integration.DecisionBridge",file=f)
+              for name in names:
+                  print("#print axioms",name,file=f)
+          log = subprocess.check_output(["lake","env","lean","-DwarningAsError=true","/tmp/BridgeAudit.lean"],text=True)
+          print(log)
+          rows = re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)", log)
+          assert {n for n,a in rows} == set(names)
+          for n,a in rows:
+              assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
+          PY
+          lake env leanchecker --verbose integration.DecisionBridge
+          lake env leanchecker --verbose --fresh integration.DecisionBridge
