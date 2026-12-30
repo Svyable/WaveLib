@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: 0BSD
+import {readCatalogQuery,catalogQueryURL} from "./catalog-query.mjs";
 const e=id=>document.getElementById(id);
 const make=(tag,txt,cls)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el};
 const addLink=(parent,label,url)=>{if(!url||!url.startsWith("https://"))return;const a=make("a",label);a.href=url;parent.append(a)};
 const badges={"named-audit":"Theorem audit · pinned","definition-audit":"Definition audit · pinned","module-replay":"Module replay · pinned","source-only":"Source only"};
 async function start(){
+ const search=e("catalog-search");
+ search.value=readCatalogQuery(location.href).q;
  try{
   const response=await fetch("catalog.json",{cache:"no-store"});
   if(!response.ok)throw Error("inventory not deployed");
@@ -12,7 +15,8 @@ async function start(){
   e("catalog-discovered").textContent=String(c.counts.discovered);
   e("catalog-receipts").textContent=String(c.counts.withReceipt);
   e("catalog-audits").textContent=String(c.counts.namedAudits);
-  for(const family of [...new Set(rows.map(r=>r.family))].sort()){
+  const families=[...new Set(rows.map(r=>r.family))].sort();
+  for(const family of families){
     const o=make("option",family);o.value=family;e("catalog-family").append(o);
   }
   function render(){
@@ -48,8 +52,20 @@ async function start(){
       detail.append(body);card.append(detail);e("catalog-grid").append(card);
     }
   }
-  for(const id of ["catalog-search","catalog-family","catalog-status"])e(id).addEventListener("input",render);
-  render();
+  const statuses=Object.keys(badges);
+  function restore(){
+   const state=readCatalogQuery(location.href,{families,statuses});
+   search.value=state.q;e("catalog-family").value=state.family;e("catalog-status").value=state.status;
+   render();
+  }
+  function edit(){
+   const next=catalogQueryURL(location.href,{q:search.value,family:e("catalog-family").value,status:e("catalog-status").value});
+   if(next.href!==location.href)history.replaceState(history.state,"",next);
+   render();
+  }
+  for(const id of ["catalog-search","catalog-family","catalog-status"])e(id).addEventListener("input",edit);
+  window.addEventListener("popstate",restore);
+  restore();
  }catch(err){
    e("catalog-info").textContent="Generated inventory not deployed yet. The mathematical proof source and verification receipt above remain available.";
  }

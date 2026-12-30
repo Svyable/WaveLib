@@ -73,3 +73,17 @@ test("verification overlay requires a complete evidence chain",async()=>{
    assert.ok(row.evidence.build.run.startsWith("https://github.com/Svyable/WaveLib/actions/runs/"));
  }
 });
+
+// Native deep links use exact text, and do not discard unrelated URL state.
+test("catalog query URL round trip, allowlisted filters and fragment preservation",async()=>{
+ const {readCatalogQuery,catalogQueryURL}=await import("./catalog-query.mjs");
+ const options={families:["Signal processing"],statuses:["named-audit","source-only"]};
+ const url=catalogQueryURL("https://svyable.github.io/WaveLib/?view=kept#catalog",{q:"  α + <b> & x  ",family:"Signal processing",status:"named-audit"});
+ assert.equal(url.hash,"#catalog");assert.equal(url.searchParams.get("view"),"kept");
+ assert.deepEqual(readCatalogQuery(url.href,options),{q:"α + <b> & x",family:"Signal processing",status:"named-audit"});
+ const invalid=readCatalogQuery("https://svyable.github.io/WaveLib/?q=%3Cscript%3E&family=unknown&status=bad#catalog",options);
+ assert.deepEqual(invalid,{q:"<script>",family:"",status:""});
+ const cleared=catalogQueryURL(url.href,{});
+ assert.equal(cleared.href,"https://svyable.github.io/WaveLib/?view=kept#catalog");
+ assert.deepEqual(readCatalogQuery(cleared.href,options),{q:"",family:"",status:""});
+});
