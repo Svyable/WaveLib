@@ -367,7 +367,8 @@ theorem radixDFT_div_eq_idftBin (d : ℕ) (X : Fin (2^d) → ℂ) (k : Fin (2^d)
       apply Finset.sum_congr rfl
       intro i _
       rw [extend, dite_eq_left i.isLt, Nat.mul_comm i.val k.val]
-      exact congrArg (fun z => X i * z) (root_pow_eq_phasor d k.val i.val)
+      simpa only [Nat.cast_pow] using
+        congrArg (fun z => X i * z) (root_pow_eq_phasor d k.val i.val)
 
 /-- Error-certified normalized inverse DFT of the existing WaveLib
 spectrum. Actual executable `fft` is used on the right-hand side. -/
