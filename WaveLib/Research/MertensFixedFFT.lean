@@ -366,7 +366,8 @@ theorem radixDFT_div_eq_idftBin (d : ℕ) (X : Fin (2^d) → ℂ) (k : Fin (2^d)
     _ = _ := by
       apply Finset.sum_congr rfl
       intro i _
-      simp only [extend, dif_pos i.isLt, root_pow_eq_phasor]
+      rw [extend, dite_eq_left i.isLt, Nat.mul_comm i.val k.val]
+      exact congrArg (fun z => X i * z) (root_pow_eq_phasor d k.val i.val)
 
 /-- Error-certified normalized inverse DFT of the existing WaveLib
 spectrum. Actual executable `fft` is used on the right-hand side. -/
@@ -383,9 +384,9 @@ theorem inverse_error {s : ℕ} (hs : 0 < s) (twiddle : ℕ → ℕ → Fixed)
   apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
   apply fft_error hs twiddle d (extend X) input hTw _ _ k.val k.isLt
   · intro j hj
-    simpa only [extend, dif_pos hj] using hin ⟨j, hj⟩
+    simpa only [extend, dite_eq_left hj] using hin ⟨j, hj⟩
   · intro j hj
-    simpa only [extend, dif_pos hj] using hM ⟨j, hj⟩
+    simpa only [extend, dite_eq_left hj] using hM ⟨j, hj⟩
 
 /-- Integer execution, with exact scale-eight twiddle at length two. -/
 theorem fft_two_control :
