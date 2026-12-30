@@ -33,11 +33,13 @@ theorem refines_iff_garbling [Nonempty Y] (r : Θ → X) (s : Θ → Y) :
     obtain ⟨d,hd⟩ := (refines_iff r s).mp h
     refine ⟨fun x y => if d x = y then 1 else 0, ?_, ?_, ?_⟩
     · intro x y
+      change (0 : ℝ) ≤ if d x = y then 1 else 0
       split <;> simp
     · intro x
       simp
     · intro θ y
-      simp [channel, ite_mul, hd]
+      simp only [channel, ite_mul, one_mul, zero_mul]
+      simp [hd]
   · rintro ⟨M,_,_,h⟩ x _ y _ he
     have e := (h x (s x)).trans (by
       rw [h y (s x)]
@@ -53,6 +55,7 @@ theorem value_mono [Nonempty Y] {r : Θ → X} {s : Θ → Y} (h : Refines r s)
     experimentValue p (channel s) u ≤ experimentValue p (channel r) u :=
   experimentValue_le_of_isGarbling p u ((refines_iff_garbling _ _).mp h)
 
+omit [Fintype A] [Nonempty A] in
 /-- A policy on observed reports earns its direct state-by-state payoff. -/
 theorem payoff_sum (r : Θ → X) (p : Θ → ℝ) (u : Θ → A → ℝ) (d : X → A) :
     (∑ x, signalPayoff p (channel r) u x (d x)) = ∑ θ, p θ * u θ (d (r θ)) := by
@@ -102,7 +105,7 @@ theorem prediction_iff [Nonempty Y] (r : Θ → X) (s : Θ → Y) :
     have hl := Finset.sum_le_sum (s := Finset.univ) (fun x _ =>
       signalPayoff_le_sup (fun _ => 1) (channel r) (prediction s) x (d x))
     rw [payoff_sum] at hl
-    simpa only [prediction, hd, ite_eq_left rfl, one_mul, experimentValue] using hl
+    simpa [prediction, hd, experimentValue] using hl
 
 /-- For deterministic reports, the entire finite decision order is
 equivalent to simulation. Testing just the target's own alphabet suffices. -/
@@ -125,7 +128,7 @@ theorem compression_iff [Nonempty X] (r : Θ → X) (encode : X → Y) :
   · intro h
     exact (refines_iff_garbling _ _).mpr ((blackwell_iff _ _).mp (fun p u => (h p u).ge))
   · intro h p u
-    haveI : Nonempty Y := Nonempty.map encode inferInstance
+    have : Nonempty Y := Nonempty.map encode inferInstance
     have forward : Refines r (encode ∘ r) := fun _ _ _ _ e => congrArg encode e
     exact le_antisymm (value_mono forward p u) (value_mono h p u)
 
