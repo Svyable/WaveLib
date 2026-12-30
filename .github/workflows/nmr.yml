@@ -99,7 +99,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: Svyable/FormalChem
-          ref: 6e89ba768e4f357e93d29aa5015fa82f294df7cd
+          ref: fbc56e2aa35a47e1e67412af250f72f469bf94ef
           path: chem
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -111,7 +111,7 @@ jobs:
       - name: Compile all three sources together on the chemistry pin
         run: |
           set -euo pipefail
-          test "$(git -C chem rev-parse HEAD)" = "6e89ba768e4f357e93d29aa5015fa82f294df7cd"
+          test "$(git -C chem rev-parse HEAD)" = "fbc56e2aa35a47e1e67412af250f72f469bf94ef"
           test "$(git -C physics rev-parse HEAD)" = "ee99a5390bb193688f69925d1c57303530070398"
           cp WaveLib/NMR/Recovery.lean physics/Physlib/NMR/Refocusing.lean integration/NMR.lean chem/
           cd chem
