@@ -11,14 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 5906931e7d00401403398135d3cc4ecf46ddd563
+          ref: eac9bfeee18786f1a60291b80146ef26513d9918
           fetch-depth: 0
           persist-credentials: false
       - name: Scope and pinned native toolchain
         run: |
           set -euxo pipefail
-          test "$(git rev-parse HEAD)" = "5906931e7d00401403398135d3cc4ecf46ddd563"
-          test "$(git hash-object WaveLib/Research/FFTFilter.lean)" = "6a408ad3213fdeb25fcf6940fe0f4a2ba664c3c6"
+          test "$(git rev-parse HEAD)" = "eac9bfeee18786f1a60291b80146ef26513d9918"
+          test "$(git hash-object WaveLib/Research/FFTFilter.lean)" = "53c8d9397e0a509320fdb317baa97fb6bb605e6f"
           test "$(git diff --name-only b2f8a3253721d6a2dfc45524ddb6f453df2482ba HEAD)" = "WaveLib/Research/FFTFilter.lean"
           test "$(git hash-object WaveLib/Research/MertensFixedFFT.lean)" = "9f49ef01010996782966029d240ac1381a306117"
           test "$(cat lean-toolchain)" = "leanprover/lean4:v4.36.0"
