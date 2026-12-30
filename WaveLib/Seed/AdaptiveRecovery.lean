@@ -171,7 +171,10 @@ theorem three_bins (C : ℝ) :
     norm_num [saving, a, e, min_def]
   have ho : ∀ k ∉ ({1} : Finset (Fin 3)), saving a e k ≤ 1 := by
     intro k hk
-    fin_cases k <;> norm_num [saving, a, e, min_def] at hk ⊢
+    fin_cases k
+    · norm_num [saving, a, e, min_def]
+    · exact (hk (Finset.mem_singleton_self _)).elim
+    · norm_num [saving, a, e, min_def]
   have val : risk a e {1} = 9 := by
     norm_num [risk, radius, a, e, Fin.sum_univ_three, min_def]
   have h := optimal_iff ha he {1} (by norm_num : (0 : ℝ) ≤ 1) hi ho C
