@@ -99,7 +99,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: Svyable/FormalChem
-          ref: fbc56e2aa35a47e1e67412af250f72f469bf94ef
+          ref: 2fe860b3560af20c28f3c5e821aef2ed4b73d1bd
           path: chem
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -111,14 +111,15 @@ jobs:
       - name: Compile all three sources together on the chemistry pin
         run: |
           set -euo pipefail
-          test "$(git -C chem rev-parse HEAD)" = "fbc56e2aa35a47e1e67412af250f72f469bf94ef"
+          test "$(git -C chem rev-parse HEAD)" = "2fe860b3560af20c28f3c5e821aef2ed4b73d1bd"
           test "$(git -C physics rev-parse HEAD)" = "ee99a5390bb193688f69925d1c57303530070398"
           cp WaveLib/NMR/Recovery.lean physics/Physlib/NMR/Refocusing.lean integration/NMR.lean chem/
           cd chem
           curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           export PATH="$HOME/.elan/bin:$PATH"
           lake exe cache get
-          lake build +FormalChem.SpectroscopyAndPhotochemistry.PulseTiming
+          lake build +FormalChem.SpectroscopyAndPhotochemistry.SpinEcho
+          lake env lean -R Research -DwarningAsError=true -DautoImplicit=false -o .lake/build/lib/lean/FormalChem/SpectroscopyAndPhotochemistry/PulseTiming.olean Research/FormalChem/SpectroscopyAndPhotochemistry/PulseTiming.lean
           for m in Recovery Refocusing NMR; do
             lake env lean -o ".lake/build/lib/lean/$m.olean" "$m.lean"
           done
