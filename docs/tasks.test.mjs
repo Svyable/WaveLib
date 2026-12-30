@@ -54,8 +54,10 @@ test("solution lineage only resolves on a matching named theorem receipt",async(
  assert.ok(t.solution.auditNames.includes(t.solution.declaration));
  const source=t.solution.module.replaceAll(".","/")+".lean";
  assert.ok(discover(source,await read("../"+source)).some(d=>d.kind==="theorem"&&d.name===t.solution.declaration));
- const row={name:t.solution.declaration,module:t.solution.module,kind:"theorem",status:"named-audit",evidence:{namedAudit:true,build:{conclusion:"success"},audit:{names:[t.solution.declaration]}}};
+ const row={name:t.solution.declaration,module:t.solution.module,kind:"theorem",status:"named-audit",evidence:{namedAudit:true,build:{conclusion:"success"},audit:{names:t.solution.auditNames}}};
  assert.equal(solutionEvidence(t,{declarations:[row]}),row);
+ const partial={...row,evidence:{...row.evidence,audit:{names:[t.solution.declaration]}}};
+ assert.equal(solutionEvidence(t,{declarations:[partial]}),null);
  assert.equal(filterTasks(data.tasks,{status:"verified",inventory:{declarations:[row]}}).length,1);
  assert.equal(filterTasks(data.tasks,{status:"open",inventory:{declarations:[row]}}).length,99);
  assert.equal(solutionEvidence(t,{declarations:[{...row,kind:"def"}]}),null);
@@ -80,4 +82,17 @@ test("claim-first links are searches, not ownership or verification claims",asyn
  assert.match(html,/CLAIM FIRST/);
  assert.match(html,/NO LEAN INSTALL/);
  assert.match(html,/href="https:\/\/github.com\/Svyable\/WaveLib\/branches"/);
+});
+
+test("each solution points to all its named results in the correct module",async()=>{
+ const modules=new Map();
+ for(const {id,solution:s} of data.tasks){
+  if(!s)continue;
+  const p=s.module.replaceAll(".","/")+".lean";
+  if(!modules.has(p)) modules.set(p,discover(p,await read("../"+p)));
+  const results=modules.get(p);
+  assert.ok(s.auditNames.includes(s.declaration),id);
+  for(const n of s.auditNames)
+   assert.ok(results.some(d=>d.name===n&&d.kind==="theorem"),id+" "+n);
+ }
 });

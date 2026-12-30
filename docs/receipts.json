@@ -1970,6 +1970,1677 @@
         "replayRun": "https://github.com/Svyable/WaveLib/actions/runs/52441558159/job/162225598362"
       },
       "sourceUrl": "https://github.com/Svyable/WaveLib/blob/09a8252997896d6b4bffc12dad5eca825af2c0e8/WaveLib/FIR/SlewRegression.lean"
+    },
+    {
+      "module": "WaveLib.Seed.SpectralBounds",
+      "source": "WaveLib/Seed/SpectralBounds.lean",
+      "sourceBlob": "0821879a61eb0a5835c4b6e8f763448b710e8d2e",
+      "proofCommit": "ab12580e87ef42f96195b6b9980cc3275d4d4539",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a",
+        "WaveLib/Seed/NativeFourier.lean": "48b774666aa874b75db95590d79ffe3dd6bde775",
+        "WaveLib/Seed/Spectrum.lean": "73936da88c4964fb23eb4bcaeb0ad47d30e9a422",
+        "WaveLib/Seed/Frequency.lean": "80089defc927a3dd9d448a3639c2208720a8ef8b",
+        "WaveLib/Seed/FIR.lean": "55ca8b8da6392a1cad4bbfe3131a600314204c21",
+        "WaveLib/Seed/Sampling.lean": "a5dabf653538bb269b4cbe9ae49945f17087a6bc",
+        "WaveLib/Seed/Metrics.lean": "f8cfd4939b754a71d2305fccc2ed383339dd0a26"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 18322,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/52694116514/job/163077669790",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "theorem",
+        "names": [
+          "WaveLib.Frequency.phasor_norm",
+          "WaveLib.Frequency.phasor_add",
+          "WaveLib.Frequency.phasor_axes",
+          "WaveLib.Spectrum.dftBin_linear",
+          "WaveLib.Spectrum.dftBin_sub",
+          "WaveLib.Spectrum.dftBin_one",
+          "WaveLib.Spectrum.dftBin_two_dc",
+          "WaveLib.Spectrum.dftBin_two_nyquist",
+          "WaveLib.Spectrum.binEnergy_mul",
+          "WaveLib.Spectrum.binEnergy_nonneg",
+          "WaveLib.Spectrum.binEnergy_eq_zero_iff",
+          "WaveLib.Spectrum.binEnergy_complex_example",
+          "WaveLib.Spectrum.totalEnergy_pos_iff",
+          "WaveLib.Spectrum.spectralCentroid_band",
+          "WaveLib.Spectrum.spectralCentroid_eq_lower_iff",
+          "WaveLib.Spectrum.spectralCentroid_eq_upper_iff",
+          "WaveLib.Spectrum.spectralCentroid_bounds",
+          "WaveLib.Spectrum.spectralCentroid_single",
+          "WaveLib.Spectrum.spectralCentroid_two_equal",
+          "WaveLib.Spectrum.silent_and_empty"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.Frequency.phasor_norm": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Frequency.phasor_add": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Frequency.phasor_axes": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.dftBin_linear": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.dftBin_sub": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.dftBin_one": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.dftBin_two_dc": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.dftBin_two_nyquist": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.binEnergy_mul": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.binEnergy_nonneg": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.binEnergy_eq_zero_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.binEnergy_complex_example": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.totalEnergy_pos_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.spectralCentroid_band": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.spectralCentroid_eq_lower_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.spectralCentroid_eq_upper_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.spectralCentroid_bounds": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.spectralCentroid_single": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.spectralCentroid_two_equal": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.silent_and_empty": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "replay": "Per-module leanchecker --verbose and fresh replay of the complete WaveLib export, both exit 0"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/ab12580e87ef42f96195b6b9980cc3275d4d4539/WaveLib/Seed/SpectralBounds.lean"
+    },
+    {
+      "module": "WaveLib.Seed.Multirate",
+      "source": "WaveLib/Seed/Multirate.lean",
+      "sourceBlob": "34e0ab32b99f1824bc5392a713873c6c579ba172",
+      "proofCommit": "ab12580e87ef42f96195b6b9980cc3275d4d4539",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a",
+        "WaveLib/Seed/Sampling.lean": "a5dabf653538bb269b4cbe9ae49945f17087a6bc"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 18322,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/52694116514/job/163077669790",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "mixed",
+        "names": [
+          "WaveLib.Sampling.sampleTime_step",
+          "WaveLib.Sampling.sampleTime_strictMono",
+          "WaveLib.Sampling.secondsToIndex_bounds",
+          "WaveLib.Sampling.delay_comp",
+          "WaveLib.Sampling.decimate_comp",
+          "WaveLib.Sampling.decimate_zeroStuff",
+          "WaveLib.Sampling.zeroStuff_decimate_iff",
+          "WaveLib.Sampling.finiteSample_add",
+          "WaveLib.Sampling.finiteSample_zeroExtend",
+          "WaveLib.Sampling.zeroExtend_outside",
+          "WaveLib.Sampling.difference_sum",
+          "WaveLib.Sampling.cumulative_step",
+          "WaveLib.Sampling.linearHold_bounds",
+          "WaveLib.Sampling.phaseOf",
+          "WaveLib.Sampling.phaseOf_index",
+          "WaveLib.Sampling.phase_reassemble",
+          "WaveLib.Sampling.polyphaseEquiv",
+          "WaveLib.Sampling.PhaseData",
+          "WaveLib.Sampling.phaseRadius",
+          "WaveLib.Sampling.phaseDecoder",
+          "WaveLib.Sampling.phaseDecoder_bound",
+          "WaveLib.Sampling.phase_pulse",
+          "WaveLib.Sampling.phase_minimax_iff",
+          "WaveLib.Sampling.phase_lossless_iff"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.Sampling.sampleTime_step": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.sampleTime_strictMono": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.secondsToIndex_bounds": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.delay_comp": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.decimate_comp": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.decimate_zeroStuff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.zeroStuff_decimate_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.finiteSample_add": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.finiteSample_zeroExtend": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.zeroExtend_outside": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.difference_sum": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.cumulative_step": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.linearHold_bounds": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.phaseOf": [],
+          "WaveLib.Sampling.phaseOf_index": [
+            "propext"
+          ],
+          "WaveLib.Sampling.phase_reassemble": [
+            "propext"
+          ],
+          "WaveLib.Sampling.polyphaseEquiv": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.PhaseData": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.phaseRadius": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.phaseDecoder": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.phaseDecoder_bound": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.phase_pulse": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.phase_minimax_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Sampling.phase_lossless_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "replay": "Per-module leanchecker --verbose and fresh replay of the complete WaveLib export, both exit 0"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/ab12580e87ef42f96195b6b9980cc3275d4d4539/WaveLib/Seed/Multirate.lean"
+    },
+    {
+      "module": "WaveLib.Seed.EnergyBounds",
+      "source": "WaveLib/Seed/EnergyBounds.lean",
+      "sourceBlob": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+      "proofCommit": "ab12580e87ef42f96195b6b9980cc3275d4d4539",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a",
+        "WaveLib/Seed/Metrics.lean": "f8cfd4939b754a71d2305fccc2ed383339dd0a26"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 18322,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/52694116514/job/163077669790",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "theorem",
+        "names": [
+          "WaveLib.Metrics.sampleL1_add_le",
+          "WaveLib.Metrics.sampleEnergy_nonneg",
+          "WaveLib.Metrics.sampleEnergy_eq_zero_iff",
+          "WaveLib.Metrics.sampleEnergy_scale",
+          "WaveLib.Metrics.meanSquare_scale",
+          "WaveLib.Metrics.meanSquare_nonneg",
+          "WaveLib.Metrics.rmsAmplitude_nonneg",
+          "WaveLib.Metrics.rmsAmplitude_sq",
+          "WaveLib.Metrics.ceilingPeak_le_nat_iff",
+          "WaveLib.Metrics.peakWithin_ceilingPeak",
+          "WaveLib.Metrics.ceilingPeak_zero",
+          "WaveLib.Metrics.ceilingPeak_empty",
+          "WaveLib.Metrics.ceilingPeak_of_max",
+          "WaveLib.Metrics.ceilingPeak_gap",
+          "WaveLib.Metrics.signedMean_translate",
+          "WaveLib.Metrics.sum_eq_mul_signedMean",
+          "WaveLib.Metrics.sampleEnergy_sub_const",
+          "WaveLib.Metrics.centeredEnergy_decomp",
+          "WaveLib.Metrics.offset_loss",
+          "WaveLib.Metrics.optimal_offset_iff",
+          "WaveLib.Metrics.meanSquaredError_symm",
+          "WaveLib.Metrics.meanSquaredError_eq_zero_iff",
+          "WaveLib.Metrics.peakWithin.energy_le",
+          "WaveLib.Metrics.peakWithin.energy_eq_iff",
+          "WaveLib.Metrics.crossInner_sq_le",
+          "WaveLib.Metrics.weighted_gain_loss",
+          "WaveLib.Metrics.optimal_gain_iff",
+          "WaveLib.Metrics.crossInner_sq_eq_iff",
+          "WaveLib.Metrics.EnergyRegression.empty",
+          "WaveLib.Metrics.EnergyRegression.signed_pair",
+          "WaveLib.Metrics.EnergyRegression.constant_trace",
+          "WaveLib.Metrics.EnergyRegression.rounded_peaks",
+          "WaveLib.Metrics.EnergyRegression.template_cases"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.Metrics.sampleL1_add_le": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.sampleEnergy_nonneg": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.sampleEnergy_eq_zero_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.sampleEnergy_scale": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.meanSquare_scale": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.meanSquare_nonneg": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.rmsAmplitude_nonneg": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.rmsAmplitude_sq": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.ceilingPeak_le_nat_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.peakWithin_ceilingPeak": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.ceilingPeak_zero": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.ceilingPeak_empty": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.ceilingPeak_of_max": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.ceilingPeak_gap": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.signedMean_translate": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.sum_eq_mul_signedMean": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.sampleEnergy_sub_const": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.centeredEnergy_decomp": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.offset_loss": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.optimal_offset_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.meanSquaredError_symm": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.meanSquaredError_eq_zero_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.peakWithin.energy_le": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.peakWithin.energy_eq_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.crossInner_sq_le": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.weighted_gain_loss": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.optimal_gain_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.crossInner_sq_eq_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.EnergyRegression.empty": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.EnergyRegression.signed_pair": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.EnergyRegression.constant_trace": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.EnergyRegression.rounded_peaks": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.EnergyRegression.template_cases": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "replay": "Per-module leanchecker --verbose and fresh replay of the complete WaveLib export, both exit 0"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/ab12580e87ef42f96195b6b9980cc3275d4d4539/WaveLib/Seed/EnergyBounds.lean"
+    },
+    {
+      "module": "WaveLib.Seed.WindowBounds",
+      "source": "WaveLib/Seed/WindowBounds.lean",
+      "sourceBlob": "1f95e7e9185c8803501b738e1a0c6153063be0b6",
+      "proofCommit": "80dc9b7df443a43521aa71d8134ba05f02357bc0",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a",
+        "WaveLib/Seed/Spectrum.lean": "73936da88c4964fb23eb4bcaeb0ad47d30e9a422",
+        "WaveLib/Seed/Frequency.lean": "80089defc927a3dd9d448a3639c2208720a8ef8b",
+        "WaveLib/Seed/FIR.lean": "55ca8b8da6392a1cad4bbfe3131a600314204c21",
+        "WaveLib/Seed/Sampling.lean": "a5dabf653538bb269b4cbe9ae49945f17087a6bc",
+        "WaveLib/Seed/Metrics.lean": "f8cfd4939b754a71d2305fccc2ed383339dd0a26"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 18332,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/52695644697/job/163082666225",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "theorem",
+        "names": [
+          "WaveLib.Spectrum.coherentGain_const",
+          "WaveLib.Spectrum.rectWindow_gain",
+          "WaveLib.Spectrum.rectWindow_boundary",
+          "WaveLib.Spectrum.hannWindow_range",
+          "WaveLib.Spectrum.hannWindow_first",
+          "WaveLib.Spectrum.hannWindow_last",
+          "WaveLib.Spectrum.hannWindow_two",
+          "WaveLib.Spectrum.hannWindow_three_center",
+          "WaveLib.Spectrum.hammingWindow_affine",
+          "WaveLib.Spectrum.hammingWindow_range",
+          "WaveLib.Spectrum.hammingWindow_three",
+          "WaveLib.Spectrum.applyWindow_loss",
+          "WaveLib.Spectrum.applyWindow_energy_le",
+          "WaveLib.Spectrum.applyWindow_boundary",
+          "WaveLib.Spectrum.applyWindow_contraction_iff",
+          "WaveLib.Spectrum.coherentGain_normalize",
+          "WaveLib.Spectrum.coherentGain_normalize_rect",
+          "WaveLib.Spectrum.coherentGain_zero",
+          "WaveLib.Spectrum.windowEnergyGap",
+          "WaveLib.Spectrum.coherentGain_sq_le",
+          "WaveLib.Spectrum.windowEnergyGain_eq_iff",
+          "WaveLib.Spectrum.windowEnergyGain_const",
+          "WaveLib.Spectrum.signed_window"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.Spectrum.coherentGain_const": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.rectWindow_gain": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.rectWindow_boundary": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.hannWindow_range": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.hannWindow_first": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.hannWindow_last": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.hannWindow_two": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.hannWindow_three_center": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.hammingWindow_affine": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.hammingWindow_range": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.hammingWindow_three": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.applyWindow_loss": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.applyWindow_energy_le": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.applyWindow_boundary": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.applyWindow_contraction_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.coherentGain_normalize": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.coherentGain_normalize_rect": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.coherentGain_zero": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.windowEnergyGap": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.coherentGain_sq_le": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.windowEnergyGain_eq_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.windowEnergyGain_const": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.signed_window": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "replay": "Per-module leanchecker --verbose and fresh replay of the complete WaveLib export, both exit 0"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/80dc9b7df443a43521aa71d8134ba05f02357bc0/WaveLib/Seed/WindowBounds.lean"
+    },
+    {
+      "module": "WaveLib.Seed.AffineRecovery",
+      "source": "WaveLib/Seed/AffineRecovery.lean",
+      "sourceBlob": "88f6729b62a7ae0718ff3d630a8dcd063af1ab23",
+      "proofCommit": "80dc9b7df443a43521aa71d8134ba05f02357bc0",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a",
+        "WaveLib/Seed/EnergyBounds.lean": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+        "WaveLib/Seed/Metrics.lean": "f8cfd4939b754a71d2305fccc2ed383339dd0a26"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 18332,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/52695644697/job/163082666225",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "mixed",
+        "names": [
+          "WaveLib.Metrics.Affine.center",
+          "WaveLib.Metrics.Affine.gain",
+          "WaveLib.Metrics.Affine.offset",
+          "WaveLib.Metrics.Affine.loss",
+          "WaveLib.Metrics.Affine.Best",
+          "WaveLib.Metrics.Affine.center_energy",
+          "WaveLib.Metrics.Affine.centered_nonneg",
+          "WaveLib.Metrics.Affine.singular_iff",
+          "WaveLib.Metrics.Affine.mean_residual",
+          "WaveLib.Metrics.Affine.loss_split",
+          "WaveLib.Metrics.Affine.gain_penalty",
+          "WaveLib.Metrics.Affine.loss_identity",
+          "WaveLib.Metrics.Affine.fit_best",
+          "WaveLib.Metrics.Affine.best_iff",
+          "WaveLib.Metrics.Affine.observe",
+          "WaveLib.Metrics.Affine.observe_loss",
+          "WaveLib.Metrics.Affine.gain_bound",
+          "WaveLib.Metrics.Affine.exact_gain",
+          "WaveLib.Metrics.Affine.gain_radius",
+          "WaveLib.Metrics.Affine.hide_gain",
+          "WaveLib.Metrics.Affine.Guaranteed",
+          "WaveLib.Metrics.Affine.zero_trace_test",
+          "WaveLib.Metrics.Affine.minimax_iff",
+          "WaveLib.Metrics.Affine.energy_minimax_iff",
+          "WaveLib.Metrics.Affine.design_ceiling",
+          "WaveLib.Metrics.Affine.constant_obstruction",
+          "WaveLib.Metrics.Affine.balanced_pair"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.Metrics.Affine.center": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.gain": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.offset": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.loss": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.Best": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.center_energy": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.centered_nonneg": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.singular_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.mean_residual": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.loss_split": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.gain_penalty": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.loss_identity": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.fit_best": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.best_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.observe": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.observe_loss": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.gain_bound": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.exact_gain": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.gain_radius": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.hide_gain": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.Guaranteed": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.zero_trace_test": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.minimax_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.energy_minimax_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.design_ceiling": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.constant_obstruction": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Metrics.Affine.balanced_pair": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "replay": "Per-module leanchecker --verbose and fresh replay of the complete WaveLib export, both exit 0"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/80dc9b7df443a43521aa71d8134ba05f02357bc0/WaveLib/Seed/AffineRecovery.lean"
+    },
+    {
+      "module": "WaveLib.Seed.SpectralRecovery",
+      "source": "WaveLib/Seed/SpectralRecovery.lean",
+      "sourceBlob": "bfaadc4377473dd7001915879233c890466b31b6",
+      "proofCommit": "80dc9b7df443a43521aa71d8134ba05f02357bc0",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a",
+        "WaveLib/Seed/SpectralBounds.lean": "0821879a61eb0a5835c4b6e8f763448b710e8d2e",
+        "WaveLib/Seed/NativeFourier.lean": "48b774666aa874b75db95590d79ffe3dd6bde775",
+        "WaveLib/Seed/Spectrum.lean": "73936da88c4964fb23eb4bcaeb0ad47d30e9a422",
+        "WaveLib/Seed/Frequency.lean": "80089defc927a3dd9d448a3639c2208720a8ef8b",
+        "WaveLib/Seed/FIR.lean": "55ca8b8da6392a1cad4bbfe3131a600314204c21",
+        "WaveLib/Seed/Sampling.lean": "a5dabf653538bb269b4cbe9ae49945f17087a6bc",
+        "WaveLib/Seed/Metrics.lean": "f8cfd4939b754a71d2305fccc2ed383339dd0a26"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 18332,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/52695644697/job/163082666225",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "mixed",
+        "names": [
+          "WaveLib.Spectrum.Recovery.loss",
+          "WaveLib.Spectrum.Recovery.loss_nonneg",
+          "WaveLib.Spectrum.Recovery.loss_eq_zero_iff",
+          "WaveLib.Spectrum.Recovery.loss_parseval",
+          "WaveLib.Spectrum.Recovery.project",
+          "WaveLib.Spectrum.Recovery.project_bin",
+          "WaveLib.Spectrum.Recovery.projection_error",
+          "WaveLib.Spectrum.Recovery.projection_split",
+          "WaveLib.Spectrum.Recovery.projection_unique",
+          "WaveLib.Spectrum.Recovery.radius",
+          "WaveLib.Spectrum.Recovery.risk",
+          "WaveLib.Spectrum.Recovery.Admissible",
+          "WaveLib.Spectrum.Recovery.Observes",
+          "WaveLib.Spectrum.Recovery.decode",
+          "WaveLib.Spectrum.Recovery.decode_congr",
+          "WaveLib.Spectrum.Recovery.decode_bin",
+          "WaveLib.Spectrum.Recovery.decode_le",
+          "WaveLib.Spectrum.Recovery.extremal",
+          "WaveLib.Spectrum.Recovery.extremal_feasible",
+          "WaveLib.Spectrum.Recovery.pair_identity",
+          "WaveLib.Spectrum.Recovery.unavoidable",
+          "WaveLib.Spectrum.Recovery.fixed_iff"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.Spectrum.Recovery.loss": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.loss_nonneg": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.loss_eq_zero_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.loss_parseval": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.project": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.project_bin": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.projection_error": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.projection_split": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.projection_unique": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.radius": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.risk": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Admissible": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Observes": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.decode": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.decode_congr": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.decode_bin": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.decode_le": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.extremal": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.extremal_feasible": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.pair_identity": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.unavoidable": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.fixed_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "replay": "Per-module leanchecker --verbose and fresh replay of the complete WaveLib export, both exit 0"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/80dc9b7df443a43521aa71d8134ba05f02357bc0/WaveLib/Seed/SpectralRecovery.lean"
+    },
+    {
+      "module": "WaveLib.Seed.AdaptiveRecovery",
+      "source": "WaveLib/Seed/AdaptiveRecovery.lean",
+      "sourceBlob": "cc8186e3a60a84d7f3a3ee6e2b75907a3006ac36",
+      "proofCommit": "80dc9b7df443a43521aa71d8134ba05f02357bc0",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a",
+        "WaveLib/Seed/SpectralRecovery.lean": "bfaadc4377473dd7001915879233c890466b31b6",
+        "WaveLib/Seed/SpectralBounds.lean": "0821879a61eb0a5835c4b6e8f763448b710e8d2e",
+        "WaveLib/Seed/NativeFourier.lean": "48b774666aa874b75db95590d79ffe3dd6bde775",
+        "WaveLib/Seed/Spectrum.lean": "73936da88c4964fb23eb4bcaeb0ad47d30e9a422",
+        "WaveLib/Seed/Frequency.lean": "80089defc927a3dd9d448a3639c2208720a8ef8b",
+        "WaveLib/Seed/FIR.lean": "55ca8b8da6392a1cad4bbfe3131a600314204c21",
+        "WaveLib/Seed/Sampling.lean": "a5dabf653538bb269b4cbe9ae49945f17087a6bc",
+        "WaveLib/Seed/Metrics.lean": "f8cfd4939b754a71d2305fccc2ed383339dd0a26"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 18332,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/52695644697/job/163082666225",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "mixed",
+        "names": [
+          "WaveLib.Spectrum.Recovery.Policy",
+          "WaveLib.Spectrum.Recovery.Runs",
+          "WaveLib.Spectrum.Recovery.can_run",
+          "WaveLib.Spectrum.Recovery.zero_path",
+          "WaveLib.Spectrum.Recovery.batch",
+          "WaveLib.Spectrum.Recovery.batch_spec",
+          "WaveLib.Spectrum.Recovery.Guarantees",
+          "WaveLib.Spectrum.Recovery.adaptive_iff",
+          "WaveLib.Spectrum.Recovery.saving",
+          "WaveLib.Spectrum.Recovery.threshold_optimal",
+          "WaveLib.Spectrum.Recovery.optimal_iff",
+          "WaveLib.Spectrum.Recovery.three_bins",
+          "WaveLib.Spectrum.Recovery.largest_bin_fails"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.Spectrum.Recovery.Policy": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Runs": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.can_run": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.zero_path": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.batch": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.batch_spec": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Guarantees": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.adaptive_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.saving": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.threshold_optimal": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.optimal_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.three_bins": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.largest_bin_fails": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "replay": "Per-module leanchecker --verbose and fresh replay of the complete WaveLib export, both exit 0"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/80dc9b7df443a43521aa71d8134ba05f02357bc0/WaveLib/Seed/AdaptiveRecovery.lean"
+    },
+    {
+      "module": "WaveLib.Seed.AddressedRecovery",
+      "source": "WaveLib/Seed/AddressedRecovery.lean",
+      "sourceBlob": "5bc901fc3a2ab8a5c9b9af0cf62266247e836477",
+      "proofCommit": "80dc9b7df443a43521aa71d8134ba05f02357bc0",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a",
+        "WaveLib/Seed/AdaptiveRecovery.lean": "cc8186e3a60a84d7f3a3ee6e2b75907a3006ac36",
+        "WaveLib/Seed/SpectralRecovery.lean": "bfaadc4377473dd7001915879233c890466b31b6",
+        "WaveLib/Seed/SpectralBounds.lean": "0821879a61eb0a5835c4b6e8f763448b710e8d2e",
+        "WaveLib/Seed/NativeFourier.lean": "48b774666aa874b75db95590d79ffe3dd6bde775",
+        "WaveLib/Seed/Spectrum.lean": "73936da88c4964fb23eb4bcaeb0ad47d30e9a422",
+        "WaveLib/Seed/Frequency.lean": "80089defc927a3dd9d448a3639c2208720a8ef8b",
+        "WaveLib/Seed/FIR.lean": "55ca8b8da6392a1cad4bbfe3131a600314204c21",
+        "WaveLib/Seed/Sampling.lean": "a5dabf653538bb269b4cbe9ae49945f17087a6bc",
+        "WaveLib/Seed/Metrics.lean": "f8cfd4939b754a71d2305fccc2ed383339dd0a26"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 18332,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/52695644697/job/163082666225",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "mixed",
+        "names": [
+          "WaveLib.Spectrum.Recovery.Addressed.packet",
+          "WaveLib.Spectrum.Recovery.Addressed.header",
+          "WaveLib.Spectrum.Recovery.Addressed.payload",
+          "WaveLib.Spectrum.Recovery.Addressed.read_payload",
+          "WaveLib.Spectrum.Recovery.Addressed.trace",
+          "WaveLib.Spectrum.Recovery.Addressed.spectrum",
+          "WaveLib.Spectrum.Recovery.Addressed.address",
+          "WaveLib.Spectrum.Recovery.Addressed.address_correct",
+          "WaveLib.Spectrum.Recovery.Addressed.interrogate",
+          "WaveLib.Spectrum.Recovery.Addressed.adaptive_exact",
+          "WaveLib.Spectrum.Recovery.Addressed.Fixed",
+          "WaveLib.Spectrum.Recovery.Addressed.slots",
+          "WaveLib.Spectrum.Recovery.Addressed.slots_card",
+          "WaveLib.Spectrum.Recovery.Addressed.missing",
+          "WaveLib.Spectrum.Recovery.Addressed.missed_equal",
+          "WaveLib.Spectrum.Recovery.Addressed.unit_separation",
+          "WaveLib.Spectrum.Recovery.Addressed.fixed_lower",
+          "WaveLib.Spectrum.Recovery.Addressed.header_error",
+          "WaveLib.Spectrum.Recovery.Addressed.fixed_iff",
+          "WaveLib.Spectrum.Recovery.Addressed.unpack",
+          "WaveLib.Spectrum.Recovery.Addressed.unpack_correct",
+          "WaveLib.Spectrum.Recovery.Addressed.fixed_exact_iff"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.Spectrum.Recovery.Addressed.packet": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.header": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.payload": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.read_payload": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.trace": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.spectrum": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.address": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.address_correct": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.interrogate": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.adaptive_exact": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.Fixed": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.slots": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.slots_card": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.missing": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.missed_equal": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.unit_separation": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.fixed_lower": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.header_error": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.fixed_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.unpack": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.unpack_correct": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.Recovery.Addressed.fixed_exact_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "replay": "Per-module leanchecker --verbose and fresh replay of the complete WaveLib export, both exit 0"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/80dc9b7df443a43521aa71d8134ba05f02357bc0/WaveLib/Seed/AddressedRecovery.lean"
     }
   ]
 }

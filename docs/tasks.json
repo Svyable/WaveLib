@@ -17,7 +17,15 @@
       ],
       "dependencies": [],
       "difficulty": "starter",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Sampling.sampleTime_step",
+        "module": "WaveLib.Seed.Multirate",
+        "auditNames": [
+          "WaveLib.Sampling.sampleTime_step",
+          "WaveLib.Sampling.sampleTime_strictMono"
+        ]
+      }
     },
     {
       "id": "W002",
@@ -36,7 +44,14 @@
         "W001"
       ],
       "difficulty": "intermediate",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Sampling.secondsToIndex_bounds",
+        "module": "WaveLib.Seed.Multirate",
+        "auditNames": [
+          "WaveLib.Sampling.secondsToIndex_bounds"
+        ]
+      }
     },
     {
       "id": "W003",
@@ -53,7 +68,14 @@
       ],
       "dependencies": [],
       "difficulty": "starter",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Sampling.delay_comp",
+        "module": "WaveLib.Seed.Multirate",
+        "auditNames": [
+          "WaveLib.Sampling.delay_comp"
+        ]
+      }
     },
     {
       "id": "W004",
@@ -70,7 +92,14 @@
       ],
       "dependencies": [],
       "difficulty": "starter",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Sampling.decimate_comp",
+        "module": "WaveLib.Seed.Multirate",
+        "auditNames": [
+          "WaveLib.Sampling.decimate_comp"
+        ]
+      }
     },
     {
       "id": "W005",
@@ -89,7 +118,14 @@
         "W004"
       ],
       "difficulty": "intermediate",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Sampling.decimate_zeroStuff",
+        "module": "WaveLib.Seed.Multirate",
+        "auditNames": [
+          "WaveLib.Sampling.decimate_zeroStuff"
+        ]
+      }
     },
     {
       "id": "W006",
@@ -106,7 +142,14 @@
       ],
       "dependencies": [],
       "difficulty": "starter",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Sampling.finiteSample_add",
+        "module": "WaveLib.Seed.Multirate",
+        "auditNames": [
+          "WaveLib.Sampling.finiteSample_add"
+        ]
+      }
     },
     {
       "id": "W007",
@@ -125,7 +168,15 @@
         "W006"
       ],
       "difficulty": "starter",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Sampling.finiteSample_zeroExtend",
+        "module": "WaveLib.Seed.Multirate",
+        "auditNames": [
+          "WaveLib.Sampling.finiteSample_zeroExtend",
+          "WaveLib.Sampling.zeroExtend_outside"
+        ]
+      }
     },
     {
       "id": "W008",
@@ -142,7 +193,14 @@
       ],
       "dependencies": [],
       "difficulty": "intermediate",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Sampling.difference_sum",
+        "module": "WaveLib.Seed.Multirate",
+        "auditNames": [
+          "WaveLib.Sampling.difference_sum"
+        ]
+      }
     },
     {
       "id": "W009",
@@ -159,7 +217,14 @@
       ],
       "dependencies": [],
       "difficulty": "starter",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Sampling.cumulative_step",
+        "module": "WaveLib.Seed.Multirate",
+        "auditNames": [
+          "WaveLib.Sampling.cumulative_step"
+        ]
+      }
     },
     {
       "id": "W010",
@@ -176,7 +241,14 @@
       ],
       "dependencies": [],
       "difficulty": "starter",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Sampling.linearHold_bounds",
+        "module": "WaveLib.Seed.Multirate",
+        "auditNames": [
+          "WaveLib.Sampling.linearHold_bounds"
+        ]
+      }
     },
     {
       "id": "W011",
@@ -374,7 +446,14 @@
       ],
       "dependencies": [],
       "difficulty": "intermediate",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Metrics.sampleL1_add_le",
+        "module": "WaveLib.Seed.EnergyBounds",
+        "auditNames": [
+          "WaveLib.Metrics.sampleL1_add_le"
+        ]
+      }
     },
     {
       "id": "W022",
@@ -391,7 +470,15 @@
       ],
       "dependencies": [],
       "difficulty": "intermediate",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Metrics.sampleEnergy_eq_zero_iff",
+        "module": "WaveLib.Seed.EnergyBounds",
+        "auditNames": [
+          "WaveLib.Metrics.sampleEnergy_eq_zero_iff",
+          "WaveLib.Metrics.sampleEnergy_nonneg"
+        ]
+      }
     },
     {
       "id": "W023",
@@ -410,7 +497,14 @@
         "W022"
       ],
       "difficulty": "starter",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Metrics.meanSquare_scale",
+        "module": "WaveLib.Seed.EnergyBounds",
+        "auditNames": [
+          "WaveLib.Metrics.meanSquare_scale"
+        ]
+      }
     },
     {
       "id": "W024",
@@ -429,7 +523,16 @@
         "W023"
       ],
       "difficulty": "intermediate",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Metrics.rmsAmplitude_sq",
+        "module": "WaveLib.Seed.EnergyBounds",
+        "auditNames": [
+          "WaveLib.Metrics.rmsAmplitude_sq",
+          "WaveLib.Metrics.meanSquare_nonneg",
+          "WaveLib.Metrics.rmsAmplitude_nonneg"
+        ]
+      }
     },
     {
       "id": "W025",
@@ -446,7 +549,17 @@
       ],
       "dependencies": [],
       "difficulty": "intermediate",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Metrics.ceilingPeak_gap",
+        "module": "WaveLib.Seed.EnergyBounds",
+        "auditNames": [
+          "WaveLib.Metrics.ceilingPeak_gap",
+          "WaveLib.Metrics.peakWithin_ceilingPeak",
+          "WaveLib.Metrics.ceilingPeak_zero",
+          "WaveLib.Metrics.ceilingPeak_empty"
+        ]
+      }
     },
     {
       "id": "W026",
@@ -463,7 +576,14 @@
       ],
       "dependencies": [],
       "difficulty": "intermediate",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Metrics.signedMean_translate",
+        "module": "WaveLib.Seed.EnergyBounds",
+        "auditNames": [
+          "WaveLib.Metrics.signedMean_translate"
+        ]
+      }
     },
     {
       "id": "W027",
@@ -483,7 +603,14 @@
         "W026"
       ],
       "difficulty": "intermediate",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Metrics.centeredEnergy_decomp",
+        "module": "WaveLib.Seed.EnergyBounds",
+        "auditNames": [
+          "WaveLib.Metrics.centeredEnergy_decomp"
+        ]
+      }
     },
     {
       "id": "W028",
@@ -502,7 +629,15 @@
         "W023"
       ],
       "difficulty": "intermediate",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Metrics.meanSquaredError_eq_zero_iff",
+        "module": "WaveLib.Seed.EnergyBounds",
+        "auditNames": [
+          "WaveLib.Metrics.meanSquaredError_eq_zero_iff",
+          "WaveLib.Metrics.meanSquaredError_symm"
+        ]
+      }
     },
     {
       "id": "W029",
@@ -521,7 +656,14 @@
         "W022"
       ],
       "difficulty": "intermediate",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Metrics.peakWithin.energy_le",
+        "module": "WaveLib.Seed.EnergyBounds",
+        "auditNames": [
+          "WaveLib.Metrics.peakWithin.energy_le"
+        ]
+      }
     },
     {
       "id": "W030",
@@ -540,7 +682,14 @@
         "W022"
       ],
       "difficulty": "advanced",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Metrics.crossInner_sq_le",
+        "module": "WaveLib.Seed.EnergyBounds",
+        "auditNames": [
+          "WaveLib.Metrics.crossInner_sq_le"
+        ]
+      }
     },
     {
       "id": "W031",
@@ -992,7 +1141,15 @@
       ],
       "dependencies": [],
       "difficulty": "intermediate",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Frequency.phasor_norm",
+        "module": "WaveLib.Seed.SpectralBounds",
+        "auditNames": [
+          "WaveLib.Frequency.phasor_norm",
+          "WaveLib.Frequency.phasor_add"
+        ]
+      }
     },
     {
       "id": "W056",
@@ -1102,7 +1259,14 @@
       ],
       "dependencies": [],
       "difficulty": "starter",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Spectrum.rectWindow_gain",
+        "module": "WaveLib.Seed.WindowBounds",
+        "auditNames": [
+          "WaveLib.Spectrum.rectWindow_gain"
+        ]
+      }
     },
     {
       "id": "W062",
@@ -1119,7 +1283,16 @@
       ],
       "dependencies": [],
       "difficulty": "intermediate",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Spectrum.hannWindow_range",
+        "module": "WaveLib.Seed.WindowBounds",
+        "auditNames": [
+          "WaveLib.Spectrum.hannWindow_range",
+          "WaveLib.Spectrum.hannWindow_first",
+          "WaveLib.Spectrum.hannWindow_last"
+        ]
+      }
     },
     {
       "id": "W063",
@@ -1136,7 +1309,14 @@
       ],
       "dependencies": [],
       "difficulty": "intermediate",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Spectrum.hammingWindow_range",
+        "module": "WaveLib.Seed.WindowBounds",
+        "auditNames": [
+          "WaveLib.Spectrum.hammingWindow_range"
+        ]
+      }
     },
     {
       "id": "W064",
@@ -1155,7 +1335,14 @@
         "W022"
       ],
       "difficulty": "intermediate",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Spectrum.applyWindow_energy_le",
+        "module": "WaveLib.Seed.WindowBounds",
+        "auditNames": [
+          "WaveLib.Spectrum.applyWindow_energy_le"
+        ]
+      }
     },
     {
       "id": "W065",
@@ -1172,7 +1359,14 @@
       ],
       "dependencies": [],
       "difficulty": "intermediate",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Spectrum.coherentGain_normalize",
+        "module": "WaveLib.Seed.WindowBounds",
+        "auditNames": [
+          "WaveLib.Spectrum.coherentGain_normalize"
+        ]
+      }
     },
     {
       "id": "W066",
@@ -1191,7 +1385,14 @@
         "W065"
       ],
       "difficulty": "intermediate",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Spectrum.coherentGain_sq_le",
+        "module": "WaveLib.Seed.WindowBounds",
+        "auditNames": [
+          "WaveLib.Spectrum.coherentGain_sq_le"
+        ]
+      }
     },
     {
       "id": "W067",
@@ -1210,7 +1411,14 @@
         "W055"
       ],
       "difficulty": "intermediate",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Spectrum.dftBin_linear",
+        "module": "WaveLib.Seed.SpectralBounds",
+        "auditNames": [
+          "WaveLib.Spectrum.dftBin_linear"
+        ]
+      }
     },
     {
       "id": "W068",
@@ -1264,7 +1472,15 @@
       ],
       "dependencies": [],
       "difficulty": "starter",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Spectrum.binEnergy_mul",
+        "module": "WaveLib.Seed.SpectralBounds",
+        "auditNames": [
+          "WaveLib.Spectrum.binEnergy_mul",
+          "WaveLib.Spectrum.binEnergy_nonneg"
+        ]
+      }
     },
     {
       "id": "W070",
@@ -1283,7 +1499,14 @@
         "W069"
       ],
       "difficulty": "advanced",
-      "status": "open"
+      "status": "open",
+      "solution": {
+        "declaration": "WaveLib.Spectrum.spectralCentroid_bounds",
+        "module": "WaveLib.Seed.SpectralBounds",
+        "auditNames": [
+          "WaveLib.Spectrum.spectralCentroid_bounds"
+        ]
+      }
     },
     {
       "id": "W071",

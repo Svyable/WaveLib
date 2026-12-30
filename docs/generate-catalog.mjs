@@ -80,7 +80,7 @@ export async function generateCatalog({root=process.cwd(),head="unknown"}={}){
       const audit=match&&receipt.audit?.names?.includes(d.name);
       const display = match ? (meta[d.name]??{title:d.name,family:"Unclassified"}) : {title:d.name,family:meta[d.name]?.family??"Unclassified"};
       declarations.push({...d,...display,
-        status:match?(audit?(d.kind==="def"||d.kind==="abbrev"?"definition-audit":"named-audit"):"module-replay"):"source-only",
+        status:match?(audit?(d.kind!=="theorem"&&d.kind!=="lemma"?"definition-audit":"named-audit"):"module-replay"):"source-only",
         sourceBlob:currentHash,currentUrl:"https://github.com/Svyable/WaveLib/blob/"+head+"/"+source+"#L"+d.line,
         evidence:match?{...receipt,line:d.line,namedAudit:Boolean(audit)}:null,
         staleReceipt:!match&&receipt?{proofCommit:receipt.proofCommit,run:receipt.build.run}:null});
