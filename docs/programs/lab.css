@@ -1,0 +1,70 @@
+/* SPDX-License-Identifier: 0BSD */
+:root {
+  --mint:#7af0cf; --violet:#b9a4ff; --orange:#ffbf89;
+  --muted:#a8b6c5; --line:#304051;
+  font-family:system-ui,sans-serif; background:#0d1117; color:#edf3fb;
+  font-variant-numeric:tabular-nums; color-scheme:dark;
+}
+* {box-sizing:border-box}
+body {margin:0 auto; padding:0 24px; max-width:1110px}
+header, footer, aside {display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap}
+header {border-bottom:1px solid var(--line); min-height:76px}
+.brand {font-size:22px; font-weight:800; color:white; letter-spacing:-.6px; text-decoration:none}
+.brand img {margin-right:9px}
+.brand span, .kicker, output, .a {color:var(--mint)}
+.b {color:var(--violet)}
+.warn {color:var(--orange)}
+a {display:inline-flex; align-items:center; min-height:44px; text-underline-offset:.2em; color:var(--mint); font-size:14px}
+a:hover {color:white}
+a:focus-visible, input:focus-visible, button:focus-visible, select:focus-visible {outline:2px solid white; outline-offset:3px}
+.kicker {margin:42px 0 8px; font-size:12px; font-weight:750; letter-spacing:.13em}
+h1,h2,h3,p {margin:0}
+h1 {font-size:clamp(32px,5.3vw,55px); line-height:1.07; letter-spacing:-.055em}
+nav {display:flex; flex-wrap:wrap; gap:6px; margin:28px 0 32px}
+nav a {padding:8px 15px; border:1px solid var(--line); border-radius:8px; text-decoration:none; font-weight:650; color:#c0cdd9}
+nav a[aria-current] {color:#0c2221; background:var(--mint); border-color:var(--mint)}
+h2 {font-size:clamp(21px,3vw,27px); letter-spacing:-.035em}
+p {line-height:1.6; color:var(--muted)}
+.intro p {max-width:850px; margin:6px 0 20px}
+.panel {border:1px solid var(--line); border-radius:16px; display:grid; grid-template-columns:minmax(0,1fr) minmax(268px,31%); overflow:hidden; background:#121a23}
+.picture {padding:20px 24px 10px; background:linear-gradient(150deg,#172632,#111824); display:grid; align-content:center; min-width:0}
+#legend {display:flex; flex-wrap:wrap; gap:4px 20px; font-size:13px; font-weight:650; min-height:28px}
+svg {display:block; width:100%; font-family:ui-monospace,monospace; fill:#c5d3df; font-size:15px}
+form {border-left:1px solid var(--line); padding:25px; display:flex; flex-direction:column; justify-content:center; gap:19px}
+label,fieldset {font-size:14px; font-weight:600; min-width:0}
+output {float:right}
+input {accent-color:var(--mint); vertical-align:middle}
+input[type=range] {display:block; width:100%; min-height:28px; margin:4px 0 0}
+input[type=checkbox] {width:18px; height:18px; margin-right:8px}
+select,button {font:inherit; color:inherit; min-height:42px; background:#182632; border:1px solid #425569; border-radius:6px; padding:6px 10px; cursor:pointer}
+select {display:block; width:100%; margin-top:8px}
+button {font-size:14px; color:var(--mint)}
+button:hover {border-color:var(--mint)}
+fieldset {border:0; padding:0; margin:0}
+fieldset label {display:flex; align-items:center; min-height:40px}
+#stats {display:grid; grid-column:1/-1; grid-template-columns:repeat(3,minmax(0,1fr)); border-top:1px solid var(--line)}
+#stats div {padding:15px 25px}
+#stats div + div {border-left:1px solid var(--line)}
+#stats span {display:block; color:var(--muted); font-size:12px}
+#stats strong {font-size:clamp(21px,3vw,30px); letter-spacing:-.04em}
+.explain {color:#e4edf6; margin:17px 0 25px; min-height:3em}
+aside {border-left:3px solid var(--violet); padding:0 18px; font-size:15px}
+aside div {flex:1 1 480px}
+aside p {margin-top:4px}
+.scope {font-size:13px; margin:32px 0 16px}
+footer {border-top:1px solid var(--line); padding:10px 0 30px}
+@media(max-width:740px){
+  body {padding:0 16px}
+  header {min-height:64px; gap:4px}
+  .kicker {font-size:10px; margin-top:26px}
+  nav {margin:20px 0; gap:5px}
+  nav a {font-size:13px; padding:6px 9px}
+  .panel {grid-template-columns:100%}
+  .picture {padding:16px 10px 8px}
+  form {padding:16px; gap:12px; border-left:0; border-top:1px solid var(--line)}
+  #stats div {padding:10px 6px}
+  #stats span {min-height:34px}
+  #stats strong {font-size:clamp(15px,4.6vw,24px)}
+  svg {font-size:20px}
+  aside {gap:2px}
+}

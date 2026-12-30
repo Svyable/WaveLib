@@ -1281,5 +1281,573 @@
     "family": "Addressed spectra",
     "title": "Fixed read threshold for addressed spectra",
     "summary": "Exact recovery requires one fixed read per possible payload position. The nonzero position determines the missing header."
+  },
+  "WaveLib.SparseRecovery.Sparse": {
+    "family": "Compressed sensing",
+    "title": "Signals with at most s active coordinates"
+  },
+  "WaveLib.SparseRecovery.Recovers": {
+    "family": "Compressed sensing",
+    "title": "Exact decoding on a sparse class"
+  },
+  "WaveLib.SparseRecovery.Sparse.sub": {
+    "family": "Compressed sensing",
+    "title": "Subtracting signals adds their sparsity budgets"
+  },
+  "WaveLib.SparseRecovery.sparse_difference_iff": {
+    "family": "Compressed sensing",
+    "title": "Every sparse difference has a two-signal decomposition"
+  },
+  "WaveLib.SparseRecovery.recovers_iff_injective": {
+    "family": "Compressed sensing",
+    "title": "Recovery is equivalent to restricted injectivity"
+  },
+  "WaveLib.SparseRecovery.recovers_iff_kernel": {
+    "family": "Compressed sensing",
+    "title": "Kernel test for exact sparse recovery",
+    "summary": "A sensor recovers every s-sparse signal exactly iff its kernel contains no nonzero 2s-sparse vector."
+  },
+  "WaveLib.SparseRecovery.collision_iff": {
+    "family": "Compressed sensing",
+    "title": "Indistinguishable sparse pairs and null vectors"
+  },
+  "WaveLib.SparseRecovery.embed": {
+    "family": "Compressed sensing",
+    "title": "Extend amplitudes by zero outside a support"
+  },
+  "WaveLib.SparseRecovery.embed_injective": {
+    "family": "Compressed sensing",
+    "title": "Zero extension preserves distinct inputs"
+  },
+  "WaveLib.SparseRecovery.support_bound": {
+    "family": "Compressed sensing",
+    "title": "Dimension bound on each support"
+  },
+  "WaveLib.SparseRecovery.measurement_lower_bound": {
+    "family": "Compressed sensing",
+    "title": "Necessary number of linear measurements"
+  },
+  "WaveLib.SparseRecovery.moments": {
+    "family": "Compressed sensing",
+    "title": "Power moments from the zeroth power onward"
+  },
+  "WaveLib.SparseRecovery.moments_vanish": {
+    "family": "Compressed sensing",
+    "title": "Vanishing moments force zero on a small support"
+  },
+  "WaveLib.SparseRecovery.moments_recover_iff": {
+    "family": "Compressed sensing",
+    "title": "Power moments attain the minimum",
+    "summary": "The first min(N, 2s) moments suffice, including zero sparsity and the dense case."
+  },
+  "WaveLib.SparseRecovery.measurement_count_iff": {
+    "family": "Compressed sensing",
+    "title": "Exact sparse measurement threshold",
+    "summary": "A real linear sensor with M outputs can recover every s-sparse signal of length N exactly iff M ≥ min(N, 2s)."
+  },
+  "WaveLib.SparseRecovery.Stable": {
+    "family": "Compressed sensing",
+    "title": "Restricted inverse energy bound"
+  },
+  "WaveLib.SparseRecovery.stable_iff_pairs": {
+    "family": "Compressed sensing",
+    "title": "Pairwise formulation of sparse stability"
+  },
+  "WaveLib.SparseRecovery.Stable.recovers": {
+    "family": "Compressed sensing",
+    "title": "Stable measurements permit exact decoding"
+  },
+  "WaveLib.SparseRecovery.difference_energy": {
+    "family": "Compressed sensing",
+    "title": "Energy separation via a common observation"
+  },
+  "WaveLib.SparseRecovery.stable_iff_noisy_diameter": {
+    "family": "Compressed sensing",
+    "title": "Sharp noisy diameter criterion",
+    "summary": "A restricted inverse energy factor K is equivalent to a 4Kε bound on squared separation for two sparse signals fitting the same measurement within squared error ε."
+  },
+  "WaveLib.SparseRecovery.two_of_three": {
+    "family": "Compressed sensing",
+    "title": "Two readings recover a one-sparse triple"
+  },
+  "WaveLib.SparseRecovery.empty_and_dense": {
+    "family": "Compressed sensing",
+    "title": "Zero sparsity and dense regression cases"
+  },
+  "WaveLib.SparseRecovery.diameter_attained": {
+    "family": "Compressed sensing",
+    "title": "Opposite units attain the diameter factor four"
+  },
+  "WaveLib.Haar.Block": {
+    "family": "Haar wavelets",
+    "title": "Dyadic sample block"
+  },
+  "WaveLib.Haar.Details": {
+    "family": "Haar wavelets",
+    "title": "Multiresolution detail tree"
+  },
+  "WaveLib.Haar.mean": {
+    "family": "Haar wavelets",
+    "title": "Block mean"
+  },
+  "WaveLib.Haar.analyze": {
+    "family": "Haar wavelets",
+    "title": "Haar half-difference analysis"
+  },
+  "WaveLib.Haar.synthesize": {
+    "family": "Haar wavelets",
+    "title": "Reconstruct from a mean and a detail tree"
+  },
+  "WaveLib.Haar.reconstruct": {
+    "family": "Haar wavelets",
+    "title": "Perfect reconstruction at every depth",
+    "summary": "Synthesis recovers every original ordered dyadic block from its mean and analysis tree."
+  },
+  "WaveLib.Haar.realize": {
+    "family": "Haar wavelets",
+    "title": "Every coefficient tree is realizable"
+  },
+  "WaveLib.Haar.mse": {
+    "family": "Haar wavelets",
+    "title": "Mean squared sample error"
+  },
+  "WaveLib.Haar.detailError": {
+    "family": "Haar wavelets",
+    "title": "Scale-weighted squared detail error"
+  },
+  "WaveLib.Haar.parseval": {
+    "family": "Haar wavelets",
+    "title": "Parseval identity for a pair of blocks"
+  },
+  "WaveLib.Haar.energy": {
+    "family": "Haar wavelets",
+    "title": "Mean sample energy"
+  },
+  "WaveLib.Haar.detailEnergy": {
+    "family": "Haar wavelets",
+    "title": "Scale-weighted detail energy"
+  },
+  "WaveLib.Haar.energy_split": {
+    "family": "Haar wavelets",
+    "title": "Coarse and detail energy decomposition"
+  },
+  "WaveLib.Haar.hard": {
+    "family": "Haar wavelets",
+    "title": "Hard threshold with ties dropped"
+  },
+  "WaveLib.Haar.prune": {
+    "family": "Haar wavelets",
+    "title": "Threshold every detail recursively"
+  },
+  "WaveLib.Haar.compress": {
+    "family": "Haar wavelets",
+    "title": "Mean-preserving nonlinear compression"
+  },
+  "WaveLib.Haar.compress_mean": {
+    "family": "Haar wavelets",
+    "title": "Thresholding preserves the mean"
+  },
+  "WaveLib.Haar.compress_details": {
+    "family": "Haar wavelets",
+    "title": "Analysis of a thresholded reconstruction"
+  },
+  "WaveLib.Haar.compress_mse": {
+    "family": "Haar wavelets",
+    "title": "MSE from the pruned detail tree"
+  },
+  "WaveLib.Haar.discarded": {
+    "family": "Haar wavelets",
+    "title": "Retained and discarded detail energy"
+  },
+  "WaveLib.Haar.compress_energy": {
+    "family": "Haar wavelets",
+    "title": "Discarded energy equals reconstruction loss"
+  },
+  "WaveLib.Haar.hard_error": {
+    "family": "Haar wavelets",
+    "title": "Scalar threshold error bound"
+  },
+  "WaveLib.Haar.prune_bound": {
+    "family": "Haar wavelets",
+    "title": "Tree error grows at most linearly with depth"
+  },
+  "WaveLib.Haar.compress_bound": {
+    "family": "Haar wavelets",
+    "title": "Worst-case Haar error bound"
+  },
+  "WaveLib.Haar.saturated": {
+    "family": "Haar wavelets",
+    "title": "Every scale at the threshold"
+  },
+  "WaveLib.Haar.saturated_error": {
+    "family": "Haar wavelets",
+    "title": "Saturation of the tree error bound"
+  },
+  "WaveLib.Haar.compress_sharp": {
+    "family": "Haar wavelets",
+    "title": "Sharp Haar loss at any prescribed mean",
+    "summary": "The maximum mean squared error after dropping details of magnitude at most τ is depth times τ² for nonnegative τ."
+  },
+  "WaveLib.Haar.active": {
+    "family": "Haar wavelets",
+    "title": "Nonzero coefficient indicator"
+  },
+  "WaveLib.Haar.cost": {
+    "family": "Haar wavelets",
+    "title": "Expected active details along a leaf path"
+  },
+  "WaveLib.Haar.hard_optimal": {
+    "family": "Haar wavelets",
+    "title": "Scalar penalized optimum"
+  },
+  "WaveLib.Haar.prune_optimal": {
+    "family": "Haar wavelets",
+    "title": "Weighted optimum over coefficient trees"
+  },
+  "WaveLib.Haar.compress_optimal": {
+    "family": "Haar wavelets",
+    "title": "Optimal penalized Haar reconstruction",
+    "summary": "Hard thresholding minimizes MSE plus τ² times the expected number of active details along a uniform path."
+  },
+  "WaveLib.Haar.tie_pair": {
+    "family": "Haar wavelets",
+    "title": "A two-sample tie is dropped"
+  },
+  "WaveLib.Haar.four_sample_error": {
+    "family": "Haar wavelets",
+    "title": "Four samples attaining MSE eight"
+  },
+  "WaveLib.GraphCompiler.Expr": {
+    "family": "Verified DSP compilation",
+    "title": "Graph expression with scoped sharing"
+  },
+  "WaveLib.GraphCompiler.denote": {
+    "family": "Verified DSP compilation",
+    "title": "Rational graph semantics"
+  },
+  "WaveLib.GraphCompiler.Processor": {
+    "family": "Verified DSP compilation",
+    "title": "Output and register update expressions"
+  },
+  "WaveLib.GraphCompiler.source": {
+    "family": "Verified DSP compilation",
+    "title": "Source evaluation for one sample"
+  },
+  "WaveLib.GraphCompiler.Op": {
+    "family": "Verified DSP compilation",
+    "title": "Stack instruction set"
+  },
+  "WaveLib.GraphCompiler.execute": {
+    "family": "Verified DSP compilation",
+    "title": "Execute with wire and data stacks"
+  },
+  "WaveLib.GraphCompiler.emit": {
+    "family": "Verified DSP compilation",
+    "title": "Emit code before a continuation"
+  },
+  "WaveLib.GraphCompiler.cost": {
+    "family": "Verified DSP compilation",
+    "title": "Instruction count of an expression"
+  },
+  "WaveLib.GraphCompiler.emit_length": {
+    "family": "Verified DSP compilation",
+    "title": "Exact length of emitted code"
+  },
+  "WaveLib.GraphCompiler.emit_correct": {
+    "family": "Verified DSP compilation",
+    "title": "Semantics for arbitrary continuations",
+    "summary": "Generated instructions restore the wire environment and push the expression value before running any continuation."
+  },
+  "WaveLib.GraphCompiler.compile": {
+    "family": "Verified DSP compilation",
+    "title": "Compile a complete processor tick"
+  },
+  "WaveLib.GraphCompiler.compile_length": {
+    "family": "Verified DSP compilation",
+    "title": "Exact compiled instruction count"
+  },
+  "WaveLib.GraphCompiler.checked": {
+    "family": "Verified DSP compilation",
+    "title": "Checked stack calling convention"
+  },
+  "WaveLib.GraphCompiler.checked_compile": {
+    "family": "Verified DSP compilation",
+    "title": "Compilation succeeds and returns the source value"
+  },
+  "WaveLib.GraphCompiler.tick": {
+    "family": "Verified DSP compilation",
+    "title": "Total executable sample step"
+  },
+  "WaveLib.GraphCompiler.tick_compile": {
+    "family": "Verified DSP compilation",
+    "title": "Compiled tick equals source semantics"
+  },
+  "WaveLib.GraphCompiler.render": {
+    "family": "Verified DSP compilation",
+    "title": "Process a block and return the register"
+  },
+  "WaveLib.GraphCompiler.render_compile": {
+    "family": "Verified DSP compilation",
+    "title": "Block compilation correctness",
+    "summary": "Compiled instructions preserve every output sample and the final register on every finite input."
+  },
+  "WaveLib.GraphCompiler.render_append": {
+    "family": "Verified DSP compilation",
+    "title": "Streaming across arbitrary block boundaries"
+  },
+  "WaveLib.GraphCompiler.registerAt": {
+    "family": "Verified DSP compilation",
+    "title": "Register before a sample"
+  },
+  "WaveLib.GraphCompiler.sample": {
+    "family": "Verified DSP compilation",
+    "title": "Emitted sample before register update"
+  },
+  "WaveLib.GraphCompiler.sample_compile": {
+    "family": "Verified DSP compilation",
+    "title": "Stream compilation correctness"
+  },
+  "WaveLib.GraphCompiler.feedback": {
+    "family": "Verified DSP compilation",
+    "title": "One-pole graph with output gain"
+  },
+  "WaveLib.GraphCompiler.feedback_tick": {
+    "family": "Verified DSP compilation",
+    "title": "Compiled one-pole update"
+  },
+  "WaveLib.GraphCompiler.feedback_register": {
+    "family": "Verified DSP compilation",
+    "title": "Executed register equals the recurrence"
+  },
+  "WaveLib.GraphCompiler.feedback_sample": {
+    "family": "Verified DSP compilation",
+    "title": "Executed output equals the scaled recurrence"
+  },
+  "WaveLib.GraphCompiler.feedback_invariant": {
+    "family": "Verified DSP compilation",
+    "title": "Compiled register invariant"
+  },
+  "WaveLib.GraphCompiler.feedback_no_clip": {
+    "family": "Verified DSP compilation",
+    "title": "No clipping in the rational interpreter",
+    "summary": "The one-pole gain condition carries through compilation to exact rational output samples at every index."
+  },
+  "WaveLib.GraphCompiler.sharedDemo": {
+    "family": "Verified DSP compilation",
+    "title": "Shared-square graph with nested bindings"
+  },
+  "WaveLib.GraphCompiler.shared_example": {
+    "family": "Verified DSP compilation",
+    "title": "Nested wire execution example"
+  },
+  "WaveLib.Experiment.Plan": {
+    "family": "Adaptive design",
+    "title": "Binary measurement plan"
+  },
+  "WaveLib.Experiment.Plan.run": {
+    "family": "Adaptive design",
+    "title": "Run a plan against a response function"
+  },
+  "WaveLib.Experiment.Plan.depth": {
+    "family": "Adaptive design",
+    "title": "Worst-case query depth"
+  },
+  "WaveLib.Experiment.Correct": {
+    "family": "Adaptive design",
+    "title": "Correctness on the live model"
+  },
+  "WaveLib.Experiment.Splits": {
+    "family": "Adaptive design",
+    "title": "Recursive splitting criterion"
+  },
+  "WaveLib.Experiment.splits_iff": {
+    "family": "Adaptive design",
+    "title": "Splitting characterizes the adaptive budget"
+  },
+  "WaveLib.Experiment.Plan.support": {
+    "family": "Adaptive design",
+    "title": "All queries used by a plan"
+  },
+  "WaveLib.Experiment.Plan.run_congr": {
+    "family": "Adaptive design",
+    "title": "Agreement on the support fixes the answer"
+  },
+  "WaveLib.Experiment.Plan.support_size": {
+    "family": "Adaptive design",
+    "title": "Query support versus tree depth"
+  },
+  "WaveLib.Experiment.simulate_fixed": {
+    "family": "Adaptive design",
+    "title": "A fixed simulation of every adaptive strategy",
+    "summary": "Any depth-k plan is simulated by at most 2ᵏ − 1 fixed binary tests, even for an infinite state space."
+  },
+  "WaveLib.Experiment.Unbounded": {
+    "family": "Adaptive design",
+    "title": "Unbounded fixed-to-adaptive cost ratio"
+  },
+  "WaveLib.Experiment.unbounded_iff": {
+    "family": "Adaptive design",
+    "title": "Family criterion for unbounded advantage",
+    "summary": "For every multiplier c some model splits at depth k while each mask of size at most ck misses a target conflict."
+  },
+  "WaveLib.Experiment.above": {
+    "family": "Adaptive design",
+    "title": "Integer threshold comparator"
+  },
+  "WaveLib.Experiment.levels": {
+    "family": "Adaptive design",
+    "title": "Ordered levels at a given resolution"
+  },
+  "WaveLib.Experiment.bisect": {
+    "family": "Adaptive design",
+    "title": "Bisection on any dyadic interval"
+  },
+  "WaveLib.Experiment.levels_split": {
+    "family": "Adaptive design",
+    "title": "Splitting ordered levels"
+  },
+  "WaveLib.Experiment.mandatory": {
+    "family": "Adaptive design",
+    "title": "Each adjacent pair forces a threshold"
+  },
+  "WaveLib.Experiment.levels_fixed_iff": {
+    "family": "Adaptive design",
+    "title": "Optimal fixed comparator count",
+    "summary": "On 2ᵏ ordered levels every one of the 2ᵏ − 1 adjacent thresholds is necessary."
+  },
+  "WaveLib.Experiment.levels_adaptive_iff": {
+    "family": "Adaptive design",
+    "title": "Optimal adaptive comparator depth",
+    "summary": "Exactly k worst-case threshold comparisons identify one of 2ᵏ levels."
+  },
+  "WaveLib.Experiment.levels_unbounded": {
+    "family": "Adaptive design",
+    "title": "Ordered thresholds yield unbounded savings"
+  },
+  "WaveLib.Experiment.RefinesOn": {
+    "family": "Decision compression",
+    "title": "Refinement on a restricted model"
+  },
+  "WaveLib.Experiment.Refines": {
+    "family": "Decision compression",
+    "title": "Information refinement"
+  },
+  "WaveLib.Experiment.factor_iff": {
+    "family": "Decision compression",
+    "title": "A decoder exists exactly under refinement"
+  },
+  "WaveLib.Experiment.refines_iff": {
+    "family": "Decision compression",
+    "title": "Unrestricted factorization criterion"
+  },
+  "WaveLib.Experiment.Refines.compose": {
+    "family": "Decision compression",
+    "title": "Transitivity of deterministic information"
+  },
+  "WaveLib.Experiment.binary_rules_iff": {
+    "family": "Decision compression",
+    "title": "Every binary decision is implementable iff the report refines the target"
+  },
+  "WaveLib.Experiment.alphabet_lower": {
+    "family": "Decision compression",
+    "title": "Minimum alphabet for full state recovery"
+  },
+  "WaveLib.Experiment.Covers": {
+    "family": "Decision compression",
+    "title": "A mask hitting every target conflict"
+  },
+  "WaveLib.Experiment.observe": {
+    "family": "Decision compression",
+    "title": "Observe the selected bits"
+  },
+  "WaveLib.Experiment.covers_iff": {
+    "family": "Decision compression",
+    "title": "Conflict coverage equals refinement"
+  },
+  "WaveLib.Experiment.fixed_decoder_iff": {
+    "family": "Decision compression",
+    "title": "Fixed decoding iff every conflict is hit"
+  },
+  "WaveLib.Blackwell.channel": {
+    "family": "Blackwell comparison",
+    "title": "Deterministic report as a finite experiment"
+  },
+  "WaveLib.Blackwell.refines_iff_garbling": {
+    "family": "Blackwell comparison",
+    "title": "Refinement is exactly Blackwell garbling",
+    "summary": "A deterministic target is a garbling of the observed report iff equal reports always imply equal targets."
+  },
+  "WaveLib.Blackwell.value_mono": {
+    "family": "Blackwell comparison",
+    "title": "More informative reports preserve decision value"
+  },
+  "WaveLib.Blackwell.payoff_sum": {
+    "family": "Blackwell comparison",
+    "title": "Policy payoff as a sum over states"
+  },
+  "WaveLib.Blackwell.optimal_rule": {
+    "family": "Blackwell comparison",
+    "title": "A finite policy attains experiment value"
+  },
+  "WaveLib.Blackwell.prediction": {
+    "family": "Blackwell comparison",
+    "title": "Unit reward for correct target prediction"
+  },
+  "WaveLib.Blackwell.prediction_iff": {
+    "family": "Blackwell comparison",
+    "title": "One prediction task tests deterministic sufficiency",
+    "summary": "Perfect prediction with unit state weights characterizes refinement of a deterministic target."
+  },
+  "WaveLib.Blackwell.blackwell_iff": {
+    "family": "Blackwell comparison",
+    "title": "Deterministic Blackwell comparison",
+    "summary": "Decision dominance on the target alphabet is equivalent to garbling for the two deterministic finite experiments."
+  },
+  "WaveLib.Blackwell.compression_iff": {
+    "family": "Blackwell comparison",
+    "title": "Lossless encoding for finite decisions"
+  },
+  "WaveLib.Blackwell.mask_iff": {
+    "family": "Blackwell comparison",
+    "title": "Fixed measurements and Blackwell dominance"
+  },
+  "WaveLib.Experiment.Anchors": {
+    "family": "Adaptive design",
+    "title": "Reference states covering target conflicts"
+  },
+  "WaveLib.Experiment.Plan.path": {
+    "family": "Adaptive design",
+    "title": "Queries along a single response path"
+  },
+  "WaveLib.Experiment.Plan.path_card": {
+    "family": "Adaptive design",
+    "title": "A path uses at most the depth in queries"
+  },
+  "WaveLib.Experiment.Plan.path_congr": {
+    "family": "Adaptive design",
+    "title": "Agreement along a path preserves its output"
+  },
+  "WaveLib.Experiment.Anchors.fixed": {
+    "family": "Adaptive design",
+    "title": "One fixed path per reference state",
+    "summary": "If every target conflict dominates a conflict touching one of r reference states, any depth-k plan can be replaced by at most rk fixed tests."
+  },
+  "WaveLib.Experiment.bounded_of_anchors": {
+    "family": "Adaptive design",
+    "title": "Bounded reference count bounds adaptive savings"
+  },
+  "WaveLib.Experiment.xor_anchors": {
+    "family": "Adaptive design",
+    "title": "Zero anchors every XOR-closed code containing zero"
+  },
+  "WaveLib.Experiment.xor_no_advantage": {
+    "family": "Adaptive design",
+    "title": "No adaptive gain on binary linear codes",
+    "summary": "For full recovery from coordinate tests, the queries on the zero path suffice for every codeword."
+  },
+  "WaveLib.Experiment.threshold_anchors_iff": {
+    "family": "Adaptive design",
+    "title": "Exact reference count for threshold chains",
+    "summary": "On 2n ordered levels the smallest reference set contains n states. The even levels suffice."
   }
 }

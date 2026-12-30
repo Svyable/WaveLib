@@ -10,6 +10,18 @@ Exact mathematical foundations for discrete digital signal processing in Lean 4.
 - [Verification workflow](.github/workflows/lean.yml)
 - [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
+## Five research programs
+
+[Run the five experiments](https://svyable.github.io/WaveLib/programs/) · [Results, assumptions and replay commands](docs/research/five-programs.md)
+
+| Program | Result |
+| --- | --- |
+| [Compressed sensing](WaveLib/Seed/SparseRecovery.lean) | The exact minimum is min(N, 2s) real linear readings. Power moments attain it. |
+| [Haar wavelets](WaveLib/Seed/Haar.lean) | Perfect reconstruction, sharp depth-dependent threshold loss and global optimality for a weighted penalty. |
+| [Adaptive design](WaveLib/Seed/BinaryDesign.lean) | Ordered comparisons attain the sharp exponential gap. [XOR-closed codes](WaveLib/Seed/ConflictAnchors.lean) gain nothing from adapting coordinate reads. |
+| [Decision compression](WaveLib/Seed/DecisionCompression.lean) | A deterministic report is sufficient exactly when it preserves the relevant distinctions. The [pinned MathEconLib adapter](integration/DecisionBridge.lean) connects this to garbling and decision value. |
+| [DSP compilation](WaveLib/Seed/GraphCompiler.lean) | Stack instructions preserve all outputs, register updates and the one-pole bound under exact rational semantics. |
+
 ## Quick start
 
 Install Lean with Elan, then run:
@@ -57,7 +69,7 @@ implementations, physical signal reconstruction, or a recording.
 
 ## Certification boundary
 
-WaveLib reasons about exact rational sequences. The one-pole theorem is not a statement about roundoff, emitted DSP code, saturation, analog reconstruction, intersample peaks, or a specific Faust graph. The JavaScript display is an illustrative model, not a certified execution engine. No sound or music is generated.
+The one-pole bound covers the exact rational recurrence and its compiled WaveLib bytecode under the specified interpreter. Floating-point roundoff, native code, saturation, analog reconstruction, intersample peaks and Faust graphs remain outside this guarantee. Browser simulations illustrate the mathematics silently.
 
 Faust Libraries already has an experimental [formal certification pipeline](https://faustlibraries.grame.fr/contributing/#formal-certification-experimental-work-in-progress) for exported signal graphs, including exact-rational stability checks for recognized constant linear recursions of order up to two and index bounds. WaveLib studies complementary mathematical specifications and portable proof interfaces. No Faust code is imported here; translation/certification integration is a future task, not completed.
 

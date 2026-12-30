@@ -3641,6 +3641,1224 @@
         "replay": "Per-module leanchecker --verbose and fresh replay of the complete WaveLib export, both exit 0"
       },
       "sourceUrl": "https://github.com/Svyable/WaveLib/blob/80dc9b7df443a43521aa71d8134ba05f02357bc0/WaveLib/Seed/AddressedRecovery.lean"
+    },
+    {
+      "module": "WaveLib.Seed.SparseRecovery",
+      "source": "WaveLib/Seed/SparseRecovery.lean",
+      "sourceBlob": "42eda5009ad1c930a71a0f160b19bd40e258ec06",
+      "proofCommit": "a07f93f6e27a7b5bcf4676332a6eeb8c8db4d22a",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a",
+        "WaveLib/Seed/EnergyBounds.lean": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+        "WaveLib/Seed/Metrics.lean": "f8cfd4939b754a71d2305fccc2ed383339dd0a26"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 18338,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/52764136354/job/163312104087",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "mixed",
+        "names": [
+          "WaveLib.SparseRecovery.Sparse",
+          "WaveLib.SparseRecovery.Recovers",
+          "WaveLib.SparseRecovery.Sparse.sub",
+          "WaveLib.SparseRecovery.sparse_difference_iff",
+          "WaveLib.SparseRecovery.recovers_iff_injective",
+          "WaveLib.SparseRecovery.recovers_iff_kernel",
+          "WaveLib.SparseRecovery.collision_iff",
+          "WaveLib.SparseRecovery.embed",
+          "WaveLib.SparseRecovery.embed_injective",
+          "WaveLib.SparseRecovery.support_bound",
+          "WaveLib.SparseRecovery.measurement_lower_bound",
+          "WaveLib.SparseRecovery.moments",
+          "WaveLib.SparseRecovery.moments_vanish",
+          "WaveLib.SparseRecovery.moments_recover_iff",
+          "WaveLib.SparseRecovery.measurement_count_iff",
+          "WaveLib.SparseRecovery.Stable",
+          "WaveLib.SparseRecovery.stable_iff_pairs",
+          "WaveLib.SparseRecovery.Stable.recovers",
+          "WaveLib.SparseRecovery.difference_energy",
+          "WaveLib.SparseRecovery.stable_iff_noisy_diameter",
+          "WaveLib.SparseRecovery.two_of_three",
+          "WaveLib.SparseRecovery.empty_and_dense",
+          "WaveLib.SparseRecovery.diameter_attained"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.SparseRecovery.Sparse": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.Recovers": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.Sparse.sub": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.sparse_difference_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.recovers_iff_injective": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.recovers_iff_kernel": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.collision_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.embed": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.embed_injective": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.support_bound": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.measurement_lower_bound": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.moments": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.moments_vanish": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.moments_recover_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.measurement_count_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.Stable": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.stable_iff_pairs": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.Stable.recovers": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.difference_energy": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.stable_iff_noisy_diameter": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.two_of_three": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.empty_and_dense": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SparseRecovery.diameter_attained": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "replay": "Per-module leanchecker --verbose and fresh replay of WaveLib, both exit 0"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/a07f93f6e27a7b5bcf4676332a6eeb8c8db4d22a/WaveLib/Seed/SparseRecovery.lean"
+    },
+    {
+      "module": "WaveLib.Seed.Haar",
+      "source": "WaveLib/Seed/Haar.lean",
+      "sourceBlob": "f4bf539672b4bb95f81b6b927b1c9845d9beea2b",
+      "proofCommit": "a07f93f6e27a7b5bcf4676332a6eeb8c8db4d22a",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 18338,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/52764136354/job/163312104087",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "mixed",
+        "names": [
+          "WaveLib.Haar.Block",
+          "WaveLib.Haar.Details",
+          "WaveLib.Haar.mean",
+          "WaveLib.Haar.analyze",
+          "WaveLib.Haar.synthesize",
+          "WaveLib.Haar.reconstruct",
+          "WaveLib.Haar.realize",
+          "WaveLib.Haar.mse",
+          "WaveLib.Haar.detailError",
+          "WaveLib.Haar.parseval",
+          "WaveLib.Haar.energy",
+          "WaveLib.Haar.detailEnergy",
+          "WaveLib.Haar.energy_split",
+          "WaveLib.Haar.hard",
+          "WaveLib.Haar.prune",
+          "WaveLib.Haar.compress",
+          "WaveLib.Haar.compress_mean",
+          "WaveLib.Haar.compress_details",
+          "WaveLib.Haar.compress_mse",
+          "WaveLib.Haar.discarded",
+          "WaveLib.Haar.compress_energy",
+          "WaveLib.Haar.hard_error",
+          "WaveLib.Haar.prune_bound",
+          "WaveLib.Haar.compress_bound",
+          "WaveLib.Haar.saturated",
+          "WaveLib.Haar.saturated_error",
+          "WaveLib.Haar.compress_sharp",
+          "WaveLib.Haar.active",
+          "WaveLib.Haar.cost",
+          "WaveLib.Haar.hard_optimal",
+          "WaveLib.Haar.prune_optimal",
+          "WaveLib.Haar.compress_optimal",
+          "WaveLib.Haar.tie_pair",
+          "WaveLib.Haar.four_sample_error"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.Haar.Block": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.Details": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.mean": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.analyze": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.synthesize": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.reconstruct": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.realize": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.mse": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.detailError": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.parseval": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.energy": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.detailEnergy": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.energy_split": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.hard": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.prune": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.compress": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.compress_mean": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.compress_details": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.compress_mse": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.discarded": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.compress_energy": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.hard_error": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.prune_bound": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.compress_bound": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.saturated": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.saturated_error": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.compress_sharp": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.active": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.cost": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.hard_optimal": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.prune_optimal": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.compress_optimal": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.tie_pair": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Haar.four_sample_error": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "replay": "Per-module leanchecker --verbose and fresh replay of WaveLib, both exit 0"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/a07f93f6e27a7b5bcf4676332a6eeb8c8db4d22a/WaveLib/Seed/Haar.lean"
+    },
+    {
+      "module": "WaveLib.Seed.GraphCompiler",
+      "source": "WaveLib/Seed/GraphCompiler.lean",
+      "sourceBlob": "c3b37533afcca5e6d78a72ed5beb6cbc2cafe5b6",
+      "proofCommit": "a07f93f6e27a7b5bcf4676332a6eeb8c8db4d22a",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a",
+        "WaveLib/OnePole.lean": "3156018f26d825f8a491b2a95871b609b61e38a1"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 18338,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/52764136354/job/163312104087",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "mixed",
+        "names": [
+          "WaveLib.GraphCompiler.Expr",
+          "WaveLib.GraphCompiler.denote",
+          "WaveLib.GraphCompiler.Processor",
+          "WaveLib.GraphCompiler.source",
+          "WaveLib.GraphCompiler.Op",
+          "WaveLib.GraphCompiler.execute",
+          "WaveLib.GraphCompiler.emit",
+          "WaveLib.GraphCompiler.cost",
+          "WaveLib.GraphCompiler.emit_length",
+          "WaveLib.GraphCompiler.emit_correct",
+          "WaveLib.GraphCompiler.compile",
+          "WaveLib.GraphCompiler.compile_length",
+          "WaveLib.GraphCompiler.checked",
+          "WaveLib.GraphCompiler.checked_compile",
+          "WaveLib.GraphCompiler.tick",
+          "WaveLib.GraphCompiler.tick_compile",
+          "WaveLib.GraphCompiler.render",
+          "WaveLib.GraphCompiler.render_compile",
+          "WaveLib.GraphCompiler.render_append",
+          "WaveLib.GraphCompiler.registerAt",
+          "WaveLib.GraphCompiler.sample",
+          "WaveLib.GraphCompiler.sample_compile",
+          "WaveLib.GraphCompiler.feedback",
+          "WaveLib.GraphCompiler.feedback_tick",
+          "WaveLib.GraphCompiler.feedback_register",
+          "WaveLib.GraphCompiler.feedback_sample",
+          "WaveLib.GraphCompiler.feedback_invariant",
+          "WaveLib.GraphCompiler.feedback_no_clip",
+          "WaveLib.GraphCompiler.sharedDemo",
+          "WaveLib.GraphCompiler.shared_example"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.GraphCompiler.Expr": [],
+          "WaveLib.GraphCompiler.denote": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.GraphCompiler.Processor": [],
+          "WaveLib.GraphCompiler.source": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.GraphCompiler.Op": [],
+          "WaveLib.GraphCompiler.execute": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.GraphCompiler.emit": [],
+          "WaveLib.GraphCompiler.cost": [],
+          "WaveLib.GraphCompiler.emit_length": [
+            "propext",
+            "Quot.sound"
+          ],
+          "WaveLib.GraphCompiler.emit_correct": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.GraphCompiler.compile": [],
+          "WaveLib.GraphCompiler.compile_length": [
+            "propext",
+            "Quot.sound"
+          ],
+          "WaveLib.GraphCompiler.checked": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.GraphCompiler.checked_compile": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.GraphCompiler.tick": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.GraphCompiler.tick_compile": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.GraphCompiler.render": [],
+          "WaveLib.GraphCompiler.render_compile": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.GraphCompiler.render_append": [
+            "propext"
+          ],
+          "WaveLib.GraphCompiler.registerAt": [],
+          "WaveLib.GraphCompiler.sample": [],
+          "WaveLib.GraphCompiler.sample_compile": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.GraphCompiler.feedback": [],
+          "WaveLib.GraphCompiler.feedback_tick": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.GraphCompiler.feedback_register": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.GraphCompiler.feedback_sample": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.GraphCompiler.feedback_invariant": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.GraphCompiler.feedback_no_clip": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.GraphCompiler.sharedDemo": [
+            "propext",
+            "Quot.sound"
+          ],
+          "WaveLib.GraphCompiler.shared_example": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "replay": "Per-module leanchecker --verbose and fresh replay of WaveLib, both exit 0"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/a07f93f6e27a7b5bcf4676332a6eeb8c8db4d22a/WaveLib/Seed/GraphCompiler.lean"
+    },
+    {
+      "module": "WaveLib.Seed.BinaryDesign",
+      "source": "WaveLib/Seed/BinaryDesign.lean",
+      "sourceBlob": "98ed72e1d4d8ce8aa0fddd13a0dc360deac92227",
+      "proofCommit": "8ae9b2d9c84a0cf51958632da47edcb2b20e7813",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a",
+        "WaveLib/Seed/DecisionCompression.lean": "2eaf019aa86a65a8e40843e1a7cb1bb880ed77c5"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 18342,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/52764948607/job/163314894351",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "mixed",
+        "names": [
+          "WaveLib.Experiment.Plan",
+          "WaveLib.Experiment.Plan.run",
+          "WaveLib.Experiment.Plan.depth",
+          "WaveLib.Experiment.Correct",
+          "WaveLib.Experiment.Splits",
+          "WaveLib.Experiment.splits_iff",
+          "WaveLib.Experiment.Plan.support",
+          "WaveLib.Experiment.Plan.run_congr",
+          "WaveLib.Experiment.Plan.support_size",
+          "WaveLib.Experiment.simulate_fixed",
+          "WaveLib.Experiment.Unbounded",
+          "WaveLib.Experiment.unbounded_iff",
+          "WaveLib.Experiment.above",
+          "WaveLib.Experiment.levels",
+          "WaveLib.Experiment.bisect",
+          "WaveLib.Experiment.levels_split",
+          "WaveLib.Experiment.mandatory",
+          "WaveLib.Experiment.levels_fixed_iff",
+          "WaveLib.Experiment.levels_adaptive_iff",
+          "WaveLib.Experiment.levels_unbounded"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.Experiment.Plan": [],
+          "WaveLib.Experiment.Plan.run": [],
+          "WaveLib.Experiment.Plan.depth": [],
+          "WaveLib.Experiment.Correct": [],
+          "WaveLib.Experiment.Splits": [],
+          "WaveLib.Experiment.splits_iff": [
+            "propext"
+          ],
+          "WaveLib.Experiment.Plan.support": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.Plan.run_congr": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.Plan.support_size": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.simulate_fixed": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.Unbounded": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.unbounded_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.above": [],
+          "WaveLib.Experiment.levels": [
+            "propext"
+          ],
+          "WaveLib.Experiment.bisect": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.levels_split": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.mandatory": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.levels_fixed_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.levels_adaptive_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.levels_unbounded": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "replay": "Per-module leanchecker --verbose and fresh replay of WaveLib, both exit 0"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/8ae9b2d9c84a0cf51958632da47edcb2b20e7813/WaveLib/Seed/BinaryDesign.lean"
+    },
+    {
+      "module": "WaveLib.Seed.DecisionCompression",
+      "source": "WaveLib/Seed/DecisionCompression.lean",
+      "sourceBlob": "2eaf019aa86a65a8e40843e1a7cb1bb880ed77c5",
+      "proofCommit": "8ae9b2d9c84a0cf51958632da47edcb2b20e7813",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 18342,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/52764948607/job/163314894351",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "mixed",
+        "names": [
+          "WaveLib.Experiment.RefinesOn",
+          "WaveLib.Experiment.Refines",
+          "WaveLib.Experiment.factor_iff",
+          "WaveLib.Experiment.refines_iff",
+          "WaveLib.Experiment.Refines.compose",
+          "WaveLib.Experiment.binary_rules_iff",
+          "WaveLib.Experiment.alphabet_lower",
+          "WaveLib.Experiment.Covers",
+          "WaveLib.Experiment.observe",
+          "WaveLib.Experiment.covers_iff",
+          "WaveLib.Experiment.fixed_decoder_iff"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.Experiment.RefinesOn": [],
+          "WaveLib.Experiment.Refines": [],
+          "WaveLib.Experiment.factor_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.refines_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.Refines.compose": [],
+          "WaveLib.Experiment.binary_rules_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.alphabet_lower": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.Covers": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.observe": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.covers_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.fixed_decoder_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "replay": "Per-module leanchecker --verbose and fresh replay of WaveLib, both exit 0"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/8ae9b2d9c84a0cf51958632da47edcb2b20e7813/WaveLib/Seed/DecisionCompression.lean"
+    },
+    {
+      "module": "integration.DecisionBridge",
+      "source": "integration/DecisionBridge.lean",
+      "sourceBlob": "7058f910728ee6a7df02adeda2772ba85dee45c7",
+      "proofCommit": "8ae9b2d9c84a0cf51958632da47edcb2b20e7813",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a",
+        "WaveLib/Seed/DecisionCompression.lean": "2eaf019aa86a65a8e40843e1a7cb1bb880ed77c5",
+        ".github/workflows/decision-bridge.yml": "2b57e0e4f84c4c1f5c0bfe5051e5fdff27f1aaac"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "externalSource": {
+        "repository": "Svyable/matheconlib",
+        "ref": "aeb20b405adcb2c4cd15592a401380b142e36958",
+        "source": "MathEconLib/Decision/BlackwellGarbling.lean",
+        "blob": "e26c6f211f1df3ebc7b9726f5e64e3f7de97e67e"
+      },
+      "build": {
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/52764948583/job/163314894252",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "mixed",
+        "names": [
+          "WaveLib.Blackwell.channel",
+          "WaveLib.Blackwell.refines_iff_garbling",
+          "WaveLib.Blackwell.value_mono",
+          "WaveLib.Blackwell.payoff_sum",
+          "WaveLib.Blackwell.optimal_rule",
+          "WaveLib.Blackwell.prediction",
+          "WaveLib.Blackwell.prediction_iff",
+          "WaveLib.Blackwell.blackwell_iff",
+          "WaveLib.Blackwell.compression_iff",
+          "WaveLib.Blackwell.mask_iff"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.Blackwell.channel": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Blackwell.refines_iff_garbling": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Blackwell.value_mono": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Blackwell.payoff_sum": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Blackwell.optimal_rule": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Blackwell.prediction": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Blackwell.prediction_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Blackwell.blackwell_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Blackwell.compression_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Blackwell.mask_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "replay": "Per-module leanchecker --verbose and fresh replay of integration.DecisionBridge, both exit 0"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/8ae9b2d9c84a0cf51958632da47edcb2b20e7813/integration/DecisionBridge.lean"
+    },
+    {
+      "module": "WaveLib.Seed.ConflictAnchors",
+      "source": "WaveLib/Seed/ConflictAnchors.lean",
+      "sourceBlob": "5bed0dac20dc43ff4b4a7dae30077cce5045ce24",
+      "proofCommit": "928fd46aaf3b68c49807e542191321c4a6936814",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a",
+        "WaveLib/Seed/BinaryDesign.lean": "98ed72e1d4d8ce8aa0fddd13a0dc360deac92227",
+        "WaveLib/Seed/DecisionCompression.lean": "2eaf019aa86a65a8e40843e1a7cb1bb880ed77c5"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 18344,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/52766061630/job/163318623844",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "mixed",
+        "names": [
+          "WaveLib.Experiment.Anchors",
+          "WaveLib.Experiment.Plan.path",
+          "WaveLib.Experiment.Plan.path_card",
+          "WaveLib.Experiment.Plan.path_congr",
+          "WaveLib.Experiment.Anchors.fixed",
+          "WaveLib.Experiment.bounded_of_anchors",
+          "WaveLib.Experiment.xor_anchors",
+          "WaveLib.Experiment.xor_no_advantage",
+          "WaveLib.Experiment.threshold_anchors_iff"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.Experiment.Anchors": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.Plan.path": [
+            "propext",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.Plan.path_card": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.Plan.path_congr": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.Anchors.fixed": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.bounded_of_anchors": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.xor_anchors": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.xor_no_advantage": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.threshold_anchors_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "replay": "Per-module leanchecker --verbose and fresh replay of WaveLib, both exit 0"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/928fd46aaf3b68c49807e542191321c4a6936814/WaveLib/Seed/ConflictAnchors.lean"
     }
   ]
 }
