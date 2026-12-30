@@ -11,14 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: cbb977ef4163c6d2e7260122595cac59e20ce569
+          ref: 49a6aa747660ec7bae55cd200e3401b9cef7246c
           fetch-depth: 0
           persist-credentials: false
       - name: Scope and pinned native toolchain
         run: |
           set -euxo pipefail
-          test "$(git rev-parse HEAD)" = "cbb977ef4163c6d2e7260122595cac59e20ce569"
-          test "$(git hash-object WaveLib/Research/FFTOverlapSave.lean)" = "eea912ae4341a0d7de99d51d08309365abd7d60f"
+          test "$(git rev-parse HEAD)" = "49a6aa747660ec7bae55cd200e3401b9cef7246c"
+          test "$(git hash-object WaveLib/Research/FFTOverlapSave.lean)" = "c2efa35e926b4ef262c39a71fdad0706f7697342"
           test "$(git diff --name-only eac9bfeee18786f1a60291b80146ef26513d9918 HEAD)" = "WaveLib/Research/FFTOverlapSave.lean"
           test "$(git hash-object WaveLib/Research/FFTFilter.lean)" = "53c8d9397e0a509320fdb317baa97fb6bb605e6f"
           test "$(git hash-object WaveLib/Research/MertensFixedFFT.lean)" = "9f49ef01010996782966029d240ac1381a306117"
