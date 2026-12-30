@@ -47,6 +47,7 @@ def lower (x y : I → ℝ) (ε : ℝ) (i j : I) : ℝ :=
 def upper (x y : I → ℝ) (ε : ℝ) (i j : I) : ℝ :=
   (y j - y i + 2*ε) / (x j - x i)
 
+omit [Fintype I] in
 private theorem residual_pair {x y : I → ℝ} {ε D b : ℝ} {i j : I}
     (hi : |y i - (b+D*x i)| ≤ ε) (hj : |y j - (b+D*x j)| ≤ ε) :
     |(y j-D*x j)-(y i-D*x i)| ≤ 2*ε := by
@@ -55,6 +56,7 @@ private theorem residual_pair {x y : I → ℝ} {ε D b : ℝ} {i j : I}
   have hj' := abs_le.mp hj
   constructor <;> linarith
 
+omit [Fintype I] in
 private theorem pair_bounds {x y : I → ℝ} {ε D : ℝ} {i j : I} (h : x i < x j)
     (he : |(y j-D*x j)-(y i-D*x i)| ≤ 2*ε) :
     lower x y ε i j ≤ D ∧ D ≤ upper x y ε i j := by
@@ -73,7 +75,7 @@ theorem exists_intercept_of_pairs (x y : I → ℝ) (ε D : ℝ)
     (h : ∀ i j, |(y j-D*x j)-(y i-D*x i)| ≤ 2*ε) :
     ∃ b : ℝ, ∀ i, |y i - (b+D*x i)| ≤ ε := by
   by_cases hn : Nonempty I
-  · letI : Nonempty I := hn
+  · let : Nonempty I := hn
     obtain ⟨k,_,hk⟩ := (Finset.univ : Finset I).exists_max_image
       (fun i ↦ y i - D*x i) Finset.univ_nonempty
     refine ⟨y k-D*x k-ε, ?_⟩
@@ -104,16 +106,12 @@ theorem feasible_iff_pairs (x y : I → ℝ) (ε D : ℝ) :
     · have h := hp i j hij
       have hl := (div_le_iff₀ (sub_pos.mpr hij)).mp h.1
       have hu := (le_div_iff₀ (sub_pos.mpr hij)).mp h.2
-      unfold lower at hl
-      unfold upper at hu
       exact abs_le.mpr ⟨by linarith, by linarith⟩
     · rw [he, sub_sub_sub_cancel_right]
       exact hs i j he
     · have h := hp j i hji
       have hl := (div_le_iff₀ (sub_pos.mpr hji)).mp h.1
       have hu := (le_div_iff₀ (sub_pos.mpr hji)).mp h.2
-      unfold lower at hl
-      unfold upper at hu
       exact abs_le.mpr ⟨by linarith, by linarith⟩
 
 /-- If there are no distinct settings, there is no finite upper slope bound.
@@ -123,7 +121,7 @@ theorem no_distinct_settings (x y : I → ℝ) (ε D : ℝ)
     Feasible x y ε D ↔ 0 ≤ D ∧ SameSetting x y ε := by
   rw [feasible_iff_pairs]
   exact ⟨fun h' ↦ ⟨h'.1,h'.2.1⟩, fun h' ↦
-    ⟨h'.1,h'.2,fun i j hij ↦ ((ne_of_lt hij) (h i j)).elim⟩
+    ⟨h'.1,h'.2,fun i j hij ↦ ((ne_of_lt hij) (h i j)).elim⟩⟩
 
 /-- With at least one unequal setting pair, the two extremal ordered pairs exist.
 Their bounds, plus the repeated-setting check, describe the entire interval. -/
@@ -209,6 +207,7 @@ theorem exists_midpoint_estimator (x y : I → ℝ) (ε : ℝ) {i j : I}
   rw [hhalf] at hdiam
   exact abs_le.mpr ⟨by linarith,by linarith⟩
 
+omit [Fintype I] in
 /-- The sharp lower example: for clean observations on any prescribed setting range,
 even arbitrary many samples cannot distinguish slopes separated by four error radii
 over that range. The intercept is allowed to shift. The center is high enough that
@@ -240,6 +239,7 @@ theorem clean_ambiguity (x : I → ℝ) {a b ε D : ℝ} (u : ℝ)
       -(δ*(x i-(a+b)/2)) by ring, abs_neg]
     exact hbound i
 
+omit [Fintype I] in
 /-- On those clean data, every scalar estimator has error at least the stated
 radius for one feasible slope. This matches the midpoint upper bound. -/
 theorem sharp_minimax_lower (x : I → ℝ) {a b ε D : ℝ} (u estimate : ℝ)
