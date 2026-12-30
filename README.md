@@ -30,6 +30,14 @@ Open http://localhost:8000/docs/ for the silent illustration. Lean is pinned to 
 
 Ten mathematical families are defined under `WaveLib/Seed/`: sampling, original analytic waveforms, finite signal metrics, FIR, IIR, frequency, spectrum/windows, quantization, channels, and cascade verification. The [task catalog](https://svyable.github.io/WaveLib/tasks/) maps W001–W100 to actual definitions, explicit proof goals, prerequisite tasks, domain conditions and acceptance tests. All 100 seed definitions have named axiom audits and independent module replays at the pinned seed snapshot. The raw seed retains all 100 open labels for historical stability; the live catalog overlays verified status only where a mapped theorem has a matching named receipt. Open is receipt status, not availability: search for existing source, open PRs and issues before claiming a task. Start with the [contributor guide](CONTRIBUTING.md) and a suitable starter, intermediate, advanced or no-install practitioner path. Historical mathematical sources are retrieval handles, not claims of new proofs. No audio is generated. See [machine-readable tasks](docs/tasks.json).
 
+## Finite signal recovery
+
+- [Multirate sampling](WaveLib/Seed/Multirate.lean) proves the W001–W010 clock and sequence identities, reconstructs from all phases, and gives a worst-case pointwise error with missing or noisy phases.
+- [Energy and estimation](WaveLib/Seed/EnergyBounds.lean) treats W021–W030, including the integer peak gap, exact least-squares loss and the equality cases of Cauchy–Schwarz.
+- [Spectral bounds](WaveLib/Seed/SpectralBounds.lean) treats W055, W067, W069 and W070. The centroid of a nonzero spectrum stays in the frequency interval containing its active bins. Equality characterizes support at an endpoint.
+
+All three modules use the seed definitions. Import `WaveLib` for the complete interface. The task board shows a solution only after a matching named verification receipt is registered.
+
 ## Native Fourier bridge (W068)
 
 The existing finite DFT and inverse definitions are identified with Mathlib's bundled

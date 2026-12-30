@@ -33,3 +33,7 @@ public import WaveLib.AdaptiveWindows
 public import WaveLib.AnytimeWindows
 
 public import WaveLib.LocalNoiseCone
+
+public import WaveLib.Seed.SpectralBounds
+public import WaveLib.Seed.Multirate
+public import WaveLib.Seed.EnergyBounds

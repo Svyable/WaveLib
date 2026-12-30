@@ -12,7 +12,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,6 +48,10 @@ jobs:
           done
           if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/RailChannel.lean WaveLib/InternalRails.lean WaveLib/Chain.lean WaveLib/Windows.lean WaveLib/WindowDP.lean WaveLib/MinimalWindows.lean WaveLib/OnlineWindows.lean WaveLib/AdaptiveWindows.lean WaveLib/AnytimeWindows.lean WaveLib/Seed/*.lean; then exit 1; fi
           node scripts/check-slew.mjs
+      - name: Audit every public seed declaration, including recovery results
+        run: |
+          set -euo pipefail
+          node scripts/audit-seed.mjs
       - name: Named axiom audit and independent kernel replay
         run: |
           set -euxo pipefail
@@ -230,7 +234,9 @@ jobs:
             module="${source%.lean}"
             lake env leanchecker --verbose "${module//\//.}"
           done
-          lake env leanchecker --fresh WaveLib.AnytimeWindows
+          # Replay every exported module, including AnytimeWindows, together
+          # with all imported constants in a single empty kernel environment.
+          lake env leanchecker --verbose --fresh WaveLib
       - name: Overlap-save native port audit and independent replay
         if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/conjure-overlap-save-adapter' }}
         run: |
