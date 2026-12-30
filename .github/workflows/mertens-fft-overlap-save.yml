@@ -1,0 +1,85 @@
+name: Certified fixed-point native overlap-save
+on:
+  push:
+    branches: [audit/mertens-fft-overlap-save]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cbb977ef4163c6d2e7260122595cac59e20ce569
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scope and pinned native toolchain
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "cbb977ef4163c6d2e7260122595cac59e20ce569"
+          test "$(git hash-object WaveLib/Research/FFTOverlapSave.lean)" = "eea912ae4341a0d7de99d51d08309365abd7d60f"
+          test "$(git diff --name-only eac9bfeee18786f1a60291b80146ef26513d9918 HEAD)" = "WaveLib/Research/FFTOverlapSave.lean"
+          test "$(git hash-object WaveLib/Research/FFTFilter.lean)" = "53c8d9397e0a509320fdb317baa97fb6bb605e6f"
+          test "$(git hash-object WaveLib/Research/MertensFixedFFT.lean)" = "9f49ef01010996782966029d240ac1381a306117"
+          test "$(git hash-object WaveLib/FIR/OverlapSave.lean)" = "358d1819250580502431a68c1340d7e661e14a49"
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.36.0"
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify exact dependency closure and get cache
+        run: |
+          set -euxo pipefail
+          lake update
+          python3 - <<'PY'
+          import json
+          receipt=next(r for r in json.load(open('docs/receipts.json'))['receipts'] if r.get('externalDependencyPins'))
+          pins=receipt['externalDependencyPins']
+          expected={'mathlib':pins['mathlib'], **{p['name']:p['rev'] for p in pins['transitive']}}
+          packages=json.load(open('lake-manifest.json'))['packages']
+          actual={p['name']:p['rev'] for p in packages}
+          assert len(packages)==len(expected) and actual==expected and actual['mathlib']=='fc4f59e577feb1a4956671bc04ac18aaaf8cd842',(actual,expected)
+          print('Exact dependency closure matched')
+          PY
+          lake exe cache get
+      - name: Warning-fatal source and native module
+        run: |
+          set -euxo pipefail
+          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/Research/FFTOverlapSave.lean; then exit 1; fi
+          lake build WaveLib.Research.FFTOverlapSave
+          lake env lean -DwarningAsError=true WaveLib/Research/FFTOverlapSave.lean
+      - name: Named standard-only axiom audits
+        run: |
+          set -euxo pipefail
+          cat > /tmp/RefocusingAudit.lean <<'LEAN'
+          import WaveLib.Research.FFTOverlapSave
+          #print axioms WaveLib.FFTOverlapSave.cyclic_index_eq_wrapped
+          #print axioms WaveLib.FFTOverlapSave.padded_cyclic_eq
+          #print axioms WaveLib.FFTOverlapSave.padded_inverse_eq_circular
+          #print axioms WaveLib.FFTOverlapSave.cyclic_cast
+          #print axioms WaveLib.FFTOverlapSave.power_width
+          #print axioms WaveLib.FFTOverlapSave.retained_power_exact
+          #print axioms WaveLib.FFTOverlapSave.retained_fft_complex_error
+          #print axioms WaveLib.FFTOverlapSave.retained_fft_real_error
+          #print axioms WaveLib.FFTOverlapSave.first_half_fft_alias
+          #print axioms WaveLib.FFTOverlapSave.opposite_quarter_turn_control
+          LEAN
+          lake env lean -DwarningAsError=true /tmp/RefocusingAudit.lean | tee /tmp/refocusing-axioms.txt
+          python3 - <<'PY'
+          import re
+          text=open('/tmp/refocusing-axioms.txt').read()
+          names=["cyclic_index_eq_wrapped","padded_cyclic_eq","padded_inverse_eq_circular","cyclic_cast","power_width","retained_power_exact","retained_fft_complex_error","retained_fft_real_error","first_half_fft_alias","opposite_quarter_turn_control"]
+          allowed={'propext','Classical.choice','Quot.sound'}
+          for name in names:
+              fqn='WaveLib.FFTOverlapSave.'+name
+              matched=re.search(r"'" + re.escape(fqn) + r"' depends on axioms:\s*\[([^\]]*)\]",text)
+              if matched:
+                  actual={a.strip() for a in matched.group(1).split(',') if a.strip()}
+                  assert actual<=allowed,(fqn,actual)
+              else:
+                  assert f"'{fqn}' does not depend on any axioms" in text,fqn
+          print(f'{len(names)} exact named standard-only audits passed')
+          PY
+      - name: Independent fresh kernel replay
+        run: |
+          set -euxo pipefail
+          lake env leanchecker --fresh WaveLib.Research.FFTOverlapSave
