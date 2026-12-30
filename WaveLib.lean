@@ -42,3 +42,7 @@ public import WaveLib.Seed.AffineRecovery
 public import WaveLib.Seed.SpectralRecovery
 public import WaveLib.Seed.AdaptiveRecovery
 public import WaveLib.Seed.AddressedRecovery
+
+public import WaveLib.Seed.SparseRecovery
+public import WaveLib.Seed.Haar
+public import WaveLib.Seed.GraphCompiler
