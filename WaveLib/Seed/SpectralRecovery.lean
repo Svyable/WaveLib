@@ -120,7 +120,7 @@ theorem decode_bin [NeZero N] (hx : Admissible A x) (hy : Observes E s x y)
 
 theorem decode_le [NeZero N] (hx : Admissible A x) (hy : Observes E s x y) :
     loss x (decode A E s y) ≤ risk A E s := by
-  have hn : (0 : ℝ) < N := by positivity
+  have hn : (0 : ℝ) < N := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne N))
   rw [risk, le_div_iff₀ hn, mul_comm, ← loss_parseval]
   unfold loss binEnergy
   exact Finset.sum_le_sum fun k _ =>
@@ -149,7 +149,7 @@ theorem extremal_feasible [NeZero N] (ha : ∀ k, 0 ≤ A k) (he : ∀ k, 0 ≤ 
     · exact min_le_left _ _
     · exact le_rfl
   · intro k hk
-    rw [sub_zero, hnorm, radius, if_pos hk]
+    rw [sub_zero, hnorm, radius, ite_eq_left hk]
     exact min_le_right _ _
 
 /-- The two indistinguishable errors average to the claimed risk plus

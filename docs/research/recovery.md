@@ -65,3 +65,23 @@ The examples `three_bins` and `largest_bin_fails` check the optimal
 threshold and the loss at bin 0. These results use complex inputs.
 A conjugate-symmetric spectrum, stochastic errors, or observations of
 linear combinations of bins would require separate arguments.
+
+## When adaptive measurements do help
+
+The conclusion changes when one bin locates another. In the
+[addressed family](../../WaveLib/Seed/AddressedRecovery.lean), an array has
+one header and $n$ payload positions. The header gives the index of the
+unique active position. Its unknown complex value has modulus one. All
+other payload bins vanish. These observations are noiseless.
+
+For $n > 2$, read the header and then the indicated bin. Those two
+readings recover the whole signal. A fixed schedule has to include every
+payload position. If it omits one, putting either sign of a unit value
+there gives the same readings. Parseval makes the resulting lower bound
+$1/(n+1)$ on total squared sample error. Reading just the header and
+predicting a zero payload attains that loss. At $n$ fixed reads, all
+payload positions reveal the header as well.
+
+The quantifiers matter. This is a family of coupled spectra. Independent
+per-bin magnitude caps alone cannot express the address relation. The two
+experiments use the same DFT, loss and query semantics.

@@ -124,11 +124,11 @@ theorem threshold_optimal {s t : Finset (Fin N)} {q : ℝ} (hq : 0 ≤ q)
     · simp [radius, hs, ht]
     · have h := inside k hs
       unfold saving at h
-      simp only [radius, if_pos hs, if_neg ht]
+      simp only [radius, ite_eq_left hs, ite_eq_right ht]
       linarith
     · have h := outside k hs
       unfold saving at h
-      simp only [radius, if_neg hs, if_pos ht]
+      simp only [radius, ite_eq_right hs, ite_eq_left ht]
       linarith
     · simp [radius, hs, ht]
   have total := Finset.sum_le_sum (s := Finset.univ) (fun k _ => step k)

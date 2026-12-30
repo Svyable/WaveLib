@@ -56,7 +56,7 @@ theorem hannWindow_two : hannWindow (0 : Fin 2) = 0 ∧ hannWindow (1 : Fin 2) =
 
 theorem hannWindow_three_center : hannWindow (1 : Fin 3) = 1 := by
   have he : 2 * Real.pi * ((1 : Fin 3).val : ℝ) / (((3 : ℕ) : ℝ) - 1) = Real.pi := by
-    norm_num <;> ring
+    norm_num
   rw [hannWindow, he, Real.cos_pi]
   norm_num
 
