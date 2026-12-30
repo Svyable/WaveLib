@@ -36,7 +36,11 @@ Ten mathematical families are defined under `WaveLib/Seed/`: sampling, original 
 - [Energy and estimation](WaveLib/Seed/EnergyBounds.lean) treats W021–W030, including the integer peak gap, exact least-squares loss and the equality cases of Cauchy–Schwarz.
 - [Spectral bounds](WaveLib/Seed/SpectralBounds.lean) treats W055, W067, W069 and W070. The centroid of a nonzero spectrum stays in the frequency interval containing its active bins. Equality characterizes support at an endpoint.
 
-All three modules use the seed definitions. Import `WaveLib` for the complete interface. The task board shows a solution only after a matching named verification receipt is registered.
+- [Window gains](WaveLib/Seed/WindowBounds.lean) covers W061–W066. The gap between energy gain and squared coherent gain equals the mean squared deviation of the weights.
+- [Affine pilot fitting](WaveLib/Seed/AffineRecovery.lean) computes the exact gain uncertainty when an unknown constant offset and energy-bounded noise contaminate a known template.
+- [Fourier recovery](WaveLib/Seed/SpectralRecovery.lean) and [adaptive queries](WaveLib/Seed/AdaptiveRecovery.lean) give a worst-case design rule for incomplete spectra. See [the derivation and example](docs/research/recovery.md).
+
+The modules use the seed definitions. Import `WaveLib` for the complete interface. The task board shows a solution only after a matching named verification receipt is registered.
 
 ## Native Fourier bridge (W068)
 
