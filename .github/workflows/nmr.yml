@@ -1,7 +1,7 @@
 name: NMR proof and replay
 on:
   pull_request:
-    paths: ['WaveLib/NMR/Recovery.lean', '.github/workflows/nmr.yml', 'docs/nmr/**']
+    paths: ['WaveLib/NMR/Recovery.lean', '.github/workflows/nmr.yml', 'docs/nmr/**', 'integration/NMR.lean']
 permissions:
   contents: read
 jobs:
@@ -84,3 +84,45 @@ jobs:
           PY
       - name: Fresh kernel replay
         run: lake env leanchecker --fresh Physlib.NMR.Refocusing
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Test the offline desk
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          node docs/nmr/check.cjs
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Svyable/FormalChem
+          ref: 6e89ba768e4f357e93d29aa5015fa82f294df7cd
+          path: chem
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Svyable/physlib
+          ref: ee99a5390bb193688f69925d1c57303530070398
+          path: physics
+          persist-credentials: false
+      - name: Compile all three sources together on the chemistry pin
+        run: |
+          set -euo pipefail
+          test "$(git -C chem rev-parse HEAD)" = "6e89ba768e4f357e93d29aa5015fa82f294df7cd"
+          test "$(git -C physics rev-parse HEAD)" = "ee99a5390bb193688f69925d1c57303530070398"
+          cp WaveLib/NMR/Recovery.lean physics/Physlib/NMR/Refocusing.lean integration/NMR.lean chem/
+          cd chem
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build +FormalChem.SpectroscopyAndPhotochemistry.PulseTiming
+          for m in Recovery Refocusing NMR; do
+            lake env lean -o ".lake/build/lib/lean/$m.olean" "$m.lean"
+          done
+          printf 'import NMR\n#print axioms NMR.Integration.physical_step\n#print axioms NMR.Integration.paired_echo\n' > /tmp/Joined.lean
+          lake env lean /tmp/Joined.lean | tee /tmp/audit
+          ! grep -E 'sorryAx|native_decide' /tmp/audit
+          lake env leanchecker --fresh NMR
