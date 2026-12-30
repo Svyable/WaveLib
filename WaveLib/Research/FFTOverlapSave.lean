@@ -137,7 +137,7 @@ theorem retained_power_exact (d : ℕ) [NeZero (2^(d+1))]
     (h : Fin (2^d) → ℝ) (x : ℕ → ℝ) (j : ℕ) (i : Fin (2^d)) :
     cyclicConvolution (powerKernel d h) (powerFrame d x j) (powerRetained d i) =
       (tapOutput h x (j * 2^d + i.val) : ℂ) := by
-  letI : NeZero (2 * 2^d) := ⟨by positivity⟩
+  let _ : NeZero (2 * 2^d) := ⟨by positivity⟩
   unfold powerKernel powerFrame powerRetained
   rw [cyclic_cast, padded_cyclic_eq, retained_exact]
 
