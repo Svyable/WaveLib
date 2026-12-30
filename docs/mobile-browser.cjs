@@ -71,6 +71,32 @@ const server=http.createServer((req,res)=>{
      assert.equal(await page.locator(tasks).count(),100)
     }
     // Real instrument interaction, not just navigation.
+    if(wave&&name==='programs/'){
+     const stats=page.locator('#stats strong')
+     const visit=async id=>{
+      await page.locator('nav a[href="#'+id+'"]').click()
+      await page.locator('nav a[aria-current][href="#'+id+'"]').waitFor()
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+     }
+     assert.deepEqual(await stats.allTextContents(),['5','31','32'])
+     await page.locator('#family').selectOption('1')
+     assert.deepEqual(await stats.allTextContents(),['5','5','32'])
+     await visit('sparse')
+     await page.locator('#support').press('Home')
+     assert.equal(await stats.first().innerText(),'0')
+     await visit('haar')
+     await page.locator('#block').selectOption('1')
+     assert.deepEqual(await stats.allTextContents(),['4','4','0 / 15'])
+     await visit('decision')
+     await page.locator('#cut1').uncheck()
+     assert.deepEqual(await stats.allTextContents(),['2 / 4','1','No'])
+     await visit('compiler')
+     await page.locator('#gain').press('End')
+     assert.equal(await stats.last().innerText(),'No')
+     await page.locator('#ceiling').click()
+     assert.equal(await stats.last().innerText(),'Yes')
+     assert.deepEqual(errors,[])
+    }
     if(wave&&name==='recovery/'){
      const loss=page.locator('#actual')
      assert.equal(await loss.innerText(),'9')
