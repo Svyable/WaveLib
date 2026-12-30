@@ -1,0 +1,56 @@
+name: NMR frontier
+on:
+  pull_request:
+    paths: ['WaveLib/NMR/**', 'scripts/nmr_frontier.py', '.github/workflows/nmr-frontier.yml']
+permissions:
+  contents: read
+jobs:
+  proofs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Verify source and exact rational examples
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          python3 scripts/nmr_frontier.py
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build frontier modules
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          lake build +WaveLib.NMR.Saturation +WaveLib.NMR.Physical +WaveLib.NMR.Mixture
+      - name: Verify every theorem
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, subprocess
+          names=[]
+          lines=[]
+          for m in ['Edge','Global','Saturation','Physical','Mixture']:
+              s=Path(f'WaveLib/NMR/{m}.lean').read_text()
+              assert not re.search(r'\b(sorry|axiom|admit|native_decide)\b',s)
+              lines.append(f'import WaveLib.NMR.{m}')
+              ns=re.search(r'^namespace (\S+)',s,re.M)[1]
+              names.extend(ns+'.'+x for x in re.findall(r'^(?:lemma|theorem) (\w+)',s,re.M))
+          assert len(names)>=45
+          Path('/tmp/NMR.lean').write_text('\n'.join(lines+['#print axioms '+x for x in names])+'\n')
+          a=subprocess.check_output(['lake','env','lean','/tmp/NMR.lean'],text=True)
+          print(a)
+          rows=re.findall(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",a)
+          assert sorted(x for x,_ in rows)==sorted(names)
+          for n,r in rows:
+              assert set(r.replace(',',' ').split()) <= {'propext','Classical.choice','Quot.sound'},n
+          PY
+      - name: Fresh kernel replay of all three roots and their dependencies
+        run: |
+          set -euo pipefail
+          for m in Saturation Physical Mixture; do
+            lake env leanchecker --fresh "WaveLib.NMR.$m"
+          done
