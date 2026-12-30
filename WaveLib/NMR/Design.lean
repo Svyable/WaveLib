@@ -134,7 +134,7 @@ theorem joint_exact (c T B τ D : ℝ) (ht : 0 < T) (hb : 0 < B) (hp : 0 < τ) :
     T / (y 0 0 - y 1 0) = τ ∧ (y 1 0 - y 1 1) / B = D := by
   dsimp [signal]
   simp only [zero_mul, one_mul, sub_zero, sub_sub_cancel]
-  constructor <;> field_simp <;> ring
+  constructor <;> field_simp
 
 theorem joint_error (c X Y u v w ε : ℝ)
     (hu : |u| ≤ ε) (hv : |v| ≤ ε) (hw : |w| ≤ ε) :
@@ -146,7 +146,7 @@ theorem joint_error (c X Y u v w ε : ℝ)
   unfold signal
   constructor <;> rw [abs_le] <;> constructor <;> linarith
 
-theorem relaxation_interval (T τ z ε : ℝ) (ht : 0 < T) (hp : 0 < τ)
+theorem relaxation_interval (T τ z ε : ℝ) (_ht : 0 < T) (hp : 0 < τ)
     (hz : |z - T/τ| ≤ 2*ε) (hl : 0 < z - 2*ε) :
     T / (z + 2*ε) ≤ τ ∧ τ ≤ T / (z - 2*ε) := by
   obtain ⟨a,b⟩ := abs_le.mp hz
@@ -248,7 +248,7 @@ theorem center_error (T L ε z X : ℝ) (ht : 0 < T) (hl : 0 < L)
     have eq (b : ℝ) (hb : 0 < b) : T/b - T/(b+4*ε) = (4*T*ε)/(b*(b+4*ε)) := by
       have hp : 0 < b+4*ε := by positivity
       field_simp
-      <;> ring
+      ring
     rw [eq a pa, eq L hl]
     exact div_le_div_of_nonneg_left (by positivity) (by positivity)
       (mul_le_mul ha (by linarith : L + 4*ε ≤ a + 4*ε) (by positivity) pa.le)
