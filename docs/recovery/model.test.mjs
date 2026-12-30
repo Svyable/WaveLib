@@ -85,3 +85,59 @@ test("Independent direct inverse DFT of both all-zero-reply witnesses", () => {
     assert.ok(Math.abs((losses[0]+losses[1])/2-risk-excess)<1e-10);
   }
 });
+
+test("Addressed spectra defeat every fixed subset below the stated threshold",()=>{
+  let masks=0;
+  for(let n=1;n<=10;n++){
+    // Both real unit payloads are admissible among complex unit payloads.
+    const signals=[];
+    for(let i=0;i<n;i++) for(const sign of [-1,1]){
+      const spectrum=Array(n+1).fill(0);
+      spectrum[0]=i;
+      spectrum[i+1]=sign;
+      signals.push(spectrum);
+      const k=spectrum[0]+1;
+      const recovered=Array(n+1).fill(0);
+      recovered[0]=k-1;
+      recovered[k]=spectrum[k];
+      assert.deepEqual(recovered,spectrum);
+    }
+    for(let mask=0;mask<2**(n+1);mask++){
+      const replies=new Set(signals.map(x=>x.filter((_,j)=>mask&(1<<j)).join(",")));
+      assert.equal(replies.size===signals.length,(mask>>1)===(1<<n)-1);
+      masks++;
+    }
+  }
+  assert.equal(masks,4092);
+});
+
+test("Unknown baseline, exact gain penalty, hidden gains and pilot saturation",()=>{
+  const traces=n=>n===0?[[]]:traces(n-1).flatMap(x=>[-1,0,1].map(v=>x.concat(v)));
+  const sum=x=>x.reduce((s,t)=>s+t,0);
+  const inner=(x,y)=>sum(x.map((a,i)=>a*y[i]));
+  const energy=x=>inner(x,x);
+  const center=x=>x.map(t=>x.length*t-sum(x)); // n times the centered trace
+  let checks=0;
+  for(let n=1;n<=4;n++)for(const y of traces(n)){
+    const v=center(y), w=energy(v);
+    assert.equal(w===0,y.every(t=>t===y[0]));
+    assert.equal(w===n**3,sum(y)===0&&y.every(t=>Math.abs(t)===1));
+    for(const g of [-2,-1,0,1,2]){
+      const e=v.map(t=>-g*t);
+      assert.equal(energy(e),g*g*w);
+      assert.ok(y.every((t,i)=>g*n*t-g*sum(y)+e[i]===0));
+    }
+    for(const x of traces(n)){
+      const u=center(x), p=inner(u,v);
+      for(const g of [-1,0,1]) for(const b of [-1,0,1]){
+        const err=x.map((a,i)=>a-g*y[i]-b);
+        // Clear the n² and template-energy denominators before comparing.
+        const lhs=n*n*w*energy(err);
+        const rhs=w*energy(u)-p*p+(w*g-p)**2+n*w*sum(err)**2;
+        assert.equal(lhs,rhs);
+        checks++;
+      }
+    }
+  }
+  assert.equal(checks,66420);
+});

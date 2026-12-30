@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 import test from "node:test";
 import assert from "node:assert/strict";
-import {mkdtemp,mkdir,writeFile,rm} from "node:fs/promises";
+import {readFile,mkdtemp,mkdir,writeFile,rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import path from "node:path";
 import {generateCatalog,gitBlob,discover} from "./generate-catalog.mjs";
@@ -56,4 +56,20 @@ test("definition audits do not imply theorem completion; dependency pins gate in
   await rm(path.join(root,"lake-manifest.json"));await writeFile(path.join(root,"U.lean"),dep.replace(":= 1",":= 2"));
   assert.equal((await get()).status,"source-only");
  }finally{await rm(root,{recursive:true,force:true})}
+});
+
+test("verification overlay requires a complete evidence chain",async()=>{
+ const inventory=await generateCatalog({head:"test"});
+ const {tasks}=JSON.parse(await readFile(
+   new URL("./tasks.json",import.meta.url),"utf8"));
+ const {solutionEvidence}=await import("./tasks/tasks.mjs");
+ const resolved=tasks.filter(t=>solutionEvidence(t,inventory));
+ console.log("Verified catalog entries",resolved.length,resolved.map(t=>t.id).join(" "));
+ for(const t of resolved){
+   const row=solutionEvidence(t,inventory);
+   assert.ok(t.solution.auditNames.every(n=>inventory.declarations.some(d=>
+     d.name===n&&d.module===row.module&&d.status==="named-audit"&&d.kind==="theorem"&&
+     d.evidence.proofCommit===row.evidence.proofCommit)),t.id);
+   assert.ok(row.evidence.build.run.startsWith("https://github.com/Svyable/WaveLib/actions/runs/"));
+ }
 });

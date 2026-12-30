@@ -14,6 +14,7 @@ for exact recovery, and the squared loss below this budget is sharp.
 
 @[expose] public noncomputable section
 namespace WaveLib.Spectrum.Recovery.Addressed
+open scoped Classical
 
 variable {n : ℕ}
 
@@ -44,6 +45,7 @@ def address [NeZero n] : ℂ → Fin n :=
 theorem address_correct [NeZero n] (i : Fin n) : address (i.val : ℂ) = i := by
   have h : Function.Injective (fun j : Fin n => (j.val : ℂ)) := by
     intro j k hjk
+    change (j.val : ℂ) = (k.val : ℂ) at hjk
     apply Fin.ext
     exact_mod_cast hjk
   exact Function.leftInverse_invFun h i
@@ -69,7 +71,15 @@ theorem adaptive_exact [NeZero n] (i : Fin n) (b : ℂ)
       rw [spectrum, read_payload, norm_le_zero_iff, sub_eq_zero] at hv
       subst v
       cases last
-      simp [Finset.card_insert_of_notMem]
+      have hz : (0 : Fin (n+1)) ∉ ({i.succ} : Finset (Fin (n+1))) := by
+        rw [Finset.mem_singleton]
+        intro he
+        have hv := congrArg Fin.val he
+        change 0 = i.val + 1 at hv
+        omega
+      refine ⟨?_, rfl⟩
+      change (insert 0 ({i.succ} : Finset (Fin (n+1)))).card = 2
+      rw [Finset.card_insert_of_notMem hz, Finset.card_singleton]
 
 /-- A fixed decoder may use any function of the entries it requests. -/
 def Fixed (m : ℕ) (n : ℕ) (C : ℝ) : Prop :=
@@ -85,7 +95,8 @@ def slots (n : ℕ) : Finset (Fin (n+1)) :=
 theorem slots_card (n : ℕ) : (slots n).card = n := by
   rw [slots, Finset.card_image_of_injective, Finset.card_univ, Fintype.card_fin]
   intro i j hij
-  exact Fin.succ_inj.mp hij
+  apply Fin.ext
+  exact Nat.succ.inj (congrArg Fin.val hij)
 
 theorem missing {s : Finset (Fin (n+1))} (hs : s.card < n) :
     ∃ i : Fin n, i.succ ∉ s := by
@@ -124,7 +135,7 @@ theorem fixed_lower {m : ℕ} {C : ℝ} (hm : m < n) (h : Fixed m n C) :
       hD _ _ fun k hk => missed_equal i b 1 k (fun e => hi (e ▸ hk))
     have good := ok i b hb
     rw [he] at good
-    have scaled := mul_le_mul_of_nonneg_left good (Nat.cast_nonneg (n+1) (α := ℝ))
+    have scaled := mul_le_mul_of_nonneg_left good (show (0 : ℝ) ≤ ((n+1 : ℕ) : ℝ) from Nat.cast_nonneg _)
     rw [← loss_parseval, spectrum] at scaled
     have one := Finset.single_le_sum (f := fun k => binEnergy (packet i b k - dftBin z k))
       (fun _ _ => binEnergy_nonneg _) (Finset.mem_univ i.succ)
@@ -150,10 +161,9 @@ theorem fixed_iff [NeZero n] {m : ℕ} (hm : 1 ≤ m) (hlt : m < n) (C : ℝ) :
   refine ⟨fixed_lower hlt, fun h => ?_⟩
   refine ⟨{0}, by simpa using hm, fun y => trace (address (n := n) (y 0)) 0, ?_, ?_⟩
   · intro y y' he
-    rw [he 0 (Finset.mem_singleton_self _)]
+    simp only [he 0 (Finset.mem_singleton_self _)]
   · intro i b hb
-    rw [header, address_correct, header_error i b hb]
-    exact h
+    simpa only [header, address_correct, header_error i b hb] using h
 
 /-- Reconstruct the address from the unique nonzero payload location. -/
 def unpack (y : Fin (n+1) → ℂ) : Fin (n+1) → ℂ :=
