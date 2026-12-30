@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NMR Desk · WaveLib</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ed;color:#142c32;font:16px/1.5 system-ui}main{max-width:1100px;margin:auto;padding:28px 5%}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #bdc9c4;padding-bottom:15px}small,header,b,button{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.06em}h1{font:normal clamp(42px,7vw,80px)/1 Georgia;margin:32px 0 12px}h2{font:normal 30px Georgia;margin:0 0 14px}p{max-width:78ch;color:#455d61}section{background:white;padding:clamp(16px,3vw,32px);border:1px solid #d0d9d3;border-radius:17px;margin:24px 0}label{flex:1;min-width:95px;font-size:14px}input,button{display:block;padding:11px;border-radius:7px;border:1px solid #adbfb9;background:#fbfcf9;color:inherit}input{width:100%;font:16px monospace;margin-top:6px}button{cursor:pointer;background:#104f52;color:white}button:hover{background:#087c74}nav{justify-content:start;margin:15px 0}figure{margin:20px 0;padding:15px;background:#112e34;color:white;border-radius:12px}svg{width:100%;display:block}output{display:block;font:500 clamp(18px,3vw,27px) monospace;color:#10615b}a{color:#10615b}article{flex:1;min-width:130px}#flag,#result{padding:12px;background:#e2f3eb;border-radius:8px;margin-top:16px}footer{padding-bottom:32px}small{color:#597073}
+.liblib-link{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border:1px solid #10615b;border-radius:7px}main{overflow-wrap:anywhere}input{min-width:0}</style><main><header>WAVELIB / 01 &nbsp; SPECTROSCOPY <span>OFFLINE · IDEAL PULSES</span></header>
+<h1>NMR Desk</h1><p>Move the refocusing pulses. Compare the signed time path and diffusion loss with an equally spaced train at the same total time.</p>
+<section><h2>Pulse timing</h2><div class="row"><label>Total T · ms<input id="T" type="number" value="80"></label><label style="flex:4;min-width:220px">Pulse times · ms, comma separated<input id="p" value="12, 32, 50, 70"></label></div>
+<nav><button id="reset">Equal spacing</button><button id="example">Balanced jitter</button><button id="off">Missed echo</button></nav>
+<figure><div class="row"><b style="color:#71edcc">━ Entered q(t) · ms</b><b style="color:#ffca78">┄ CPMG</b></div><svg viewBox="0 0 800 265" role="img" aria-label="Signed time against elapsed milliseconds" id="chart"></svg></figure>
+<div id="metrics" class="row"></div><div id="flag" role="status"></div>
+<p>For an exact echo, B = ∫ q² dt. With h = T/n, the excess above T³/(12n²) is at least hJ/6. J sums squared deviations from h for interior gaps and half the squared deviations of doubled end gaps from h. Echo tolerance here is 10⁻¹¹ T.</p></section>
+<section><h2>Recover diffusion</h2><p>Use two equally spaced trains at the T above with identical initial amplitude, relaxation rate and constant gradient. Enter positive amplitudes in the same units. This calculation is independent of the custom pulse list.</p>
+<div class="row"><label>Pulses n<input id="n" type="number" step="any" value="4"></label><label>Pulses m<input id="m" type="number" step="any" value="8"></label><label>|γG| · rad/s/mm<input id="g" type="number" step="any" value="12000"></label><label>Signal n<input id="A" type="number" step="any" value="0.49"></label><label>Signal m<input id="C" type="number" step="any" value="0.62"></label><label>Log error ε<input id="e" type="number" step="any" value="0.01"></label></div>
+<div id="result" role="status"></div><p>The interval uses a deterministic bound of ε on each log reading. Opposite errors attain its radius. The model assumes free Gaussian diffusion with ideal instantaneous pulses. Floating-point estimates are illustrative.</p></section>
+<footer><b>LEAN SOURCES</b><nav><a href="https://github.com/Svyable/WaveLib/blob/research/nmr-sharp-cpmg/WaveLib/NMR/Recovery.lean">WaveLib</a> · <a href="https://github.com/Svyable/FormalChem/blob/research/nmr-sharp-cpmg/Research/FormalChem/SpectroscopyAndPhotochemistry/PulseTiming.lean">FormalChem</a> · <a href="https://github.com/Svyable/physlib/blob/ee99a5390bb193688f69925d1c57303530070398/Physlib/NMR/Refocusing.lean">physlib</a></nav><a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a></footer></main>
+<script>
+function train(T,p){
+ if(!(T>0&&Number.isFinite(T)&&p.length>0&&p.length<=512&&p.every((x,i)=>Number.isFinite(x)&&x>=0&&x<=T&&(!i||x>=p[i-1]))))throw Error("Use 1–512 ordered times from 0 to T.")
+ const h=T/p.length,best=T*h*h/12,points=[[0,0]]
+ let q=0,t=0,B=0,J=0,E=0
+ for(const [i,x] of [...p,T].entries()){
+  const d=x-t,s=i%2?-1:1,m=q+s*d/2
+  B+=d**3/12+d*m*m
+  if(i===0||i===p.length){J+=(2*d-h)**2/2;E+=(2*d-h)**2*(2*d+2*h)/24}
+  else{J+=(d-h)**2;E+=(d-h)**2*(d+2*h)/12+d*m*m}
+  q+=s*d;points.push([x,q]);t=x
+ }
+ if(!(best>0&&[B,J,E,best].every(Number.isFinite)))throw Error("Use a finite experimental time scale.")
+ return {B,best,q,points,balanced:Math.abs(q)<=T*1e-11,lower:h*J/6,E}
+}
+function ideal(T,n){if(!Number.isInteger(n)||n<1||n>512)throw Error("Choose 1–512 pulses.");return Array.from({length:n},(_,i)=>T*(i+.5)/n)}
+function inverse(T,n,m,g,A,C,e){
+ if(![T,n,m,g,A,C,e].every(Number.isFinite)||!(T>0&&m>n&&g>0&&A>0&&C>0&&e>=0))throw Error("Require m > n, positive signals and scale, and ε ≥ 0.")
+ const gap=g*g*(train(T,ideal(T,n)).B-train(T,ideal(T,m)).B)
+ const D=(Math.log(C)-Math.log(A))/gap,r=2*e/gap
+ if(!(gap>0&&[gap,D,r,D+r,D-r].every(Number.isFinite)))throw Error("Invalid contrast.")
+ return {D,r,gap}
+}
+const el=id=>document.getElementById(id),v=id=>el(id).value.trim()===''?NaN:Number(el(id).value),fmt=x=>Number(x.toPrecision(6)).toString()
+function draw(){
+ const T=v('T'),p=el('p').value.split(',').map(s=>s.trim()?Number(s):NaN)
+ el('chart').innerHTML=el('metrics').innerHTML=''
+ try{
+ let a=train(T,p),o=train(T,ideal(T,p.length)),r=Math.max(...[...a.points,...o.points].map(z=>Math.abs(z[1])))
+ const X=x=>65+710*x/T,Y=y=>123-99*y/r
+ const line=(b,c,d)=>'<polyline fill="none" stroke="'+c+'" stroke-width="3" stroke-dasharray="'+d+'" points="'+b.points.map(([x,y])=>X(x)+','+Y(y)).join(' ')+'"/>'
+ el('chart').innerHTML='<path stroke="#66848a" d="M65 24V222 M65 123H775"/>'+a.points.slice(1,-1).map(([x])=>'<path stroke="#35555d" d="M'+X(x)+' 12v215"/>').join('')+line(a,'#71edcc','none')+line(o,'#ffca78','7 5')+'<g fill="white" font-size="16"><text x="0" y="28">'+fmt(r)+'</text><text x="0" y="220">'+fmt(-r)+'</text><text x="65" y="252">0</text><text text-anchor="end" x="775" y="252">'+fmt(T)+' ms</text></g>'
+ el('metrics').innerHTML=[['B · ms³',a.B],['CPMG · ms³',a.best],['q(T) · ms',a.q],['Excess · ms³',a.balanced?a.E:null]].map(([l,x])=>'<article><small>'+l+'</small><output>'+(x===null?'—':fmt(x))+'</output></article>').join('')
+ el('flag').textContent=a.balanced?'Echo within tolerance · '+p.length+' pulses · timing lower bound '+fmt(a.lower)+' ms³ · '+fmt(100*a.E/a.best)+'% excess':'Residual phase remains. The balanced-echo bound does not apply.'
+ }catch(err){el('flag').textContent=err.message}
+ try{let {D,r,gap}=inverse(T/1000,...['n','m','g','A','C','e'].map(v))
+ el('result').textContent='D = '+fmt(D)+' ± '+fmt(r)+' mm²/s   ·   ['+fmt(D-r)+', '+fmt(D+r)+']   ·   Δb = '+fmt(gap)+' s/mm²'+(D+r<0?' · Incompatible with D ≥ 0':'')
+ }catch(err){el('result').textContent=err.message}
+}
+document.oninput=draw
+el('reset').onclick=()=>{let n=el('p').value.split(',').length;if(n<=512&&v('T')>0)el('p').value=ideal(v('T'),n).join(', ');draw()}
+for(let id of ['example','off'])el(id).onclick=()=>{el('T').value='80';el('p').value=id==='off'?'12, 30, 50, 70':'12, 32, 50, 70';draw()}
+draw()
+</script></html>

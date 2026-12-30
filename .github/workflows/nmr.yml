@@ -1,0 +1,129 @@
+name: NMR proof and replay
+on:
+  pull_request:
+    paths: ['WaveLib/NMR/Recovery.lean', '.github/workflows/nmr.yml', 'docs/nmr/**', 'integration/NMR.lean']
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Verify commit and install Lean
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          lake build +WaveLib.NMR.Recovery
+      - name: Audit every lemma
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re, subprocess
+          s=open('WaveLib/NMR/Recovery.lean').read()
+          assert not re.search(r'\b(sorry|axiom|admit|native_decide)\b',s)
+          names=re.findall(r'^(?:lemma|theorem) (\w+)',s,re.M)
+          ns=re.search(r'^namespace (\S+)',s,re.M)[1]
+          assert names
+          open('/tmp/Audit.lean','w').write('import WaveLib.NMR.Recovery\n'+''.join(f'#print axioms {ns}.{x}\n' for x in names))
+          a=subprocess.check_output(['lake','env','lean','/tmp/Audit.lean'],text=True)
+          print(a)
+          rows=re.findall(r"depends on axioms: \[([^\]]*)\]|does not depend on any axioms",a)
+          assert len(rows)==len(names)
+          for row in rows:
+              assert set(row.replace(',',' ').split()) <= {'propext','Classical.choice','Quot.sound'}
+          PY
+      - name: Fresh kernel replay
+        run: lake env leanchecker --fresh WaveLib.NMR.Recovery
+  physlib:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          repository: Svyable/physlib
+          ref: ee99a5390bb193688f69925d1c57303530070398
+      - name: Verify commit and install Lean
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "ee99a5390bb193688f69925d1c57303530070398"
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          lake build +Physlib.NMR.Refocusing
+      - name: Audit every lemma
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re, subprocess
+          s=open('Physlib/NMR/Refocusing.lean').read()
+          assert not re.search(r'\b(sorry|axiom|admit|native_decide)\b',s)
+          names=re.findall(r'^(?:lemma|theorem) (\w+)',s,re.M)
+          ns=re.search(r'^namespace (\S+)',s,re.M)[1]
+          assert names
+          open('/tmp/Audit.lean','w').write('import Physlib.NMR.Refocusing\n'+''.join(f'#print axioms {ns}.{x}\n' for x in names))
+          a=subprocess.check_output(['lake','env','lean','/tmp/Audit.lean'],text=True)
+          print(a)
+          rows=re.findall(r"depends on axioms: \[([^\]]*)\]|does not depend on any axioms",a)
+          assert len(rows)==len(names)
+          for row in rows:
+              assert set(row.replace(',',' ').split()) <= {'propext','Classical.choice','Quot.sound'}
+          PY
+      - name: Fresh kernel replay
+        run: lake env leanchecker --fresh Physlib.NMR.Refocusing
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Test the offline desk
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          node docs/nmr/check.cjs
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Svyable/FormalChem
+          ref: 2fe860b3560af20c28f3c5e821aef2ed4b73d1bd
+          path: chem
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Svyable/physlib
+          ref: ee99a5390bb193688f69925d1c57303530070398
+          path: physics
+          persist-credentials: false
+      - name: Compile all three sources together on the chemistry pin
+        run: |
+          set -euo pipefail
+          test "$(git -C chem rev-parse HEAD)" = "2fe860b3560af20c28f3c5e821aef2ed4b73d1bd"
+          test "$(git -C physics rev-parse HEAD)" = "ee99a5390bb193688f69925d1c57303530070398"
+          cp WaveLib/NMR/Recovery.lean physics/Physlib/NMR/Refocusing.lean integration/NMR.lean chem/
+          cd chem
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build +FormalChem.SpectroscopyAndPhotochemistry.SpinEcho
+          lake env lean -R Research -DwarningAsError=true -DautoImplicit=false -o .lake/build/lib/lean/FormalChem/SpectroscopyAndPhotochemistry/PulseTiming.olean Research/FormalChem/SpectroscopyAndPhotochemistry/PulseTiming.lean
+          for m in Recovery Refocusing NMR; do
+            lake env lean -o ".lake/build/lib/lean/$m.olean" "$m.lean"
+          done
+          printf 'import NMR\n#print axioms NMR.Integration.physical_step\n#print axioms NMR.Integration.paired_echo\n' > /tmp/Joined.lean
+          lake env lean /tmp/Joined.lean | tee /tmp/audit
+          ! grep -E 'sorryAx|native_decide' /tmp/audit
+          lake env leanchecker --fresh NMR
