@@ -223,8 +223,9 @@ def sharedDemo : Processor where
   output := .share (.plus .input .reg) (.times (.wire 0) (.wire 0))
   update := .share .input (.share (.times (.wire 0) (.lit 2)) (.plus (.wire 1) (.wire 0)))
 
-set_option maxRecDepth 4096 in
-example : checked (compile sharedDemo) 2 3 = some (25, 6) := by decide
+theorem shared_example : checked (compile sharedDemo) 2 3 = some (25, 6) := by
+  rw [checked_compile]
+  norm_num [source, sharedDemo, denote]
 
 example : checked [.add] 1 2 = none := rfl
 
