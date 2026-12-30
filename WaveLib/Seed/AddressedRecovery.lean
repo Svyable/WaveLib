@@ -71,7 +71,15 @@ theorem adaptive_exact [NeZero n] (i : Fin n) (b : ℂ)
       rw [spectrum, read_payload, norm_le_zero_iff, sub_eq_zero] at hv
       subst v
       cases last
-      simp [Finset.card_insert_of_notMem]
+      have hz : (0 : Fin (n+1)) ∉ ({i.succ} : Finset (Fin (n+1))) := by
+        rw [Finset.mem_singleton]
+        intro he
+        have hv := congrArg Fin.val he
+        change 0 = i.val + 1 at hv
+        omega
+      refine ⟨?_, rfl⟩
+      change (insert 0 ({i.succ} : Finset (Fin (n+1)))).card = 2
+      rw [Finset.card_insert_of_notMem hz, Finset.card_singleton]
 
 /-- A fixed decoder may use any function of the entries it requests. -/
 def Fixed (m : ℕ) (n : ℕ) (C : ℝ) : Prop :=
