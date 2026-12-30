@@ -10,7 +10,7 @@ import Mathlib.Tactic.FieldSimp
 /-!
 # Bounded-error calibration with an unknown intercept
 
-Finite observations admit a nonnegative slope and a common intercept precisely
+Finite observations have a compatible nonnegative slope and common intercept precisely
 when their residual intervals intersect. Repeated settings constrain the data,
 not the slope. Two extremizing ordered pairs determine the finite interval;
 those four observations are a sufficient certificate once equal-setting
