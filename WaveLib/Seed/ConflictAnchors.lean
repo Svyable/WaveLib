@@ -51,10 +51,10 @@ theorem Plan.path_congr [DecidableEq Q] (p : Plan Q Y) (u v : Q → Bool)
     rw [Plan.run, Plan.run, ← h q (Finset.mem_insert_self _ _)]
     cases e : u q with
     | false =>
-      simp only [e, Bool.false_eq_true, if_false] at h
+      simp only [e, Bool.false_eq_true, ite_false] at h
       exact hl (fun i hi => h i (Finset.mem_insert_of_mem hi))
     | true =>
-      simp only [e, if_true] at h
+      simp only [e, ite_true] at h
       exact hr (fun i hi => h i (Finset.mem_insert_of_mem hi))
 
 /-- At most one path per anchor is needed, even for infinite state spaces. -/
@@ -107,8 +107,8 @@ theorem xor_anchors (code : (Q → Bool) → Prop) (zero : code (fun _ => false)
     revert eq
     cases x q <;> cases y q <;> decide
   · intro q d e
-    apply d
-    rw [e]
+    suffices eq : false = xor (x q) (y q) from d eq
+    rw [show x q = y q from e]
     cases y q <;> rfl
 
 theorem xor_no_advantage {code : (Q → Bool) → Prop} (zero : code (fun _ => false))
@@ -131,7 +131,6 @@ theorem threshold_anchors_iff (n m : ℕ) :
       obtain ⟨a,ha,_,b,_,ne,sub⟩ := h (2*i) (by omega) (2*i+1) (by omega) (by simp)
       change a ≠ b at ne
       refine Finset.mem_image.mpr ⟨a,ha,?_⟩
-      change a / 2 = i
       rcases lt_or_gt_of_ne ne with hab | hba
       · have t := sub a (by simp [above, hab])
         simp [above] at t

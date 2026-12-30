@@ -34,8 +34,27 @@ def check_designs():
                                           max(0, len(states)-1))
                 if isinstance(targets, range) and live == 255:
                     assert (d, fixed) == (3, 7 if ordered else 3)
+                if isinstance(targets, range) and not ordered and 0 in states:
+                    if all(x ^ y in states for x in states for y in states):
+                        assert d == fixed, states
                 count += 1
     return count
+
+
+def check_anchors():
+    """Use actual pairwise disagreement sets to minimize reference count."""
+    for n in range(6):
+        levels = range(2*n)
+        edges = {(i,j): {q for q in levels if (i > q) != (j > q)}
+                 for i,j in combinations(levels, 2)}
+
+        def works(refs):
+            touched = [d for pair,d in edges.items() if refs.intersection(pair)]
+            return all(any(a <= d for a in touched) for d in edges.values())
+
+        assert works(set(range(0,2*n,2)))
+        assert all(not works(set(s)) for s in combinations(levels,max(0,n-1)) if n)
+    print("Minimum reference counts on chains of 0, 2, 4, 6, 8 and 10 levels")
 
 
 def check_decisions():
@@ -63,5 +82,6 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run without -O to enable checks")
     print(f"Adaptive and fixed design optima for {check_designs()} models")
+    check_anchors()
     total, passed = check_decisions()
     print(f"Decision tests for {total} report pairs, including {passed} refinements")
