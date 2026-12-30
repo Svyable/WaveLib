@@ -1,0 +1,92 @@
+name: Attributed fixed-point radix FFT
+on:
+  push:
+    branches: [audit/mertens-fixed-fft]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 18d8adb80ad3db42a5ac66aec25f8f786437e59e
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scope and pinned native toolchain
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "18d8adb80ad3db42a5ac66aec25f8f786437e59e"
+          test "$(git hash-object WaveLib/Research/MertensFixedFFT.lean)" = "28a640d256866505b5ff73557b4a556efd1420f0"
+          test "$(git diff --name-only 3536d0d71fff9d14778c396f089165941ab714cf HEAD)" = "$(printf '%s\n' WaveLib/Research/MertensFixedFFT.lean licenses/MertensFFT-Apache-2.0.txt research/mertens-fixed-fft.md)"
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.36.0"
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify exact dependency closure and get cache
+        run: |
+          set -euxo pipefail
+          lake update
+          python3 - <<'PY'
+          import json
+          receipt=next(r for r in json.load(open('docs/receipts.json'))['receipts'] if r.get('externalDependencyPins'))
+          pins=receipt['externalDependencyPins']
+          expected={'mathlib':pins['mathlib'], **{p['name']:p['rev'] for p in pins['transitive']}}
+          packages=json.load(open('lake-manifest.json'))['packages']
+          actual={p['name']:p['rev'] for p in packages}
+          assert len(packages)==len(expected) and actual==expected and actual['mathlib']=='fc4f59e577feb1a4956671bc04ac18aaaf8cd842',(actual,expected)
+          print('Exact dependency closure matched')
+          PY
+          lake exe cache get
+      - name: Warning-fatal source and native module
+        run: |
+          set -euxo pipefail
+          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/Research/MertensFixedFFT.lean; then exit 1; fi
+          lake build WaveLib.Research.MertensFixedFFT
+          lake env lean -DwarningAsError=true WaveLib/Research/MertensFixedFFT.lean
+      - name: Named standard-only axiom audits
+        run: |
+          set -euxo pipefail
+          cat > /tmp/RefocusingAudit.lean <<'LEAN'
+          import WaveLib.Research.MertensFixedFFT
+          #print axioms WaveLib.FixedFFT.norm_unitPhase
+          #print axioms WaveLib.FixedFFT.unitPhase_add
+          #print axioms WaveLib.FixedFFT.butterfly_error
+          #print axioms WaveLib.FixedFFT.radixDFT_split
+          #print axioms WaveLib.FixedFFT.radixDFT_butterfly
+          #print axioms WaveLib.FixedFFT.unitPhase_half_period
+          #print axioms WaveLib.FixedFFT.Fixed.value_add
+          #print axioms WaveLib.FixedFFT.Fixed.value_sub
+          #print axioms WaveLib.FixedFFT.Fixed.value_mul_error
+          #print axioms WaveLib.FixedFFT.root_norm
+          #print axioms WaveLib.FixedFFT.root_squared
+          #print axioms WaveLib.FixedFFT.root_half
+          #print axioms WaveLib.FixedFFT.ofFn_getD
+          #print axioms WaveLib.FixedFFT.fft_size
+          #print axioms WaveLib.FixedFFT.fft_error
+          #print axioms WaveLib.FixedFFT.root_pow_eq_phasor
+          #print axioms WaveLib.FixedFFT.radixDFT_div_eq_idftBin
+          #print axioms WaveLib.FixedFFT.inverse_error
+          #print axioms WaveLib.FixedFFT.fft_two_control
+          #print axioms WaveLib.FixedFFT.fft_four_orientation
+          LEAN
+          lake env lean -DwarningAsError=true /tmp/RefocusingAudit.lean | tee /tmp/refocusing-axioms.txt
+          python3 - <<'PY'
+          import re
+          text=open('/tmp/refocusing-axioms.txt').read()
+          names=["norm_unitPhase","unitPhase_add","butterfly_error","radixDFT_split","radixDFT_butterfly","unitPhase_half_period","Fixed.value_add","Fixed.value_sub","Fixed.value_mul_error","root_norm","root_squared","root_half","ofFn_getD","fft_size","fft_error","root_pow_eq_phasor","radixDFT_div_eq_idftBin","inverse_error","fft_two_control","fft_four_orientation"]
+          allowed={'propext','Classical.choice','Quot.sound'}
+          for name in names:
+              fqn='WaveLib.FixedFFT.'+name
+              matched=re.search(r"'" + re.escape(fqn) + r"' depends on axioms:\s*\[([^\]]*)\]",text)
+              if matched:
+                  actual={a.strip() for a in matched.group(1).split(',') if a.strip()}
+                  assert actual<=allowed,(fqn,actual)
+              else:
+                  assert f"'{fqn}' does not depend on any axioms" in text,fqn
+          print(f'{len(names)} exact named standard-only audits passed')
+          PY
+      - name: Independent fresh kernel replay
+        run: |
+          set -euxo pipefail
+          lake env leanchecker --fresh WaveLib.Research.MertensFixedFFT
