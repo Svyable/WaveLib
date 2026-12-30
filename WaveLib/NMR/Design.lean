@@ -15,6 +15,28 @@ def alternating : List ℝ → ℝ
   | [] => 0
   | x :: xs => x - alternating xs
 
+/-- Signed free evolution up to T. Removing the first pulse reverses
+the sign of every subsequent segment. -/
+def signedTime (T : ℝ) : List ℝ → ℝ
+  | [] => T
+  | t :: ts => 2*t - signedTime T ts
+
+theorem perturbation (T : ℝ) (ts es : List ℝ) (hlen : ts.length = es.length) :
+    signedTime T (List.zipWith (fun t e => t+e) ts es) - signedTime T ts =
+      2 * alternating es := by
+  induction ts generalizing es with
+  | nil =>
+    cases es with
+    | nil => simp [signedTime, alternating]
+    | cons e es => simp at hlen
+  | cons t ts ih =>
+    cases es with
+    | nil => simp at hlen
+    | cons e es =>
+      simp only [List.length_cons, Nat.succ.injEq] at hlen
+      simp only [List.zipWith, signedTime, alternating]
+      linarith [ih es hlen]
+
 def extreme (δ : ℝ) : ℕ → List ℝ
   | 0 => []
   | n + 1 => δ :: extreme (-δ) n
@@ -197,6 +219,60 @@ theorem minimax (ε rx ry : ℝ) (he : 0 ≤ ε) :
     intro f c X Y hp hn hf
     obtain ⟨a,b⟩ := upper ε f c X Y hp hn hf
     exact ⟨a.trans hx,b.trans hy⟩
+
+/-! ## Minimax in relaxation time itself
+A known lower bound L > 0 on X excludes arbitrarily long relaxation.
+Center the reciprocal interval instead of inverting the point estimate. -/
+
+def radius (T L ε : ℝ) := (T/L - T/(L+4*ε))/2
+
+def center (T L ε z : ℝ) :=
+  let a := max L (z-2*ε)
+  (T/a + T/(a+4*ε))/2
+
+theorem center_error (T L ε z X : ℝ) (ht : 0 < T) (hl : 0 < L)
+    (he : 0 ≤ ε) (hx : L ≤ X) (hz : |z-X| ≤ 2*ε) :
+    |center T L ε z - T/X| ≤ radius T L ε := by
+  let a := max L (z-2*ε)
+  obtain ⟨u,v⟩ := abs_le.mp hz
+  have ha : L ≤ a := le_max_left _ _
+  have hax : a ≤ X := max_le hx (by linarith)
+  have hxa : X ≤ a+4*ε := by
+    have h : z-2*ε ≤ a := le_max_right _ _
+    linarith
+  have pa := hl.trans_le ha
+  have px := hl.trans_le hx
+  have lo := div_le_div_of_nonneg_left ht.le px hxa
+  have hi := div_le_div_of_nonneg_left ht.le pa hax
+  have gap : T/a - T/(a+4*ε) ≤ T/L - T/(L+4*ε) := by
+    have eq (b : ℝ) (hb : 0 < b) : T/b - T/(b+4*ε) = (4*T*ε)/(b*(b+4*ε)) := by
+      have hp : 0 < b+4*ε := by positivity
+      field_simp
+      <;> ring
+    rw [eq a pa, eq L hl]
+    exact div_le_div_of_nonneg_left (by positivity) (by positivity)
+      (mul_le_mul ha (by linarith : L + 4*ε ≤ a + 4*ε) (by positivity) pa.le)
+  change |(T/a + T/(a+4*ε))/2 - T/X| ≤ (T/L - T/(L+4*ε))/2
+  rw [abs_le]
+  constructor <;> linarith
+
+def TimeGuarantee (est : (ℝ → ℝ → ℝ) → ℝ) (T L ε r : ℝ) : Prop :=
+  ∀ f c X Y, L ≤ X → 0 ≤ Y → Fits f ε c X Y → |est f - T/X| ≤ r
+
+theorem time_minimax (T L ε r : ℝ) (ht : 0 < T) (hl : 0 < L) (he : 0 ≤ ε) :
+    (∃ est, TimeGuarantee est T L ε r) ↔ radius T L ε ≤ r := by
+  constructor
+  · rintro ⟨est,h⟩
+    obtain ⟨a,b⟩ := indistinguishable 0 L 0 ε he
+    have u := (abs_le.mp (h _ _ L 0 le_rfl le_rfl a)).1
+    have v := (abs_le.mp (h _ _ (L+4*ε) 0 (by linarith) le_rfl b)).2
+    unfold radius
+    linarith
+  · intro hr
+    refine ⟨fun f => center T L ε (corners f).1, ?_⟩
+    intro f c X Y hx hy hf
+    exact (center_error T L ε _ X ht hl he hx
+      (upper ε f c X Y (hl.trans_le hx) hy hf).1).trans hr
 
 end
 end WaveLib.NMR.Design
