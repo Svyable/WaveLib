@@ -61,6 +61,34 @@ const server=http.createServer((req,res)=>{
      assert.ok(count>0)
      await input.fill('__mobile_control_no_match__');assert.equal(await page.locator(catalog).count(),0)
      await input.fill('');assert.equal(await page.locator(catalog).count(),count)
+     if(wave){
+      const query='__mobile_control_no_match__';
+      await page.goto(origin+'?q='+encodeURIComponent(query)+'&view=kept#catalog',{waitUntil:'load'});
+      await page.waitForFunction(()=>document.querySelector('#catalog-info').textContent.startsWith('0 of '));
+      assert.equal(await input.inputValue(),query);
+      await input.fill('');assert.equal(await page.locator(catalog).count(),count);
+      const term=await page.locator(catalog+' code.declaration').first().innerText();
+      await input.fill(term);
+      assert.ok(await page.locator(catalog).count()>0);
+      let u=new URL(page.url());assert.equal(u.searchParams.get('q'),term);
+      assert.equal(u.searchParams.get('view'),'kept');assert.equal(u.hash,'#catalog');
+      await page.reload({waitUntil:'load'});await page.locator(catalog).first().waitFor();
+      assert.equal(await input.inputValue(),term);
+      await input.fill('');
+      const family=await page.locator('#catalog-family option').nth(1).getAttribute('value');
+      await page.locator('#catalog-family').selectOption(family);
+      await page.locator('#catalog-status').selectOption('source-only');
+      u=new URL(page.url());assert.equal(u.searchParams.get('family'),family);assert.equal(u.searchParams.get('status'),'source-only');
+      await page.reload({waitUntil:'load'});
+      await page.waitForFunction(()=>document.querySelector('#catalog-info').textContent.includes('declarations · source inventory'));
+      assert.equal(await page.locator('#catalog-family').inputValue(),family);
+      assert.equal(await page.locator('#catalog-status').inputValue(),'source-only');
+      await page.locator('#catalog-family').selectOption('');
+      await page.locator('#catalog-status').selectOption('');
+      assert.equal(await page.locator(catalog).count(),count);
+      u=new URL(page.url());assert.equal(u.searchParams.get('q'),null);assert.equal(u.searchParams.get('family'),null);assert.equal(u.searchParams.get('status'),null);
+      assert.equal(u.searchParams.get('view'),'kept');assert.equal(u.hash,'#catalog');
+     }
     }
     if(name==='tasks/'){
      const input=page.locator(wave?'#search':'#query')
