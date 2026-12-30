@@ -37,9 +37,9 @@ theorem delay_comp (a b : ℕ) (x : ℕ → ℝ) (n : ℕ) :
     delay a (delay b x) n = delay (a + b) x n := by
   by_cases ha : a ≤ n
   · have hb : b ≤ n - a ↔ a + b ≤ n := by omega
-    simp only [delay, if_pos ha, hb, Nat.sub_sub]
+    simp only [delay, ite_eq_left ha, hb, Nat.sub_sub]
   · have hab : ¬a + b ≤ n := by omega
-    simp only [delay, if_neg ha, if_neg hab]
+    simp only [delay, ite_eq_right ha, ite_eq_right hab]
 
 theorem decimate_comp (a b p q : ℕ) (x : ℕ → ℝ) (n : ℕ) :
     decimate b q (decimate a p x) n = decimate (a * b) (a * q + p) x n := by
@@ -49,7 +49,7 @@ theorem decimate_comp (a b p q : ℕ) (x : ℕ → ℝ) (n : ℕ) :
 theorem decimate_zeroStuff {d : ℕ} (hd : 0 < d) (x : ℕ → ℝ) (n : ℕ) :
     decimate d 0 (zeroStuff d x) n = x n := by
   unfold decimate zeroStuff
-  rw [Nat.add_zero, if_pos (dvd_mul_right d n), Nat.mul_div_cancel_left n hd]
+  rw [Nat.add_zero, ite_eq_left (dvd_mul_right d n), Nat.mul_div_cancel_left n hd]
 
 /-- Reversing the order is lossless precisely for signals supported on the grid. -/
 theorem zeroStuff_decimate_iff (d : ℕ) (x : ℕ → ℝ) :
@@ -57,13 +57,13 @@ theorem zeroStuff_decimate_iff (d : ℕ) (x : ℕ → ℝ) :
   constructor
   · intro h n hn
     have he := congrFun h n
-    rw [zeroStuff, if_neg hn] at he
+    rw [zeroStuff, ite_eq_right hn] at he
     exact he.symm
   · intro h
     funext n
     by_cases hn : d ∣ n
-    · simp only [zeroStuff, if_pos hn, decimate, Nat.add_zero, Nat.mul_div_cancel' hn]
-    · rw [zeroStuff, if_neg hn, h n hn]
+    · simp only [zeroStuff, ite_eq_left hn, decimate, Nat.add_zero, Nat.mul_div_cancel' hn]
+    · rw [zeroStuff, ite_eq_right hn, h n hn]
 
 theorem finiteSample_add {N : ℕ} (x y : ℕ → ℝ) (i : Fin N) :
     finiteSample (fun n => x n + y n) i = finiteSample x i + finiteSample y i := rfl
@@ -71,11 +71,11 @@ theorem finiteSample_add {N : ℕ} (x y : ℕ → ℝ) (i : Fin N) :
 theorem finiteSample_zeroExtend {N : ℕ} (x : Fin N → ℝ) (i : Fin N) :
     finiteSample (zeroExtend x) i = x i := by
   unfold finiteSample zeroExtend
-  rw [dif_pos i.isLt]
+  rw [dite_eq_left i.isLt]
 
 theorem zeroExtend_outside {N n : ℕ} (x : Fin N → ℝ) (hn : N ≤ n) :
     zeroExtend x n = 0 :=
-  dif_neg (Nat.not_lt.mpr hn)
+  dite_eq_right (Nat.not_lt.mpr hn)
 
 theorem difference_sum (x : ℕ → ℝ) (N : ℕ) :
     ∑ n ∈ Finset.range N, difference x n = x N - x 0 := by
@@ -148,16 +148,16 @@ theorem phaseDecoder_bound (hd : 0 < d) {keep : Fin d → Bool} {B ε : ℝ}
   by_cases hk : keep (phaseOf hd n) = true
   · by_cases he : ε ≤ B
     · have hc : keep (phaseOf hd n) = true ∧ ε ≤ B := ⟨hk, he⟩
-      rw [if_pos hc, if_pos hk, min_eq_right he]
+      rw [ite_eq_left hc, ite_eq_left hk, min_eq_right he]
       have hobs := h.2 _ hk (n / d)
       rw [decimate, phase_reassemble] at hobs
       exact hobs
     · have hc : ¬ (keep (phaseOf hd n) = true ∧ ε ≤ B) := fun h' => he h'.2
-      rw [if_neg hc, if_pos hk, min_eq_left (le_of_not_ge he),
+      rw [ite_eq_right hc, ite_eq_left hk, min_eq_left (le_of_not_ge he),
         zero_sub, abs_neg]
       exact h.1 n
   · have hc : ¬ (keep (phaseOf hd n) = true ∧ ε ≤ B) := fun h' => hk h'.1
-    rw [if_neg hc, if_neg hk, zero_sub, abs_neg]
+    rw [ite_eq_right hc, ite_eq_right hk, zero_sub, abs_neg]
     exact h.1 n
 
 /-- Both signs of a single pulse of the claimed radius fit an all-zero observation. -/
@@ -167,19 +167,20 @@ theorem phase_pulse (hd : 0 < d) (keep : Fin d → Bool) {B ε : ℝ}
   unfold phaseRadius at ha
   constructor
   · intro j
+    change |(if j = n then a else 0)| ≤ B
     by_cases hj : j = n
-    · rw [if_pos hj]
+    · rw [ite_eq_left hj]
       exact ha.trans (by split; exact min_le_left _ _; exact le_rfl)
-    · rw [if_neg hj, abs_zero]
+    · rw [ite_eq_right hj, abs_zero]
       exact hb
   · intro p hp k
     rw [decimate, zero_sub, abs_neg]
     by_cases hj : d * k + p.val = n
     · have hk : keep (phaseOf hd n) = true := by rw [← hj, phaseOf_index, hp]
-      rw [if_pos hk] at ha
-      rw [if_pos hj]
+      rw [ite_eq_left hk] at ha
+      rw [ite_eq_left hj]
       exact ha.trans (min_le_right _ _)
-    · rw [if_neg hj, abs_zero]
+    · rw [ite_eq_right hj, abs_zero]
       exact he
 
 /-- Sharp simultaneous minimax theorem. A single decoder meets every feasible
@@ -201,7 +202,7 @@ theorem phase_minimax_iff (hd : 0 < d) (keep : Fin d → Bool) {B ε : ℝ}
     have hm := phase_pulse hd keep hb he n (a := -r) (by rw [abs_neg, abs_of_nonneg hr])
     have h₁ := (abs_le.mp (hD _ _ hp n)).1
     have h₂ := (abs_le.mp (hD _ _ hm n)).2
-    rw [if_pos rfl] at h₁ h₂
+    rw [ite_eq_left rfl] at h₁ h₂
     change r ≤ budget n
     linarith
   · intro h
@@ -218,10 +219,10 @@ theorem phase_lossless_iff (hd : 0 < d) (keep : Fin d → Bool) {B : ℝ} (hb : 
   · intro h p
     by_contra hk
     have hp := h (d * 0 + p.val)
-    rw [phaseRadius, phaseOf_index, if_neg hk] at hp
+    rw [phaseRadius, phaseOf_index, ite_eq_right hk] at hp
     exact hb.not_ge hp
   · intro h n
-    rw [phaseRadius, if_pos (h _), min_eq_right hb.le]
+    rw [phaseRadius, ite_eq_left (h _), min_eq_right hb.le]
 
 /-! ## Exact boundary regressions -/
 
@@ -243,7 +244,7 @@ example (x : ℕ → ℝ) (n : ℕ) :
 
 example (x : ℕ → ℝ) :
     decimate 2 0 (zeroStuff 2 x) 3 = x 3 ∧ zeroStuff 2 x 3 = 0 :=
-  ⟨decimate_zeroStuff (by decide) x 3, if_neg (by decide : ¬2 ∣ 3)⟩
+  ⟨decimate_zeroStuff (by decide) x 3, ite_eq_right (by decide : ¬2 ∣ 3)⟩
 
 example (i : Fin 0) (x y : ℕ → ℝ) :
     finiteSample (fun n => x n + y n) i = finiteSample x i + finiteSample y i :=
