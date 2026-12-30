@@ -500,5 +500,786 @@
   "WaveLib.Spectrum.missing_normalization_counterexample": {
     "title": "Missing energy normalization falsifier",
     "family": "Windows & spectral representation"
+  },
+  "WaveLib.Frequency.phasor_norm": {
+    "family": "Fourier spectrum",
+    "title": "W055 · Unit phasor magnitude",
+    "summary": "‖phasor ω n‖=1 and phasor ω (a+b)=phasor ω a*phasor ω b."
+  },
+  "WaveLib.Frequency.phasor_add": {
+    "family": "Fourier spectrum",
+    "title": "Phasor add"
+  },
+  "WaveLib.Frequency.phasor_axes": {
+    "family": "Fourier spectrum",
+    "title": "Phasor axes"
+  },
+  "WaveLib.Spectrum.dftBin_linear": {
+    "family": "Fourier spectrum",
+    "title": "W067 · DFT linearity",
+    "summary": "For complex a,b and vectors x,y, dftBin (fun i=>a*x i+b*y i) k=a*dftBin x k+b*dftBin y k."
+  },
+  "WaveLib.Spectrum.dftBin_sub": {
+    "family": "Fourier spectrum",
+    "title": "Dft Bin sub"
+  },
+  "WaveLib.Spectrum.dftBin_one": {
+    "family": "Fourier spectrum",
+    "title": "Dft Bin one"
+  },
+  "WaveLib.Spectrum.dftBin_two_dc": {
+    "family": "Fourier spectrum",
+    "title": "Dft Bin two dc"
+  },
+  "WaveLib.Spectrum.dftBin_two_nyquist": {
+    "family": "Fourier spectrum",
+    "title": "Dft Bin two nyquist"
+  },
+  "WaveLib.Spectrum.binEnergy_mul": {
+    "family": "Fourier spectrum",
+    "title": "W069 · Bin energy multiplication",
+    "summary": "binEnergy (z*w)=binEnergy z*binEnergy w; nonnegative."
+  },
+  "WaveLib.Spectrum.binEnergy_nonneg": {
+    "family": "Fourier spectrum",
+    "title": "Bin Energy nonneg"
+  },
+  "WaveLib.Spectrum.binEnergy_eq_zero_iff": {
+    "family": "Fourier spectrum",
+    "title": "Bin Energy eq zero iff"
+  },
+  "WaveLib.Spectrum.binEnergy_complex_example": {
+    "family": "Fourier spectrum",
+    "title": "Bin Energy complex example"
+  },
+  "WaveLib.Spectrum.totalEnergy_pos_iff": {
+    "family": "Fourier spectrum",
+    "title": "Total Energy pos iff"
+  },
+  "WaveLib.Spectrum.spectralCentroid_band": {
+    "family": "Fourier spectrum",
+    "title": "Spectral Centroid band"
+  },
+  "WaveLib.Spectrum.spectralCentroid_eq_lower_iff": {
+    "family": "Fourier spectrum",
+    "title": "Spectral Centroid eq lower iff"
+  },
+  "WaveLib.Spectrum.spectralCentroid_eq_upper_iff": {
+    "family": "Fourier spectrum",
+    "title": "Spectral Centroid eq upper iff"
+  },
+  "WaveLib.Spectrum.spectralCentroid_bounds": {
+    "family": "Fourier spectrum",
+    "title": "W070 · Centroid support interval",
+    "summary": "For N > 0, spacingHz ≥ 0, and 0 < ∑ k : Fin N, binEnergy (X k), the spectralCentroid lies in [0, ((N : ℝ)−1)*spacingHz]."
+  },
+  "WaveLib.Spectrum.spectralCentroid_single": {
+    "family": "Fourier spectrum",
+    "title": "Spectral Centroid single"
+  },
+  "WaveLib.Spectrum.spectralCentroid_two_equal": {
+    "family": "Fourier spectrum",
+    "title": "Spectral Centroid two equal"
+  },
+  "WaveLib.Spectrum.silent_and_empty": {
+    "family": "Fourier spectrum",
+    "title": "Silent and empty"
+  },
+  "WaveLib.Sampling.sampleTime_step": {
+    "family": "Sampling",
+    "title": "W001 · Uniform clock increments",
+    "summary": "For all n, sampleTime period (n+1) − sampleTime period n = period; positivity gives strict monotonicity."
+  },
+  "WaveLib.Sampling.sampleTime_strictMono": {
+    "family": "Sampling",
+    "title": "Sample Time strict Mono"
+  },
+  "WaveLib.Sampling.secondsToIndex_bounds": {
+    "family": "Sampling",
+    "title": "W002 · Floor clock conversion",
+    "summary": "For rate>0, (secondsToIndex rate t : ℝ)/rate ≤ t < ((secondsToIndex rate t : ℝ)+1)/rate."
+  },
+  "WaveLib.Sampling.delay_comp": {
+    "family": "Sampling",
+    "title": "W003 · Delay composition",
+    "summary": "delay a (delay b x) n = delay (a+b) x n for all natural indices."
+  },
+  "WaveLib.Sampling.decimate_comp": {
+    "family": "Sampling",
+    "title": "W004 · Decimation composition",
+    "summary": "decimate b q (decimate a p x) n = decimate (a*b) (a*q+p) x n."
+  },
+  "WaveLib.Sampling.decimate_zeroStuff": {
+    "family": "Sampling",
+    "title": "W005 · Recover inserted samples",
+    "summary": "For factor>0, decimate factor 0 (zeroStuff factor x) n = x n."
+  },
+  "WaveLib.Sampling.zeroStuff_decimate_iff": {
+    "family": "Sampling",
+    "title": "Zero Stuff decimate iff"
+  },
+  "WaveLib.Sampling.finiteSample_add": {
+    "family": "Sampling",
+    "title": "W006 · Finite sample restriction",
+    "summary": "For every x,y : ℕ → ℝ and i : Fin N, finiteSample (fun n => x n + y n) i = finiteSample x i + finiteSample y i."
+  },
+  "WaveLib.Sampling.finiteSample_zeroExtend": {
+    "family": "Sampling",
+    "title": "W007 · Finite extension round trip",
+    "summary": "finiteSample (zeroExtend x) i = x i for all i; outside N equals zero."
+  },
+  "WaveLib.Sampling.zeroExtend_outside": {
+    "family": "Sampling",
+    "title": "Zero Extend outside"
+  },
+  "WaveLib.Sampling.difference_sum": {
+    "family": "Sampling",
+    "title": "W008 · Telescope finite increments",
+    "summary": "For N natural, ∑ n in range N, difference x n = x N − x 0."
+  },
+  "WaveLib.Sampling.cumulative_step": {
+    "family": "Sampling",
+    "title": "W009 · Prefix difference",
+    "summary": "cumulative x (N+1) − cumulative x N = x N."
+  },
+  "WaveLib.Sampling.linearHold_bounds": {
+    "family": "Sampling",
+    "title": "W010 · Interpolation stays inside endpoint range",
+    "summary": "For α∈[0,1], min(x n,x(n+1)) ≤ linearHold x n α ≤ max(...)."
+  },
+  "WaveLib.Sampling.phaseOf": {
+    "family": "Sampling",
+    "title": "Phase Of"
+  },
+  "WaveLib.Sampling.phaseOf_index": {
+    "family": "Sampling",
+    "title": "Phase Of index"
+  },
+  "WaveLib.Sampling.phase_reassemble": {
+    "family": "Sampling",
+    "title": "Phase reassemble"
+  },
+  "WaveLib.Sampling.polyphaseEquiv": {
+    "family": "Sampling",
+    "title": "Lossless polyphase split",
+    "summary": "Splitting and interleaving arbitrary streams are inverse operations at positive stride."
+  },
+  "WaveLib.Sampling.PhaseData": {
+    "family": "Sampling",
+    "title": "Phase Data"
+  },
+  "WaveLib.Sampling.phaseRadius": {
+    "family": "Sampling",
+    "title": "Phase Radius"
+  },
+  "WaveLib.Sampling.phaseDecoder": {
+    "family": "Sampling",
+    "title": "Phase Decoder"
+  },
+  "WaveLib.Sampling.phaseDecoder_bound": {
+    "family": "Sampling",
+    "title": "Phase Decoder bound"
+  },
+  "WaveLib.Sampling.phase_pulse": {
+    "family": "Sampling",
+    "title": "Phase pulse"
+  },
+  "WaveLib.Sampling.phase_minimax_iff": {
+    "family": "Sampling",
+    "title": "Price of missing sampling phases",
+    "summary": "Per-sample error budgets are feasible exactly when they cover the erased or noisy phase radius."
+  },
+  "WaveLib.Sampling.phase_lossless_iff": {
+    "family": "Sampling",
+    "title": "When noiseless decimation is reversible",
+    "summary": "For a positive peak allowance, every phase must survive to make zero worst-case error possible."
+  },
+  "WaveLib.Metrics.sampleL1_add_le": {
+    "family": "Energy and error",
+    "title": "W021 · Finite L1 triangle inequality",
+    "summary": "sampleL1 (fun i => x i+y i) ≤ sampleL1 x+sampleL1 y."
+  },
+  "WaveLib.Metrics.sampleEnergy_nonneg": {
+    "family": "Energy and error",
+    "title": "Sample Energy nonneg"
+  },
+  "WaveLib.Metrics.sampleEnergy_eq_zero_iff": {
+    "family": "Energy and error",
+    "title": "W022 · Energy definiteness",
+    "summary": "sampleEnergy x ≥0 and sampleEnergy x=0 iff every x i=0."
+  },
+  "WaveLib.Metrics.sampleEnergy_scale": {
+    "family": "Energy and error",
+    "title": "Sample Energy scale"
+  },
+  "WaveLib.Metrics.meanSquare_scale": {
+    "family": "Energy and error",
+    "title": "W023 · Mean-square homogeneity",
+    "summary": "meanSquare (fun i => a*x i) = a^2*meanSquare x."
+  },
+  "WaveLib.Metrics.meanSquare_nonneg": {
+    "family": "Energy and error",
+    "title": "Mean Square nonneg"
+  },
+  "WaveLib.Metrics.rmsAmplitude_nonneg": {
+    "family": "Energy and error",
+    "title": "Rms Amplitude nonneg"
+  },
+  "WaveLib.Metrics.rmsAmplitude_sq": {
+    "family": "Energy and error",
+    "title": "W024 · RMS squared recovers mean square",
+    "summary": "rmsAmplitude x ^2 = meanSquare x; show nonnegative first."
+  },
+  "WaveLib.Metrics.ceilingPeak_le_nat_iff": {
+    "family": "Energy and error",
+    "title": "Ceiling Peak le nat iff"
+  },
+  "WaveLib.Metrics.peakWithin_ceilingPeak": {
+    "family": "Energy and error",
+    "title": "Peak Within ceiling Peak"
+  },
+  "WaveLib.Metrics.ceilingPeak_zero": {
+    "family": "Energy and error",
+    "title": "Ceiling Peak zero"
+  },
+  "WaveLib.Metrics.ceilingPeak_empty": {
+    "family": "Energy and error",
+    "title": "Ceiling Peak empty"
+  },
+  "WaveLib.Metrics.ceilingPeak_of_max": {
+    "family": "Energy and error",
+    "title": "Ceiling Peak of max"
+  },
+  "WaveLib.Metrics.ceilingPeak_gap": {
+    "family": "Energy and error",
+    "title": "W025 · Integer peak bound",
+    "summary": "For every i : Fin N, |x i| ≤ ceilingPeak x. All-zero and empty signals have ceilingPeak 0. If N > 0, some i attains the largest absolute sample and 0 ≤ ceilingPeak x − |x i| < 1."
+  },
+  "WaveLib.Metrics.signedMean_translate": {
+    "family": "Energy and error",
+    "title": "W026 · Mean translation",
+    "summary": "If N>0, signedMean (fun i => x i+c) = signedMean x+c."
+  },
+  "WaveLib.Metrics.sum_eq_mul_signedMean": {
+    "family": "Energy and error",
+    "title": "Sum eq mul signed Mean"
+  },
+  "WaveLib.Metrics.sampleEnergy_sub_const": {
+    "family": "Energy and error",
+    "title": "Sample Energy sub const"
+  },
+  "WaveLib.Metrics.centeredEnergy_decomp": {
+    "family": "Energy and error",
+    "title": "W027 · Centered energy decomposition",
+    "summary": "sampleEnergy x = centeredEnergy x + (N:ℝ)*(signedMean x)^2 for N>0."
+  },
+  "WaveLib.Metrics.offset_loss": {
+    "family": "Energy and error",
+    "title": "Offset loss"
+  },
+  "WaveLib.Metrics.optimal_offset_iff": {
+    "family": "Energy and error",
+    "title": "Optimal offset iff"
+  },
+  "WaveLib.Metrics.meanSquaredError_symm": {
+    "family": "Energy and error",
+    "title": "Mean Squared Error symm"
+  },
+  "WaveLib.Metrics.meanSquaredError_eq_zero_iff": {
+    "family": "Energy and error",
+    "title": "W028 · MSE symmetry and exactness",
+    "summary": "meanSquaredError x y = meanSquaredError y x, and MSE=0 iff x=y."
+  },
+  "WaveLib.Metrics.peakWithin.energy_le": {
+    "family": "Energy and error",
+    "title": "W029 · Peak to energy bound",
+    "summary": "If 0≤B and peakWithin x B, sampleEnergy x ≤ (N:ℝ)*B^2."
+  },
+  "WaveLib.Metrics.peakWithin.energy_eq_iff": {
+    "family": "Energy and error",
+    "title": "Energy eq iff"
+  },
+  "WaveLib.Metrics.crossInner_sq_le": {
+    "family": "Energy and error",
+    "title": "W030 · Cauchy–Schwarz for sampled signals",
+    "summary": "crossInner x y ^2 ≤ sampleEnergy x*sampleEnergy y."
+  },
+  "WaveLib.Metrics.weighted_gain_loss": {
+    "family": "Energy and error",
+    "title": "Weighted gain loss"
+  },
+  "WaveLib.Metrics.optimal_gain_iff": {
+    "family": "Energy and error",
+    "title": "Optimal gain iff"
+  },
+  "WaveLib.Metrics.crossInner_sq_eq_iff": {
+    "family": "Energy and error",
+    "title": "Cross Inner sq eq iff"
+  },
+  "WaveLib.Metrics.EnergyRegression.empty": {
+    "family": "Energy and error",
+    "title": "Empty"
+  },
+  "WaveLib.Metrics.EnergyRegression.signed_pair": {
+    "family": "Energy and error",
+    "title": "Signed pair"
+  },
+  "WaveLib.Metrics.EnergyRegression.constant_trace": {
+    "family": "Energy and error",
+    "title": "Constant trace"
+  },
+  "WaveLib.Metrics.EnergyRegression.rounded_peaks": {
+    "family": "Energy and error",
+    "title": "Rounded peaks"
+  },
+  "WaveLib.Metrics.EnergyRegression.template_cases": {
+    "family": "Energy and error",
+    "title": "Template cases"
+  },
+  "WaveLib.Spectrum.coherentGain_const": {
+    "family": "Spectral windows",
+    "title": "Coherent Gain const"
+  },
+  "WaveLib.Spectrum.rectWindow_gain": {
+    "family": "Spectral windows",
+    "title": "W061 · Rectangular gain",
+    "summary": "For N>0, the mean window weight equals 1."
+  },
+  "WaveLib.Spectrum.rectWindow_boundary": {
+    "family": "Spectral windows",
+    "title": "Rect Window boundary"
+  },
+  "WaveLib.Spectrum.hannWindow_range": {
+    "family": "Spectral windows",
+    "title": "W062 · Hann range and endpoints",
+    "summary": "For N≥2, 0≤hannWindow i≤1, and first and last weights are zero."
+  },
+  "WaveLib.Spectrum.hannWindow_first": {
+    "family": "Spectral windows",
+    "title": "Hann Window first"
+  },
+  "WaveLib.Spectrum.hannWindow_last": {
+    "family": "Spectral windows",
+    "title": "Hann Window last"
+  },
+  "WaveLib.Spectrum.hannWindow_two": {
+    "family": "Spectral windows",
+    "title": "Hann Window two"
+  },
+  "WaveLib.Spectrum.hannWindow_three_center": {
+    "family": "Spectral windows",
+    "title": "Hann Window three center"
+  },
+  "WaveLib.Spectrum.hammingWindow_affine": {
+    "family": "Spectral windows",
+    "title": "Hamming Window affine"
+  },
+  "WaveLib.Spectrum.hammingWindow_range": {
+    "family": "Spectral windows",
+    "title": "W063 · Hamming weight lower bound",
+    "summary": "For every i, 2/25≤hammingWindow i≤1."
+  },
+  "WaveLib.Spectrum.hammingWindow_three": {
+    "family": "Spectral windows",
+    "title": "Hamming Window three"
+  },
+  "WaveLib.Spectrum.applyWindow_loss": {
+    "family": "Spectral windows",
+    "title": "Apply Window loss"
+  },
+  "WaveLib.Spectrum.applyWindow_energy_le": {
+    "family": "Spectral windows",
+    "title": "W064 · Window energy contraction",
+    "summary": "If ∀i |w i|≤1 then sampleEnergy (applyWindow w x)≤sampleEnergy x."
+  },
+  "WaveLib.Spectrum.applyWindow_boundary": {
+    "family": "Spectral windows",
+    "title": "Apply Window boundary"
+  },
+  "WaveLib.Spectrum.applyWindow_contraction_iff": {
+    "family": "Spectral windows",
+    "title": "Apply Window contraction iff"
+  },
+  "WaveLib.Spectrum.coherentGain_normalize": {
+    "family": "Spectral windows",
+    "title": "W065 · DC normalization",
+    "summary": "For N>0 and coherentGain w≠0, coherentGain (fun i=>w i/coherentGain w)=1."
+  },
+  "WaveLib.Spectrum.coherentGain_normalize_rect": {
+    "family": "Spectral windows",
+    "title": "Coherent Gain normalize rect"
+  },
+  "WaveLib.Spectrum.coherentGain_zero": {
+    "family": "Spectral windows",
+    "title": "Coherent Gain zero"
+  },
+  "WaveLib.Spectrum.windowEnergyGap": {
+    "family": "Spectral windows",
+    "title": "Window gain penalty",
+    "summary": "Energy gain minus squared coherent gain equals the mean squared deviation of the window weights."
+  },
+  "WaveLib.Spectrum.coherentGain_sq_le": {
+    "family": "Spectral windows",
+    "title": "W066 · Coherent gain squared bounded by energy gain",
+    "summary": "For N>0, coherentGain w ^2 ≤ windowEnergyGain w."
+  },
+  "WaveLib.Spectrum.windowEnergyGain_eq_iff": {
+    "family": "Spectral windows",
+    "title": "Window Energy Gain eq iff"
+  },
+  "WaveLib.Spectrum.windowEnergyGain_const": {
+    "family": "Spectral windows",
+    "title": "Window Energy Gain const"
+  },
+  "WaveLib.Spectrum.signed_window": {
+    "family": "Spectral windows",
+    "title": "Signed window"
+  },
+  "WaveLib.Metrics.Affine.center": {
+    "family": "Gain estimation",
+    "title": "Center"
+  },
+  "WaveLib.Metrics.Affine.gain": {
+    "family": "Gain estimation",
+    "title": "Gain"
+  },
+  "WaveLib.Metrics.Affine.offset": {
+    "family": "Gain estimation",
+    "title": "Offset"
+  },
+  "WaveLib.Metrics.Affine.loss": {
+    "family": "Gain estimation",
+    "title": "Loss"
+  },
+  "WaveLib.Metrics.Affine.Best": {
+    "family": "Gain estimation",
+    "title": "Best"
+  },
+  "WaveLib.Metrics.Affine.center_energy": {
+    "family": "Gain estimation",
+    "title": "Center energy"
+  },
+  "WaveLib.Metrics.Affine.centered_nonneg": {
+    "family": "Gain estimation",
+    "title": "Centered nonneg"
+  },
+  "WaveLib.Metrics.Affine.singular_iff": {
+    "family": "Gain estimation",
+    "title": "Singular iff"
+  },
+  "WaveLib.Metrics.Affine.mean_residual": {
+    "family": "Gain estimation",
+    "title": "Mean residual"
+  },
+  "WaveLib.Metrics.Affine.loss_split": {
+    "family": "Gain estimation",
+    "title": "Loss split"
+  },
+  "WaveLib.Metrics.Affine.gain_penalty": {
+    "family": "Gain estimation",
+    "title": "Gain penalty"
+  },
+  "WaveLib.Metrics.Affine.loss_identity": {
+    "family": "Gain estimation",
+    "title": "Loss identity"
+  },
+  "WaveLib.Metrics.Affine.fit_best": {
+    "family": "Gain estimation",
+    "title": "Fit best"
+  },
+  "WaveLib.Metrics.Affine.best_iff": {
+    "family": "Gain estimation",
+    "title": "Best iff"
+  },
+  "WaveLib.Metrics.Affine.observe": {
+    "family": "Gain estimation",
+    "title": "Observe"
+  },
+  "WaveLib.Metrics.Affine.observe_loss": {
+    "family": "Gain estimation",
+    "title": "Observe loss"
+  },
+  "WaveLib.Metrics.Affine.gain_bound": {
+    "family": "Gain estimation",
+    "title": "Gain bound"
+  },
+  "WaveLib.Metrics.Affine.exact_gain": {
+    "family": "Gain estimation",
+    "title": "Exact gain"
+  },
+  "WaveLib.Metrics.Affine.gain_radius": {
+    "family": "Gain estimation",
+    "title": "Gain radius"
+  },
+  "WaveLib.Metrics.Affine.hide_gain": {
+    "family": "Gain estimation",
+    "title": "Hide gain"
+  },
+  "WaveLib.Metrics.Affine.Guaranteed": {
+    "family": "Gain estimation",
+    "title": "Guaranteed"
+  },
+  "WaveLib.Metrics.Affine.zero_trace_test": {
+    "family": "Gain estimation",
+    "title": "Zero trace test"
+  },
+  "WaveLib.Metrics.Affine.minimax_iff": {
+    "family": "Gain estimation",
+    "title": "Minimax iff"
+  },
+  "WaveLib.Metrics.Affine.energy_minimax_iff": {
+    "family": "Gain estimation",
+    "title": "Gain recovery with an unknown offset",
+    "summary": "The exact gain radius is the square root of the noise energy budget divided by centered template energy. Constant templates have no finite guarantee."
+  },
+  "WaveLib.Metrics.Affine.design_ceiling": {
+    "family": "Gain estimation",
+    "title": "Balance and saturation",
+    "summary": "A peak-limited pilot reaches its centered energy ceiling precisely when every sample saturates and the signed mean vanishes."
+  },
+  "WaveLib.Metrics.Affine.constant_obstruction": {
+    "family": "Gain estimation",
+    "title": "Constant obstruction"
+  },
+  "WaveLib.Metrics.Affine.balanced_pair": {
+    "family": "Gain estimation",
+    "title": "Balanced pair"
+  },
+  "WaveLib.Spectrum.Recovery.loss": {
+    "family": "Fourier recovery",
+    "title": "Loss"
+  },
+  "WaveLib.Spectrum.Recovery.loss_nonneg": {
+    "family": "Fourier recovery",
+    "title": "Loss nonneg"
+  },
+  "WaveLib.Spectrum.Recovery.loss_eq_zero_iff": {
+    "family": "Fourier recovery",
+    "title": "Loss eq zero iff"
+  },
+  "WaveLib.Spectrum.Recovery.loss_parseval": {
+    "family": "Fourier recovery",
+    "title": "Loss parseval"
+  },
+  "WaveLib.Spectrum.Recovery.project": {
+    "family": "Fourier recovery",
+    "title": "Project"
+  },
+  "WaveLib.Spectrum.Recovery.project_bin": {
+    "family": "Fourier recovery",
+    "title": "Project bin"
+  },
+  "WaveLib.Spectrum.Recovery.projection_error": {
+    "family": "Fourier recovery",
+    "title": "Projection error"
+  },
+  "WaveLib.Spectrum.Recovery.projection_split": {
+    "family": "Fourier recovery",
+    "title": "Cost of a different reconstruction",
+    "summary": "Any competing signal supported on the same bins adds its entire squared distance from the orthogonal projection."
+  },
+  "WaveLib.Spectrum.Recovery.projection_unique": {
+    "family": "Fourier recovery",
+    "title": "Projection unique"
+  },
+  "WaveLib.Spectrum.Recovery.radius": {
+    "family": "Fourier recovery",
+    "title": "Radius"
+  },
+  "WaveLib.Spectrum.Recovery.risk": {
+    "family": "Fourier recovery",
+    "title": "Risk"
+  },
+  "WaveLib.Spectrum.Recovery.Admissible": {
+    "family": "Fourier recovery",
+    "title": "Admissible"
+  },
+  "WaveLib.Spectrum.Recovery.Observes": {
+    "family": "Fourier recovery",
+    "title": "Observes"
+  },
+  "WaveLib.Spectrum.Recovery.decode": {
+    "family": "Fourier recovery",
+    "title": "Decode"
+  },
+  "WaveLib.Spectrum.Recovery.decode_congr": {
+    "family": "Fourier recovery",
+    "title": "Decode congr"
+  },
+  "WaveLib.Spectrum.Recovery.decode_bin": {
+    "family": "Fourier recovery",
+    "title": "Decode bin"
+  },
+  "WaveLib.Spectrum.Recovery.decode_le": {
+    "family": "Fourier recovery",
+    "title": "Decode le"
+  },
+  "WaveLib.Spectrum.Recovery.extremal": {
+    "family": "Fourier recovery",
+    "title": "Extremal"
+  },
+  "WaveLib.Spectrum.Recovery.extremal_feasible": {
+    "family": "Fourier recovery",
+    "title": "Extremal feasible"
+  },
+  "WaveLib.Spectrum.Recovery.pair_identity": {
+    "family": "Fourier recovery",
+    "title": "Two indistinguishable spectra",
+    "summary": "Their average loss is the optimal risk plus the energy emitted by the decoder on a zero observation."
+  },
+  "WaveLib.Spectrum.Recovery.unavoidable": {
+    "family": "Fourier recovery",
+    "title": "Unavoidable"
+  },
+  "WaveLib.Spectrum.Recovery.fixed_iff": {
+    "family": "Fourier recovery",
+    "title": "Sharp fixed-mask recovery",
+    "summary": "The worst-case guarantee includes the energy of every unresolved Fourier coordinate with the exact inverse normalization."
+  },
+  "WaveLib.Spectrum.Recovery.Policy": {
+    "family": "Adaptive measurements",
+    "title": "Policy"
+  },
+  "WaveLib.Spectrum.Recovery.Runs": {
+    "family": "Adaptive measurements",
+    "title": "Runs"
+  },
+  "WaveLib.Spectrum.Recovery.can_run": {
+    "family": "Adaptive measurements",
+    "title": "Can run"
+  },
+  "WaveLib.Spectrum.Recovery.zero_path": {
+    "family": "Adaptive measurements",
+    "title": "Zero path"
+  },
+  "WaveLib.Spectrum.Recovery.batch": {
+    "family": "Adaptive measurements",
+    "title": "Batch"
+  },
+  "WaveLib.Spectrum.Recovery.batch_spec": {
+    "family": "Adaptive measurements",
+    "title": "Batch spec"
+  },
+  "WaveLib.Spectrum.Recovery.Guarantees": {
+    "family": "Adaptive measurements",
+    "title": "Guarantees"
+  },
+  "WaveLib.Spectrum.Recovery.adaptive_iff": {
+    "family": "Adaptive measurements",
+    "title": "Adaptive queries under separate bin caps",
+    "summary": "Every worst-case guarantee of a deterministic decision tree is attainable by a fixed set under the same constraint on distinct queries."
+  },
+  "WaveLib.Spectrum.Recovery.saving": {
+    "family": "Adaptive measurements",
+    "title": "Saving"
+  },
+  "WaveLib.Spectrum.Recovery.threshold_optimal": {
+    "family": "Adaptive measurements",
+    "title": "Threshold optimal"
+  },
+  "WaveLib.Spectrum.Recovery.optimal_iff": {
+    "family": "Adaptive measurements",
+    "title": "Rank measurements by squared error saved",
+    "summary": "An optimal mask separates included and excluded bins by a common savings threshold. The certificate applies to adaptive competitors."
+  },
+  "WaveLib.Spectrum.Recovery.three_bins": {
+    "family": "Adaptive measurements",
+    "title": "When measuring the biggest bin wastes a read",
+    "summary": "With caps 5, 4, 1 and error bounds 5, 1, 1/2, the one-read optimum is 9."
+  },
+  "WaveLib.Spectrum.Recovery.largest_bin_fails": {
+    "family": "Adaptive measurements",
+    "title": "Largest bin fails"
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.packet": {
+    "family": "Addressed spectra",
+    "title": "Packet"
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.header": {
+    "family": "Addressed spectra",
+    "title": "Header"
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.payload": {
+    "family": "Addressed spectra",
+    "title": "Payload"
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.read_payload": {
+    "family": "Addressed spectra",
+    "title": "Read payload"
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.trace": {
+    "family": "Addressed spectra",
+    "title": "Trace"
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.spectrum": {
+    "family": "Addressed spectra",
+    "title": "Spectrum"
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.address": {
+    "family": "Addressed spectra",
+    "title": "Address"
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.address_correct": {
+    "family": "Addressed spectra",
+    "title": "Address correct"
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.interrogate": {
+    "family": "Addressed spectra",
+    "title": "Interrogate"
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.adaptive_exact": {
+    "family": "Addressed spectra",
+    "title": "Follow the header",
+    "summary": "Two noiseless readings recover the addressed trace at any positive payload count."
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.Fixed": {
+    "family": "Addressed spectra",
+    "title": "Fixed"
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.slots": {
+    "family": "Addressed spectra",
+    "title": "Slots"
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.slots_card": {
+    "family": "Addressed spectra",
+    "title": "Slots card"
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.missing": {
+    "family": "Addressed spectra",
+    "title": "Missing"
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.missed_equal": {
+    "family": "Addressed spectra",
+    "title": "Missed equal"
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.unit_separation": {
+    "family": "Addressed spectra",
+    "title": "Unit separation"
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.fixed_lower": {
+    "family": "Addressed spectra",
+    "title": "Fixed lower"
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.header_error": {
+    "family": "Addressed spectra",
+    "title": "Header error"
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.fixed_iff": {
+    "family": "Addressed spectra",
+    "title": "Plateau below exact recovery",
+    "summary": "One fixed read and n−1 fixed reads have the same minimax risk of 1/(n+1) in the addressed family."
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.unpack": {
+    "family": "Addressed spectra",
+    "title": "Unpack"
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.unpack_correct": {
+    "family": "Addressed spectra",
+    "title": "Unpack correct"
+  },
+  "WaveLib.Spectrum.Recovery.Addressed.fixed_exact_iff": {
+    "family": "Addressed spectra",
+    "title": "Fixed read threshold for addressed spectra",
+    "summary": "Exact recovery requires one fixed read per possible payload position. The nonzero position determines the missing header."
   }
 }

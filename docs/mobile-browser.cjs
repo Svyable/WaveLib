@@ -71,6 +71,23 @@ const server=http.createServer((req,res)=>{
      assert.equal(await page.locator(tasks).count(),100)
     }
     // Real instrument interaction, not just navigation.
+    if(wave&&name==='recovery/'){
+     const loss=page.locator('#actual')
+     assert.equal(await loss.innerText(),'9')
+     await page.locator('#largest').click()
+     assert.equal(await loss.innerText(),'14')
+     await page.locator('#bars button').nth(2).click()
+     assert.equal(await loss.innerText(),'55/4')
+     await page.locator('#optimal').click()
+     assert.equal(await loss.innerText(),'9')
+     await page.locator('#err').fill('-1,2,3')
+     assert.ok(await page.locator('#optimal').isDisabled())
+     assert.equal(await loss.innerText(),'')
+     await page.locator('#three').click()
+     assert.equal(await loss.innerText(),'9')
+     await page.locator('#n').press('End')
+     assert.equal(await page.locator('#fixed').innerText(),'128')
+    }
     if(wave&&name==='chain/'){
      const peak=page.locator('#peak'),before=await peak.innerText()
      await page.getByRole('button',{name:'Rail overshoot'}).click()

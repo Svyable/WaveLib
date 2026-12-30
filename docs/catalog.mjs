@@ -36,7 +36,7 @@ async function start(){
       if(r.evidence){
         const v=r.evidence;
         body.append(make("p",`Pinned checked commit ${v.proofCommit.slice(0,12)}. Source bytes and recorded dependency pins match the inventory. `+
-          (v.namedAudit?((r.kind==="def"||r.kind==="abbrev")?"Audited definition, not an open-task proof. ":"Named theorem audit. ")+(v.audit.axiomsByName?.[r.name]?"Axiom dependencies: "+(v.audit.axiomsByName[r.name].join(", ")||"none"):"Checked allowed axiom set: "+v.audit.allowed.join(", "))+".":"The containing module was replayed; no individual named audit recorded.")));
+          (v.namedAudit?((r.kind!=="theorem"&&r.kind!=="lemma")?"Audited definition, not an open-task proof. ":"Named theorem audit. ")+(v.audit.axiomsByName?.[r.name]?"Axiom dependencies: "+(v.audit.axiomsByName[r.name].join(", ")||"none"):"Checked allowed axiom set: "+v.audit.allowed.join(", "))+".":"The containing module was replayed; no individual named audit recorded.")));
         if(v.sourceEquivalentHead)body.append(make("p",`Checked merge and source head ${v.sourceEquivalentHead.slice(0,12)} have identical source/dependency blobs.`));
         addLink(body,"Pinned Lean ↗",v.sourceUrl+"#L"+r.line);
         addLink(body,"Build, audit & replay receipt ↗",v.build.run);

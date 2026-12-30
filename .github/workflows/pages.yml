@@ -28,7 +28,7 @@ jobs:
         run: |
           set -eu
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
-          node --test docs/model.test.mjs docs/catalog.test.mjs docs/tasks.test.mjs
+          node --test docs/model.test.mjs docs/catalog.test.mjs docs/tasks.test.mjs docs/recovery/model.test.mjs
       - name: Generate source inventory into temporary Pages artifact
         run: |
           set -euxo pipefail

@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: 0BSD · prose CC0-1.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recovery Desk · WaveLib</title>
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="desk.css">
+<script type="module" src="desk.mjs"></script>
+</head>
+<body>
+<header><a href="../"><img src="../mark.svg" alt="" width="34" height="34">WaveLib</a>
+<nav><a href="../tasks/#W068">Fourier tasks</a><a href="https://github.com/Svyable/WaveLib/blob/main/docs/research/recovery.md">Derivation ↗</a></nav></header>
+<main>
+<p class="tag">Recovery Desk &nbsp; / &nbsp; Noisy Fourier measurements</p>
+<h1>Which bins are worth reading?</h1>
+<p class="lead">Spend a limited number of measurements where they remove the most uncertainty. Compare your choices with the smallest possible worst-case error.</p>
+<div class="workspace">
+<section aria-labelledby="settings">
+<h2 id="settings">Measurement limits</h2>
+<div class="presets"><button id="three">Three bins</button><button id="field">Sensor bank</button><button id="equal">Tied gains</button></div>
+<label for="amp">Amplitude caps <i>A</i></label>
+<input id="amp" type="text" value="5, 4, 1" autocomplete="off" spellcheck="false">
+<label for="err">Absolute error caps <i>E</i></label>
+<input id="err" type="text" value="5, 1, 0.5" autocomplete="off" spellcheck="false">
+<p class="hint">One nonnegative decimal per bin, in DFT units. Separate entries with commas or spaces. Up to 128 bins and six decimal places.</p>
+<label for="budget">Read budget <output id="budgetText" for="budget">1 of 3</output></label>
+<input type="range" id="budget" min="0" max="3" value="1">
+<p role="alert" id="error"></p>
+</section>
+<section aria-labelledby="result" class="dark">
+<h2 id="result">Worst-case sample error</h2>
+<div id="numbers" aria-live="polite">
+<div class="pair"><div><small>YOUR MASK</small><strong id="actual">—</strong></div><div><small>OPTIMUM</small><strong id="best">—</strong></div></div>
+<p id="message"></p>
+</div>
+<p class="hint">Total squared error over all time samples. The inverse DFT contributes a factor of 1/N.</p>
+<div class="buttons"><button class="accent" id="optimal">Choose best bins</button><button id="largest">Largest amplitudes</button><button id="clear">Clear</button></div>
+</section>
+</div>
+<section id="chart">
+<div class="heading"><h2>Measurement value</h2><span id="chosen"></span></div>
+<p class="hint">Select bins to change the mask. Each bar shows the reduction in squared spectral error. At capacity, a new selection replaces the oldest one.</p>
+<div class="line legend" aria-hidden="true"><span>Bin</span><span>Cap</span><span>Error</span><span>Saving</span><span>Residual</span></div>
+<div id="bars" role="group" aria-label="Fourier bin choices"></div>
+<p id="cutoff"></p>
+<details><summary>See two signals that give the same readings</summary>
+<p>Every measured bin can report zero for either of the spectra below. Taking the inverse DFT gives two opposite time signals. Any estimate must incur at least the displayed worst-case loss on one of them.</p>
+<p><b>Positive spectrum</b></p><code id="plus"></code>
+<p><b>Negative spectrum</b></p><code id="minus"></code>
+</details>
+</section>
+<section id="contrast">
+<p class="tag">Changing the assumption</p><h2>When does a second look help?</h2>
+<p>With separate magnitude caps and arbitrary errors inside each disc, a decision tree cannot improve the guaranteed loss. All replies can be zero, so the bins read along that path already give an equally good fixed plan.</p>
+<p>Now let one noiseless header identify the only active payload bin. Its unknown complex value has magnitude one. Read the header, then read that bin. A fixed plan must include every possible payload position to guarantee exact recovery.</p>
+<label for="n">Payload positions <output id="nt" for="n">16</output></label>
+<input id="n" type="range" min="3" max="128" value="16">
+<div class="gauge"><span>Adaptive</span><i id="adapt"></i><b>2</b></div>
+<div class="gauge"><span>Fixed</span><i></i><b id="fixed">16</b></div>
+<p id="explain"></p>
+</section>
+<section class="sources"><h2>Check the argument</h2>
+<p>These calculations use exact decimal inputs and integer arithmetic for the comparisons and fractions. Bar lengths are rounded. The browser implementation is separate from the Lean proofs. No real-signal symmetry, noise distribution or audio playback is assumed.</p>
+<nav><a href="https://github.com/Svyable/WaveLib/blob/main/WaveLib/Seed/SpectralRecovery.lean">Fixed masks ↗</a>
+<a href="https://github.com/Svyable/WaveLib/blob/main/WaveLib/Seed/AdaptiveRecovery.lean">Adaptive queries ↗</a>
+<a href="https://github.com/Svyable/WaveLib/blob/main/WaveLib/Seed/AddressedRecovery.lean">Header example ↗</a>
+<a href="https://github.com/Svyable/WaveLib/blob/main/docs/recovery/model.test.mjs">Tests ↗</a></nav></section>
+</main>
+<footer><a href="../">WaveLib home</a><a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a></footer>
+</body></html>

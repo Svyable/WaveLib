@@ -7,7 +7,8 @@ export function solutionEvidence(task,inventory){
  const row=inventory?.declarations?.find(d=>d.name===s.declaration&&d.module===s.module);
  return (row?.kind==="theorem"||row?.kind==="lemma")&&row.status==="named-audit"&&
   row.evidence?.namedAudit===true&&row.evidence?.build?.conclusion==="success"&&
-  row.evidence?.audit?.names?.includes(s.declaration)?row:null;
+  Array.isArray(s.auditNames)&&s.auditNames.includes(s.declaration)&&
+  s.auditNames.every(n=>row.evidence?.audit?.names?.includes(n))?row:null;
 }
 export function filterTasks(tasks,{query="",family="",difficulty="",status="",inventory=null}={}){
 
