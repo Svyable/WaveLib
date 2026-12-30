@@ -24,7 +24,7 @@ jobs:
         run: |
           set -euo pipefail
           lake exe cache get
-          lake build +WaveLib.NMR.Saturation +WaveLib.NMR.Physical +WaveLib.NMR.Mixture
+          lake build +WaveLib.NMR.Frontier
       - name: Verify every theorem
         run: |
           set -euo pipefail
@@ -33,13 +33,13 @@ jobs:
           import re, subprocess
           names=[]
           lines=[]
-          for m in ['Edge','Global','Saturation','Physical','Mixture']:
+          for m in ['Edge','Global','Saturation','Physical','Mixture','Frontier']:
               s=Path(f'WaveLib/NMR/{m}.lean').read_text()
               assert not re.search(r'\b(sorry|axiom|admit|native_decide)\b',s)
               lines.append(f'import WaveLib.NMR.{m}')
               ns=re.search(r'^namespace (\S+)',s,re.M)[1]
               names.extend(ns+'.'+x for x in re.findall(r'^(?:lemma|theorem) (\w+)',s,re.M))
-          assert len(names)>=45
+          assert len(names)>=52
           Path('/tmp/NMR.lean').write_text('\n'.join(lines+['#print axioms '+x for x in names])+'\n')
           a=subprocess.check_output(['lake','env','lean','/tmp/NMR.lean'],text=True)
           print(a)
@@ -48,9 +48,5 @@ jobs:
           for n,r in rows:
               assert set(r.replace(',',' ').split()) <= {'propext','Classical.choice','Quot.sound'},n
           PY
-      - name: Fresh kernel replay of all three roots and their dependencies
-        run: |
-          set -euo pipefail
-          for m in Saturation Physical Mixture; do
-            lake env leanchecker --fresh "WaveLib.NMR.$m"
-          done
+      - name: Fresh kernel replay of the joint root and all transitive imports
+        run: lake env leanchecker --fresh WaveLib.NMR.Frontier
