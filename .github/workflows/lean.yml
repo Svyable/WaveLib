@@ -3,9 +3,9 @@ name: Lean proof
 on:
   push:
     branches: [main]
-    paths: ['**/*.lean', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/lean.yml']
+    paths: ['**/*.lean', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/lean.yml', 'docs/research/check-*.py']
   pull_request:
-    paths: ['**/*.lean', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/lean.yml']
+    paths: ['**/*.lean', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/lean.yml', 'docs/research/check-*.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -48,6 +48,13 @@ jobs:
           done
           if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/RailChannel.lean WaveLib/InternalRails.lean WaveLib/Chain.lean WaveLib/Windows.lean WaveLib/WindowDP.lean WaveLib/MinimalWindows.lean WaveLib/OnlineWindows.lean WaveLib/AdaptiveWindows.lean WaveLib/AnytimeWindows.lean WaveLib/Seed/*.lean; then exit 1; fi
           node scripts/check-slew.mjs
+      - name: Cross-check research examples and execute generated compiler tests
+        run: |
+          set -euo pipefail
+          python3 docs/research/check-sparse.py
+          python3 docs/research/check-haar.py
+          python3 docs/research/check-design.py
+          python3 docs/research/check-compiler.py
       - name: Audit every public seed declaration, including recovery results
         run: |
           set -euo pipefail
