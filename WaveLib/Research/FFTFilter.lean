@@ -33,7 +33,8 @@ noncomputable def cyclicZMod {N : ℕ} [NeZero N] (h x : ZMod N → ℂ) (k : ZM
 theorem dft_cyclicZMod {N : ℕ} [NeZero N] (h x : ZMod N → ℂ) (k : ZMod N) :
     ZMod.dft (cyclicZMod h x) k = ZMod.dft h k * ZMod.dft x k := by
   simp only [ZMod.dft_apply, cyclicZMod, smul_eq_mul, Finset.mul_sum, Finset.sum_mul]
-  rw [Finset.sum_comm]
+  conv_lhs => rw [Finset.sum_comm]
+  conv_rhs => rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun a _ => ?_
   refine Fintype.sum_equiv (Equiv.addRight (-a)) _ _ ?_
   intro j
@@ -72,7 +73,9 @@ theorem idft_product_eq_cyclic {N : ℕ} [NeZero N]
   symm
   refine Fintype.sum_equiv e.toEquiv _ _ ?_
   intro a
-  simp only [e, RingEquiv.symm_apply_apply]
+  change h a * x (e.symm (e k - e a)) =
+    h (e.symm (e a)) * x (e.symm (e k - e a))
+  rw [RingEquiv.symm_apply_apply]
 
 /-- Executable fixed-point bin multiplication at scale s. -/
 def productInput (s : ℕ) (A B : ℕ → Fixed) (i : ℕ) : Fixed :=
