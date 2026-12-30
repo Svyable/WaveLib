@@ -52,7 +52,7 @@ lemma triangle_aux (n : ℕ) (x : ℝ) (xs : List ℝ)
     (hn : xs.length = n) (hx : 0 ≤ x) (hl : legal x xs) :
     2*x^3/3 + cubes xs ≤ 2*(x+xs.sum)^3/3 := by
   induction n using Nat.strong_induction_on generalizing x xs with
-  | h n ih =>
+  | ind n ih =>
     cases xs with
     | nil => simp [cubes]
     | cons y ys =>
