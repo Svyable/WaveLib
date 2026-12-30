@@ -11,14 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f34bf0043940764e1843732fcb66a935d5a53926
+          ref: b2f8a3253721d6a2dfc45524ddb6f453df2482ba
           fetch-depth: 0
           persist-credentials: false
       - name: Scope and pinned native toolchain
         run: |
           set -euxo pipefail
-          test "$(git rev-parse HEAD)" = "f34bf0043940764e1843732fcb66a935d5a53926"
-          test "$(git hash-object WaveLib/Research/MertensFixedFFT.lean)" = "55023d30430d94e265f3e6d8c8fe71df5bca03bc"
+          test "$(git rev-parse HEAD)" = "b2f8a3253721d6a2dfc45524ddb6f453df2482ba"
+          test "$(git hash-object WaveLib/Research/MertensFixedFFT.lean)" = "9f49ef01010996782966029d240ac1381a306117"
           test "$(git diff --name-only 3536d0d71fff9d14778c396f089165941ab714cf HEAD)" = "$(printf '%s\n' WaveLib/Research/MertensFixedFFT.lean licenses/MertensFFT-Apache-2.0.txt research/mertens-fixed-fft.md)"
           test "$(cat lean-toolchain)" = "leanprover/lean4:v4.36.0"
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
