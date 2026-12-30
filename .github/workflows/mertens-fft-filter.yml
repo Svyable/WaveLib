@@ -1,0 +1,81 @@
+name: Fixed-point native circular filtering
+on:
+  push:
+    branches: [audit/mertens-fixed-fft-convolution]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5906931e7d00401403398135d3cc4ecf46ddd563
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scope and pinned native toolchain
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "5906931e7d00401403398135d3cc4ecf46ddd563"
+          test "$(git hash-object WaveLib/Research/FFTFilter.lean)" = "6a408ad3213fdeb25fcf6940fe0f4a2ba664c3c6"
+          test "$(git diff --name-only b2f8a3253721d6a2dfc45524ddb6f453df2482ba HEAD)" = "WaveLib/Research/FFTFilter.lean"
+          test "$(git hash-object WaveLib/Research/MertensFixedFFT.lean)" = "9f49ef01010996782966029d240ac1381a306117"
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.36.0"
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify exact dependency closure and get cache
+        run: |
+          set -euxo pipefail
+          lake update
+          python3 - <<'PY'
+          import json
+          receipt=next(r for r in json.load(open('docs/receipts.json'))['receipts'] if r.get('externalDependencyPins'))
+          pins=receipt['externalDependencyPins']
+          expected={'mathlib':pins['mathlib'], **{p['name']:p['rev'] for p in pins['transitive']}}
+          packages=json.load(open('lake-manifest.json'))['packages']
+          actual={p['name']:p['rev'] for p in packages}
+          assert len(packages)==len(expected) and actual==expected and actual['mathlib']=='fc4f59e577feb1a4956671bc04ac18aaaf8cd842',(actual,expected)
+          print('Exact dependency closure matched')
+          PY
+          lake exe cache get
+      - name: Warning-fatal source and native module
+        run: |
+          set -euxo pipefail
+          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/Research/FFTFilter.lean; then exit 1; fi
+          lake build WaveLib.Research.FFTFilter
+          lake env lean -DwarningAsError=true WaveLib/Research/FFTFilter.lean
+      - name: Named standard-only axiom audits
+        run: |
+          set -euxo pipefail
+          cat > /tmp/RefocusingAudit.lean <<'LEAN'
+          import WaveLib.Research.FFTFilter
+          #print axioms WaveLib.FFTFilter.dft_cyclicZMod
+          #print axioms WaveLib.FFTFilter.native_inverse_product
+          #print axioms WaveLib.FFTFilter.idft_product_eq_cyclic
+          #print axioms WaveLib.FFTFilter.fixed_product_error
+          #print axioms WaveLib.FFTFilter.inverse_product_error
+          #print axioms WaveLib.FFTFilter.circular_filter_error
+          #print axioms WaveLib.FFTFilter.two_bin_filter_control
+          #print axioms WaveLib.FFTFilter.product_rounding_counterexample
+          LEAN
+          lake env lean -DwarningAsError=true /tmp/RefocusingAudit.lean | tee /tmp/refocusing-axioms.txt
+          python3 - <<'PY'
+          import re
+          text=open('/tmp/refocusing-axioms.txt').read()
+          names=["dft_cyclicZMod","native_inverse_product","idft_product_eq_cyclic","fixed_product_error","inverse_product_error","circular_filter_error","two_bin_filter_control","product_rounding_counterexample"]
+          allowed={'propext','Classical.choice','Quot.sound'}
+          for name in names:
+              fqn='WaveLib.FFTFilter.'+name
+              matched=re.search(r"'" + re.escape(fqn) + r"' depends on axioms:\s*\[([^\]]*)\]",text)
+              if matched:
+                  actual={a.strip() for a in matched.group(1).split(',') if a.strip()}
+                  assert actual<=allowed,(fqn,actual)
+              else:
+                  assert f"'{fqn}' does not depend on any axioms" in text,fqn
+          print(f'{len(names)} exact named standard-only audits passed')
+          PY
+      - name: Independent fresh kernel replay
+        run: |
+          set -euxo pipefail
+          lake env leanchecker --fresh WaveLib.Research.FFTFilter
