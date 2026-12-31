@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: 0BSD
+name: Focused exact replicate budget verification
+on:
+  push:
+    branches: [research/replicate-design-final-verify]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'Svyable/WaveLib'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Exact source and native dependency pins
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 280d405a71fd5721789c2cb5c129ee9b33569fa2
+          test "$(git rev-parse HEAD:WaveLib/Seed/ReplicateDesign.lean)" = 950b6297d5f9e7662c118425c059825176fc3d83
+          test "$(git rev-parse HEAD:WaveLib/Seed/AffineRecovery.lean)" = 88f6729b62a7ae0718ff3d630a8dcd063af1ab23
+          test "$(git rev-parse HEAD:WaveLib/Seed/EnergyBounds.lean)" = ca6f6ac175de5c495a0a79c661050d494e9e4406
+          test "$(git rev-parse HEAD:WaveLib/Seed/Metrics.lean)" = f8cfd4939b754a71d2305fccc2ed383339dd0a26
+          test "$(git rev-parse HEAD:lean-toolchain)" = 00f848359b1cdaf7c12cd6b7acc5b4364752e154
+          test "$(git rev-parse HEAD:lakefile.toml)" = 5233d15dbc9643805cde86542ecf46607089641a
+          test "$(git rev-parse HEAD:docs/receipts.json)" = fa22c7efb7fa28f6c73a7bff19b22f10a19af748
+          ! grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/Seed/ReplicateDesign.lean
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Pinned dependency and official native cache
+        run: |
+          set -euo pipefail
+          lean --version
+          lake update
+          python3 - <<'PY'
+          import json
+          receipt=next(r for r in json.load(open('docs/receipts.json'))['receipts']
+                       if r.get('externalDependencyPins'))
+          pins=receipt['externalDependencyPins']
+          expected={'mathlib':pins['mathlib'], **{p['name']:p['rev'] for p in pins['transitive']}}
+          packages=json.load(open('lake-manifest.json'))['packages']
+          actual={p['name']:p['rev'] for p in packages}
+          assert len(packages)==len(expected) and actual==expected,(actual,expected)
+          print('Pinned dependency closure matched')
+          PY
+          lake exe cache get
+      - name: Warning-fatal exact source
+        run: |
+          set -euo pipefail
+          lake build WaveLib.Seed.ReplicateDesign
+          lake env lean -DwarningAsError=true -DautoImplicit=false WaveLib/Seed/ReplicateDesign.lean
+      - name: Named axiom audits
+        run: |
+          set -euo pipefail
+          cat >/tmp/ReplicateAudit.lean <<'LEAN'
+          import WaveLib.Seed.ReplicateDesign
+          #print axioms WaveLib.Metrics.Affine.exists_endpoint_rounding
+          #print axioms WaveLib.Metrics.Affine.endpoint_energy
+          #print axioms WaveLib.Metrics.Affine.multiplicity_bound
+          #print axioms WaveLib.Metrics.Affine.balanced_product
+          #print axioms WaveLib.Metrics.Affine.replicate_ceiling
+          #print axioms WaveLib.Metrics.Affine.balanced_endpoint_attainment
+          #print axioms WaveLib.Metrics.Affine.replicate_attainment
+          #print axioms WaveLib.Metrics.Affine.odd_budget_value
+          #print axioms WaveLib.Metrics.Affine.odd_replicate_ceiling
+          #print axioms WaveLib.Metrics.Affine.replicate_minimax_iff
+          #print axioms WaveLib.Metrics.Affine.one_replicate_impossible
+          #print axioms WaveLib.Metrics.Affine.three_replicates
+          #print axioms WaveLib.Metrics.Affine.three_replicates_attain
+          #print axioms WaveLib.Metrics.Affine.energy_minimax_iff
+          #print axioms WaveLib.Metrics.Affine.design_ceiling
+          #print axioms WaveLib.Metrics.Affine.singular_iff
+          LEAN
+          lake env lean -DwarningAsError=true /tmp/ReplicateAudit.lean | tee /tmp/replicate-audit.log
+          python3 - <<'PY'
+          import re
+          txt=open('/tmp/replicate-audit.log').read()
+          names=["WaveLib.Metrics.Affine.exists_endpoint_rounding","WaveLib.Metrics.Affine.endpoint_energy","WaveLib.Metrics.Affine.multiplicity_bound","WaveLib.Metrics.Affine.balanced_product","WaveLib.Metrics.Affine.replicate_ceiling","WaveLib.Metrics.Affine.balanced_endpoint_attainment","WaveLib.Metrics.Affine.replicate_attainment","WaveLib.Metrics.Affine.odd_budget_value","WaveLib.Metrics.Affine.odd_replicate_ceiling","WaveLib.Metrics.Affine.replicate_minimax_iff","WaveLib.Metrics.Affine.one_replicate_impossible","WaveLib.Metrics.Affine.three_replicates","WaveLib.Metrics.Affine.three_replicates_attain","WaveLib.Metrics.Affine.energy_minimax_iff","WaveLib.Metrics.Affine.design_ceiling","WaveLib.Metrics.Affine.singular_iff"]
+          for name in names:
+              m=re.search(r"'"+re.escape(name)+r"' (does not depend on any axioms|depends on axioms: \[([^\]]*)\])",txt)
+              assert m, name
+              actual={x.strip() for x in (m.group(2) or '').split(',') if x.strip()}
+              assert actual <= {'propext','Classical.choice','Quot.sound'}, (name, actual)
+          print(f'{len(names)} named standard-only audits passed')
+          PY
+      - name: Independent fresh kernel replay
+        run: |
+          set -euo pipefail
+          lake env leanchecker --fresh WaveLib.Seed.ReplicateDesign
+          git diff --exit-code
