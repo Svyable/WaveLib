@@ -91,19 +91,19 @@ private theorem round_one (hn : 0 < N) {lo hi : ℝ} (y : Fin N → ℝ)
   by_cases h : F lo ≤ F hi
   · refine ⟨hi, Or.inr rfl, ?_⟩
     rw [he,hy]
-    apply (mul_le_mul_iff_left₀ (sub_pos.mpr e)).mp
+    apply (mul_le_mul_iff_right₀ (sub_pos.mpr e)).mp
     calc
       _ ≤ (hi - y i) * F lo + (y i - lo) * F hi := hgap
       _ ≤ (hi - y i) * F hi + (y i - lo) * F hi :=
         add_le_add_right (mul_le_mul_of_nonneg_left h (sub_nonneg.mpr hh)) _
       _ = _ := by ring
   · refine ⟨lo, Or.inl rfl, ?_⟩
-    rw [he,hy,← mul_le_mul_iff_right₀ (sub_pos.mpr e)]
+    rw [he,hy]
+    apply (mul_le_mul_iff_right₀ (sub_pos.mpr e)).mp
     calc
-      _ ≤ (hi - y i) * F lo + (y i - lo) * F hi := by
-        simpa only [mul_comm (F (y i))] using hgap
+      _ ≤ (hi - y i) * F lo + (y i - lo) * F hi := hgap
       _ ≤ (hi - y i) * F lo + (y i - lo) * F lo :=
-        add_le_add_left (mul_le_mul_of_nonneg_left (le_of_not_ge h) (sub_nonneg.mpr hl)) _
+        add_le_add le_rfl (mul_le_mul_of_nonneg_left (le_of_not_ge h) (sub_nonneg.mpr hl))
       _ = _ := by ring
 
 /-- The finite coordinate rounding argument preserves the interval and
@@ -117,7 +117,7 @@ theorem exists_endpoint_rounding (hn : 0 < N) {lo hi : ℝ}
         (∀ i ∈ s, z i = lo ∨ z i = hi) ∧ score y ≤ score z := by
     induction s using Finset.induction_on with
     | empty => exact ⟨y,h,by simp,le_rfl⟩
-    | @insert i s hi ih =>
+    | @insert i s hnot ih =>
       obtain ⟨z,hz,hend,hscore⟩ := ih
       obtain ⟨t,ht,hstep⟩ := round_one hn z i (hz i).1 (hz i).2
       have hb : lo ≤ hi := (hz i).1.trans (hz i).2
@@ -134,13 +134,13 @@ theorem exists_endpoint_rounding (hn : 0 < N) {lo hi : ℝ}
       · intro j hj
         rcases Finset.mem_insert.mp hj with rfl | hjs
         · simpa only [Function.update_self] using ht
-        · have hji : j ≠ i := fun e => hi (e ▸ hjs)
+        · have hji : j ≠ i := fun e => hnot (e ▸ hjs)
           rw [Function.update_of_ne hji]
           exact hend j hjs
   obtain ⟨z,_,hz,hs⟩ := hbox Finset.univ
   rw [score_eq,score_eq] at hs
   exact ⟨z,fun i => hz i (Finset.mem_univ _),
-    (mul_le_mul_iff_left₀ (show (0 : ℝ) < N by exact_mod_cast hn)).mp hs⟩
+    (mul_le_mul_iff_right₀ (show (0 : ℝ) < N by exact_mod_cast hn)).mp hs⟩
 
 private theorem endpoint_sum (s : Finset (Fin N)) (a b : ℝ) :
     (∑ i, if i ∈ s then a else b) = (s.card : ℝ) * a + ((N : ℝ) - s.card) * b := by
@@ -148,11 +148,11 @@ private theorem endpoint_sum (s : Finset (Fin N)) (a b : ℝ) :
   rw [← Finset.sum_add_sum_compl s (fun i => if i ∈ s then a else b)]
   have h1 : (∑ i ∈ s, if i ∈ s then a else b) = (s.card : ℝ) * a := by
     rw [show (∑ i ∈ s, if i ∈ s then a else b) = ∑ _ ∈ s, a from
-      Finset.sum_congr rfl fun i hi => if_pos hi]
+      Finset.sum_congr rfl fun i hi => ite_eq_left hi]
     simp [nsmul_eq_mul]
   have h2 : (∑ i ∈ sᶜ, if i ∈ s then a else b) = ((N : ℝ) - s.card) * b := by
     rw [show (∑ i ∈ sᶜ, if i ∈ s then a else b) = ∑ _ ∈ sᶜ, b from
-      Finset.sum_congr rfl fun i hi => if_neg (Finset.mem_compl.mp hi)]
+      Finset.sum_congr rfl fun i hi => ite_eq_right (Finset.mem_compl.mp hi)]
     simp [nsmul_eq_mul,Finset.card_compl,Nat.cast_sub hs]
   rw [h1,h2]
 
@@ -179,7 +179,7 @@ theorem endpoint_energy (hn : 0 < N) (s : Finset (Fin N)) (lo hi : ℝ) :
 
 /-- For integer multiplicities the product is maximized by splitting the
 sample budget as evenly as possible. -/
-theorem multiplicity_bound {k N : ℕ} (hk : k ≤ N) :
+theorem multiplicity_bound {k N : ℕ} (_hk : k ≤ N) :
     (k : ℝ) * ((N : ℝ) - k) ≤
       (N / 2 : ℕ) * ((N : ℝ) - (N / 2 : ℕ)) := by
   let h := N / 2
@@ -219,7 +219,7 @@ theorem balanced_product (N : ℕ) :
 balanced-design relaxation when N is odd. -/
 theorem replicate_ceiling (hn : 0 < N) {lo hi : ℝ} (y : Fin N → ℝ)
     (h : ∀ i, lo ≤ y i ∧ y i ≤ hi) :
-    centeredEnergy y ≤ (hi-lo)^2 * (↑(N^2 / 4) : ℝ) / N := by
+    centeredEnergy y ≤ (hi-lo)^2 * ((N^2 / 4 : ℕ) : ℝ) / N := by
   classical
   obtain ⟨z,hz,he⟩ := exists_endpoint_rounding hn y h
   let s := Finset.univ.filter (fun i => z i = lo)
@@ -229,7 +229,7 @@ theorem replicate_ceiling (hn : 0 < N) {lo hi : ℝ} (y : Fin N → ℝ)
     · simp [s,h]
     · by_cases e : z i = lo
       · simp [s,e]
-      · simp [s,e,h]
+      · simp [s,h]
   apply he.trans
   rw [hrep,endpoint_energy hn,balanced_product]
   have hs : s.card ≤ N := by simpa using Finset.card_le_univ s
@@ -242,7 +242,7 @@ theorem replicate_ceiling (hn : 0 < N) {lo hi : ℝ} (y : Fin N → ℝ)
 theorem balanced_endpoint_attainment (hn : 0 < N) (lo hi : ℝ) :
     ∃ s : Finset (Fin N), s.card = N/2 ∧
       centeredEnergy (fun i => if i ∈ s then lo else hi) =
-        (hi-lo)^2 * (↑(N^2 / 4) : ℝ) / N := by
+        (hi-lo)^2 * ((N^2 / 4 : ℕ) : ℝ) / N := by
   classical
   have hk : N/2 ≤ N := by omega
   obtain ⟨s,_,hs⟩ := Finset.exists_subset_card_eq
@@ -254,7 +254,7 @@ theorem balanced_endpoint_attainment (hn : 0 < N) (lo hi : ℝ) :
 zero-width cases. -/
 theorem replicate_attainment (hn : 0 < N) {lo hi : ℝ} (h : lo ≤ hi) :
     ∃ y : Fin N → ℝ, (∀ i, lo ≤ y i ∧ y i ≤ hi) ∧
-      centeredEnergy y = (hi-lo)^2 * (↑(N^2 / 4) : ℝ) / N := by
+      centeredEnergy y = (hi-lo)^2 * ((N^2 / 4 : ℕ) : ℝ) / N := by
   obtain ⟨s,_,hs⟩ := balanced_endpoint_attainment hn lo hi
   refine ⟨fun i => if i ∈ s then lo else hi, ?_, hs⟩
   intro i
@@ -269,13 +269,14 @@ theorem odd_budget_value (m : ℕ) (B : ℝ) :
   rw [balanced_product,hh,hs]
   push_cast
   have h : (2 * (m : ℝ) + 1) ≠ 0 := by positivity
-  field_simp [h] <;> ring
+  field_simp [h]
+  ring
 
 /-- Odd sample budgets cannot saturate the old continuous energy ceiling. -/
 theorem odd_replicate_ceiling (m : ℕ) {B : ℝ} (y : Fin (2*m+1) → ℝ)
     (h : ∀ i, -B ≤ y i ∧ y i ≤ B) :
     centeredEnergy y ≤ ((↑(2*m+1) : ℝ) - 1 / (↑(2*m+1) : ℝ)) * B^2 := by
-  rw [← odd_budget_value]
+  rw [← odd_budget_value m B]
   exact replicate_ceiling (by omega) y h
 
 /-- The best guaranteed slope radius among all bounded replicate designs.
@@ -284,8 +285,8 @@ theorem replicate_minimax_iff (hn : 0 < N) {lo hi E r : ℝ} (h : lo ≤ hi) (hE
     (∃ y : Fin N → ℝ, (∀ i, lo ≤ y i ∧ y i ≤ hi) ∧
       ∃ f : (Fin N → ℝ) → ℝ, ∀ (g b : ℝ) (e : Fin N → ℝ), sampleEnergy e ≤ E →
         |f (observe y g b e) - g| ≤ r) ↔
-      0 < (hi-lo)^2 * (↑(N^2 / 4) : ℝ) / N ∧
-        Real.sqrt (E / ((hi-lo)^2 * (↑(N^2 / 4) : ℝ) / N)) ≤ r := by
+      0 < (hi-lo)^2 * ((N^2 / 4 : ℕ) : ℝ) / N ∧
+        Real.sqrt (E / ((hi-lo)^2 * ((N^2 / 4 : ℕ) : ℝ) / N)) ≤ r := by
   constructor
   · rintro ⟨y,hy,hf⟩
     obtain ⟨hp,hr⟩ := (energy_minimax_iff y E r hE).mp hf
@@ -309,7 +310,7 @@ theorem one_replicate_impossible {lo hi E r : ℝ} (h : lo ≤ hi) (hE : 0 ≤ E
 theorem three_replicates (y : Fin 3 → ℝ) (h : ∀ i, -1 ≤ y i ∧ y i ≤ 1) :
     centeredEnergy y ≤ 8/3 := by
   have ht := replicate_ceiling (N := 3) (by decide) y h
-  norm_num at ht ⊢
+  norm_num at ht
   exact ht
 
 theorem three_replicates_attain :
