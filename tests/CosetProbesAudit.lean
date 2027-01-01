@@ -34,7 +34,13 @@ private theorem two (x : G) : x + x = 0 := by
 private theorem labels : LabelsCosets H label := by
   rintro ⟨a, b⟩ ⟨c, d⟩
   change b = d ↔ b + d = 0
-  fin_cases b <;> fin_cases d <;> decide
+  have hb : b + b = 0 := congrArg Prod.snd (two (0, b))
+  constructor
+  · intro he
+    subst d
+    exact hb
+  · intro he
+    exact add_left_cancel (hb.trans he.symm)
 
 private theorem unchanged (v : G) : A (v + u) ≠ A v → v ∈ H := by
   intro h
@@ -58,7 +64,9 @@ example : ¬ RefinesOn (FiberConstant label)
 example : HitsFibers label ({(0, 0), (0, 1)} : Finset G) := by
   rintro ⟨a, b⟩
   refine ⟨(0, b), ?_, rfl⟩
-  fin_cases b <;> simp
+  fin_cases b
+  · exact Finset.mem_insert.mpr (Or.inl rfl)
+  · exact Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr rfl))
 
 example (s : Finset G) (hs : HitsFibers label s) : 2 ≤ s.card := by
   have hsurj : Function.Surjective label := fun q => ⟨(0, q), rfl⟩
