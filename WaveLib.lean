@@ -25,6 +25,7 @@ public import WaveLib.Windows
 public import WaveLib.FIR.OverlapSave
 
 public import WaveLib.Sampling.Slew
+public import WaveLib.Sampling.CascadeClock
 public import WaveLib.FIR.Slew
 public import WaveLib.WindowDP
 public import WaveLib.MinimalWindows
