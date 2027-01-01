@@ -74,9 +74,10 @@ jobs:
           names=["WaveLib.ATC.JetCancellation.coefficientJet","WaveLib.ATC.JetCancellation.eval_derivative_eq_jet","WaveLib.ATC.JetCancellation.pow_dvd_iff_derivatives","WaveLib.ATC.JetCancellation.pow_dvd_iff_coefficientJet","WaveLib.ATC.JetCancellation.eq_zero_of_high_jets","WaveLib.ATC.JetCancellation.zero_all_jets","WaveLib.ATC.JetCancellation.tapPolynomial","WaveLib.ATC.JetCancellation.tapJet","WaveLib.ATC.JetCancellation.tap_derivative_eq_jet","WaveLib.ATC.JetCancellation.tap_pow_dvd_iff","WaveLib.ATC.JetCancellation.zeroth_jet_eq_dc","WaveLib.ATC.JetCancellation.first_jet_eq_weighted","WaveLib.ATC.JetCancellation.tap_first_factor_iff_dc","WaveLib.ATC.JetCancellation.zero_taps_all_orders","WaveLib.ATC.JetCancellation.first_difference_not_second_order","WaveLib.ATC.JetCancellationTest.second_difference_exact","WaveLib.ATC.JetCancellationTest.empty_tap_boundary","WaveLib.ATC.JetCancellationTest.order_zero_boundary","WaveLib.ATC.JetCancellationTest.rational_high_jet_boundary"]
           log=open('/tmp/jet-audit.log').read()
           for n in names:
-              m=re.search("'"+re.escape(n)+r"' depends on axioms:\s*\[([^\]]*)\]",log)
+              actual = '_private._stdin.0.' + n if n.startswith('WaveLib.ATC.JetCancellationTest.') else n
+              m=re.search("'"+re.escape(actual)+r"' depends on axioms:\s*\[([^\]]*)\]",log)
               if m: assert {a.strip() for a in m[1].split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'},n
-              else: assert f"'{n}' does not depend on any axioms" in log,n
+              else: assert f"'{actual}' does not depend on any axioms" in log,n
           print('PASS',len(names),'named standard-only targets')
           PY
       - name: Fresh independent exact-module replay
