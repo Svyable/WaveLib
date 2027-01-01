@@ -41,7 +41,7 @@ const server=http.createServer((req,res)=>{
     if(name==='')await page.locator(catalog).first().waitFor()
     if(name==='tasks/')await page.locator(tasks).first().waitFor()
     const result=await page.evaluate(()=>{
-     const foot=document.querySelector('footer a.liblib-link'),r=foot?.getBoundingClientRect()
+     const foot=document.querySelector('footer .project-links a[href="https://svyable.github.io/LibLib/galaxy/"]')||document.querySelector('footer a.liblib-link'),r=foot?.getBoundingClientRect()
      const overflow=document.documentElement.scrollWidth
      const offenders=[...document.querySelectorAll('body *')].filter(e=>{
       const b=e.getBoundingClientRect()
@@ -49,8 +49,17 @@ const server=http.createServer((req,res)=>{
      }).slice(0,10).map(e=>[e.tagName,e.id,String(e.className),Math.round(e.getBoundingClientRect().right)])
      return {overflow,offenders,footer:foot?.textContent.trim(),href:foot?.href,width:r?.width,height:r?.height}
     })
-    assert.equal(result.footer,'Explore LibLib')
-    assert.equal(result.href,'https://svyable.github.io/LibLib/')
+    if(name===''){
+     assert.equal(result.footer,'Explore the Svyable galaxy')
+     assert.equal(result.href,'https://svyable.github.io/LibLib/galaxy/')
+     const links=page.locator('footer .project-links a')
+     assert.deepEqual(await links.allTextContents(),['Source','Sven Hardy Benson','Explore the Svyable galaxy'])
+     assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(a=>a.href)),['https://github.com/Svyable/'+lib,'https://github.com/Svyable','https://svyable.github.io/LibLib/galaxy/'])
+     assert.ok(await links.evaluateAll(nodes=>nodes.every(a=>a.getBoundingClientRect().height>=44)))
+    }else{
+     assert.equal(result.footer,'Explore LibLib')
+     assert.equal(result.href,'https://svyable.github.io/LibLib/')
+    }
     assert.ok(result.width>0&&result.height>=44)
     assert.ok(result.overflow<=width+1,JSON.stringify(result))
     assert.deepEqual(errors,[])
@@ -152,8 +161,8 @@ const server=http.createServer((req,res)=>{
      await page.locator('#bad').click();assert.equal(await page.locator('#total').innerText(),'$1,040')
     }
     // Footer is actually reachable and its visible target retains the exact URL.
-    await page.getByRole('link',{name:'Explore LibLib',exact:true}).scrollIntoViewIfNeeded()
-    assert.ok(await page.getByRole('link',{name:'Explore LibLib',exact:true}).isVisible())
+    await page.getByRole('link',{name:name===''?'Explore the Svyable galaxy':'Explore LibLib',exact:true}).scrollIntoViewIfNeeded()
+    assert.ok(await page.getByRole('link',{name:name===''?'Explore the Svyable galaxy':'Explore LibLib',exact:true}).isVisible())
     console.log('PASS',lib,name||'home',width,'CSS px',result.overflow)
    }catch(err){failures.push([name,width,err.message]);console.error('FAIL',lib,name,width,err.message)}
    finally{page.off('pageerror',onerror)}
