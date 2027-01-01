@@ -84,12 +84,6 @@ def PosDefKernel (G : ℝ → ℝ) : Prop :=
   ∀ (n : ℕ) (t : Fin n → ℝ), Function.Injective t → ∀ x : Fin n → ℝ, x ≠ 0 →
     0 < ∑ i, ∑ j, x i * x j * G |t i - t j|
 
-private theorem sum_fiber_mul {κ : Type*} [Fintype κ] (f : κ → Fin n) (x : κ → ℝ) (H : Fin n → ℝ) :
-    ∑ a, (∑ i, if f i = a then x i else 0) * H a = ∑ i, x i * H (f i) := by
-  simp only [sum_mul, ite_mul, zero_mul]
-  rw [sum_comm]
-  exact sum_congr rfl fun i _ ↦ by rw [sum_ite_eq]; simp
-
 /-- The quadratic form of a positive definite kernel is nonnegative also when dates repeat. -/
 theorem PosDefKernel.quadForm_nonneg {κ : Type*} [Fintype κ] (h : PosDefKernel G) (t x : κ → ℝ) :
     0 ≤ ∑ i, ∑ j, x i * x j * G |t i - t j| := by
@@ -101,6 +95,10 @@ theorem PosDefKernel.quadForm_nonneg {κ : Type*} [Fintype κ] (h : PosDefKernel
   let f : κ → Fin s.card := fun i ↦ e ⟨t i, mem_image_of_mem t (mem_univ i)⟩
   have hf (i : κ) : u (f i) = t i := by simp [u, f]
   let y : Fin s.card → ℝ := fun a ↦ ∑ i, if f i = a then x i else 0
+  have hy (H : Fin s.card → ℝ) : ∑ a, y a * H a = ∑ i, x i * H (f i) := by
+    simp only [y, sum_mul, ite_mul, zero_mul]
+    rw [sum_comm]
+    exact sum_congr rfl fun i _ ↦ by rw [sum_ite_eq]; simp
   have key : 0 ≤ ∑ a, ∑ b, y a * y b * G |u a - u b| := by
     rcases eq_or_ne y 0 with h0 | h0
     · simp [h0]
@@ -110,9 +108,9 @@ theorem PosDefKernel.quadForm_nonneg {κ : Type*} [Fintype κ] (h : PosDefKernel
         = ∑ a, y a * ∑ b, y b * G |u a - u b| := by
           simp only [mul_sum, mul_assoc]
       _ = ∑ i, x i * ∑ b, y b * G |u (f i) - u b| :=
-          sum_fiber_mul f x fun a ↦ ∑ b, y b * G |u a - u b|
+          hy fun a ↦ ∑ b, y b * G |u a - u b|
       _ = ∑ i, x i * ∑ j, x j * G |u (f i) - u (f j)| :=
-          sum_congr rfl fun i _ ↦ by rw [sum_fiber_mul f x fun b ↦ G |u (f i) - u b|]
+          sum_congr rfl fun i _ ↦ by rw [hy fun b ↦ G |u (f i) - u b|]
       _ = ∑ i, ∑ j, x i * x j * G |t i - t j| := by
           simp only [hf, mul_sum, mul_assoc]
   exact hsum ▸ key
@@ -157,18 +155,14 @@ theorem sum_mul_weightedMatrix_mulVec (t x : ι → ℝ) :
   rw [h1]
   linarith
 
-private theorem isUnit_det_of_pos {M : Matrix ι ι ℝ}
+/-- A matrix, symmetric or not, whose quadratic form is positive is invertible. -/
+theorem isUnit_det_of_forall_quadForm_pos {M : Matrix ι ι ℝ}
     (h : ∀ x : ι → ℝ, x ≠ 0 → 0 < ∑ i, x i * (M *ᵥ x) i) : IsUnit M.det := by
   rw [isUnit_iff_ne_zero]
   intro h0
   obtain ⟨x, hx, hMx⟩ := exists_mulVec_eq_zero_iff.2 h0
   have := h x hx
   simp [hMx] at this
-
-omit [LinearOrder ι] in
-private theorem sum_sq_pos {x : ι → ℝ} (hx : x ≠ 0) : 0 < ∑ i, x i ^ 2 := by
-  obtain ⟨i, hi⟩ := Function.ne_iff.1 hx
-  exact sum_pos' (fun j _ ↦ sq_nonneg _) ⟨i, mem_univ i, by positivity [show x i ≠ 0 from hi]⟩
 
 theorem PosDefKernel.apply_zero_pos (hΓ : PosDefKernel G) : 0 < G 0 := by
   simpa using hΓ 1 (fun _ ↦ 0) (Function.injective_of_subsingleton _) 1 one_ne_zero
@@ -178,7 +172,9 @@ theorem sum_mul_weightedMatrix_mulVec_pos (h : PosDefKernel G) (hpr : 0 ≤ p + 
     0 < ∑ i, x i * (weightedMatrix G p r D t *ᵥ x) i := by
   rw [sum_mul_weightedMatrix_mulVec]
   have h1 := h.quadForm_nonneg t x
-  have h2 := sum_sq_pos hx
+  have h2 : 0 < ∑ i, x i ^ 2 := by
+    obtain ⟨i, hi⟩ := Function.ne_iff.1 hx
+    exact sum_pos' (fun j _ ↦ sq_nonneg _) ⟨i, mem_univ i, (sq_nonneg _).lt_of_ne' (pow_ne_zero 2 hi)⟩
   have h3 : 0 < (D - (p + r) / 2 * G 0) * ∑ i, x i ^ 2 := mul_pos (sub_pos.2 hD) h2
   have h4 : 0 ≤ (p + r) / 2 * ∑ i, ∑ j, x i * x j * G |t i - t j| :=
     mul_nonneg (by linarith) h1
@@ -186,7 +182,7 @@ theorem sum_mul_weightedMatrix_mulVec_pos (h : PosDefKernel G) (hpr : 0 ≤ p + 
 
 theorem isUnit_det_weightedMatrix (h : PosDefKernel G) (hpr : 0 ≤ p + r)
     (hD : (p + r) / 2 * G 0 < D) (t : ι → ℝ) : IsUnit (weightedMatrix G p r D t).det :=
-  isUnit_det_of_pos fun _ hx ↦ sum_mul_weightedMatrix_mulVec_pos h hpr hD t hx
+  isUnit_det_of_forall_quadForm_pos fun _ hx ↦ sum_mul_weightedMatrix_mulVec_pos h hpr hD t hx
 
 /-- At dates with a positive definite form the mean weight of the diagonal is allowed too. -/
 theorem sum_mul_weightedMatrix_mulVec_pos_of_quadForm_pos {t : Fin n → ℝ}
@@ -196,7 +192,7 @@ theorem sum_mul_weightedMatrix_mulVec_pos_of_quadForm_pos {t : Fin n → ℝ}
     0 < ∑ i, x i * (weightedMatrix G p r D t *ᵥ x) i := by
   rw [sum_mul_weightedMatrix_mulVec]
   have h1 := hΓ x hx
-  have h2 := (sum_sq_pos hx).le
+  have h2 : 0 ≤ ∑ i, x i ^ 2 := sum_nonneg fun i _ ↦ sq_nonneg _
   have h3 : 0 ≤ (D - (p + r) / 2 * G 0) * ∑ i, x i ^ 2 := mul_nonneg (sub_nonneg.2 hD) h2
   have h4 : 0 < (p + r) / 2 * ∑ i, ∑ j, x i * x j * G |t i - t j| := mul_pos (by linarith) h1
   linarith
@@ -205,7 +201,7 @@ theorem isUnit_det_weightedMatrix_of_quadForm_pos {t : Fin n → ℝ}
     (hΓ : ∀ x : Fin n → ℝ, x ≠ 0 → 0 < ∑ i, ∑ j, x i * x j * G |t i - t j|)
     (hpr : 0 < p + r) (hD : (p + r) / 2 * G 0 ≤ D) :
     IsUnit (weightedMatrix G p r D t).det :=
-  isUnit_det_of_pos fun _ hx ↦ sum_mul_weightedMatrix_mulVec_pos_of_quadForm_pos hΓ hpr hD hx
+  isUnit_det_of_forall_quadForm_pos fun _ hx ↦ sum_mul_weightedMatrix_mulVec_pos_of_quadForm_pos hΓ hpr hD hx
 
 theorem mulVec_inv_one {M : Matrix ι ι ℝ} (hM : IsUnit M.det) :
     M *ᵥ (M⁻¹ *ᵥ 1) = (1 : ι → ℝ) := by
@@ -215,7 +211,8 @@ theorem inv_mulVec_one_eq {M : Matrix ι ι ℝ} (hM : IsUnit M.det) {x : ι →
     (hx : M *ᵥ x = 1) : M⁻¹ *ᵥ (1 : ι → ℝ) = x := by
   rw [← hx, mulVec_mulVec, nonsing_inv_mul _ hM, one_mulVec]
 
-private theorem continuousAt_inv_mulVec_one {M : Matrix ι ι ℝ} (hM : IsUnit M.det) (i : ι) :
+/-- At an invertible matrix the solution of `M x = 1` depends continuously on the matrix. -/
+theorem continuousAt_inv_mulVec_one {M : Matrix ι ι ℝ} (hM : IsUnit M.det) (i : ι) :
     ContinuousAt (fun A : Matrix ι ι ℝ ↦ (A⁻¹ *ᵥ (1 : ι → ℝ)) i) M := by
   have h : (fun A : Matrix ι ι ℝ ↦ (A⁻¹ *ᵥ (1 : ι → ℝ)) i) =
       fun A ↦ (A.det)⁻¹ * (A.adjugate *ᵥ (1 : ι → ℝ)) i := by
@@ -271,7 +268,7 @@ theorem HasNegativeEntry.reverse (H : HasNegativeEntry G p r D) : HasNegativeEnt
   · simpa using hi
 
 /-- Trades `qˡ` at `m` simultaneous dates act on each of these dates in the same way. -/
-private theorem sum_cluster (a : ℝ) {q : ℝ} (hq : q * (D - r * a) = D - p * a) {m k : ℕ}
+theorem sum_cluster (a : ℝ) {q : ℝ} (hq : q * (D - r * a) = D - p * a) {m k : ℕ}
     (hk : k < m) :
     ∑ l ∈ range m, (if l = k then D else (if l < k then p else r) * a) * q ^ l =
       D - r * a + r * a * ∑ l ∈ range m, q ^ l := by
@@ -365,10 +362,6 @@ private theorem continuous_weightedMatrix_diag (t : ι → ℝ) :
   split_ifs
   exacts [continuous_id, continuous_const, continuous_const]
 
-private theorem continuous_comp_abs (hG : ContinuousOn G (Set.Ici 0)) :
-    Continuous fun u ↦ G |u| :=
-  hG.comp_continuous continuous_abs fun u ↦ abs_nonneg u
-
 /-- **The critical diagonal decides.** A negative entry on any grid at the diagonal `p G 0` gives
 one, on a finer grid, at every larger diagonal. -/
 theorem HasNegativeEntry.of_le (H : HasNegativeEntry G p r (p * G 0))
@@ -433,7 +426,8 @@ theorem HasNegativeEntry.of_le (H : HasNegativeEntry G p r (p * G 0))
       (fun ε ↦ ((weightedMatrix G p r D (τ ε))⁻¹ *ᵥ (1 : Fin N ×ₗ Fin m → ℝ)) z₀) 0 := by
     refine ContinuousAt.comp (f := fun ε ↦ weightedMatrix G p r D (τ ε))
       (continuousAt_inv_mulVec_one ?_ z₀)
-      (continuous_weightedMatrix_times (continuous_comp_abs hG) hτc).continuousAt
+      (continuous_weightedMatrix_times (hG.comp_continuous continuous_abs abs_nonneg)
+        hτc).continuousAt
     rw [hτ0]
     exact hdetB
   have h1 : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
@@ -467,7 +461,7 @@ theorem HasNegativeEntry.of_le (H : HasNegativeEntry G p r (p * G 0))
 theorem hasNegativeEntry_of_lt (hG : ContinuousOn G (Set.Ici 0)) (ha : 0 < G 0) (hr : 0 ≤ r)
     (hrp : r ≤ p) (hD₀ : (p + r) / 2 * G 0 ≤ D) (hD : D < p * G 0) :
     HasNegativeEntry G p r D := by
-  have hc := continuous_comp_abs hG
+  have hc : Continuous fun u ↦ G |u| := hG.comp_continuous continuous_abs abs_nonneg
   have h1 : ∀ᶠ ε in 𝓝 (0 : ℝ), D < p * G |ε| :=
     (hc.const_mul p).continuousAt.eventually_const_lt (by simpa using hD)
   have h2 : ∀ᶠ ε in 𝓝 (0 : ℝ), p * r * G |ε| ^ 2 < D ^ 2 := by

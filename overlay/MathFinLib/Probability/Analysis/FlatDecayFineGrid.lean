@@ -97,7 +97,8 @@ private theorem mass_far_le {t x : Fin n → ℝ} (ht : StrictMono t) (ht0 : ∀
       rw [show t m - t j + (t m' - t m) = t m' - t j by ring] at h2
       linarith [mul_le_mul_of_nonneg_left h2 hp.le]
     · have h1 : ¬ t m' + σ ≤ t j := by linarith
-      rw [weightedMatrix_apply_of_lt ht hm, weightedMatrix_apply_self, ite_eq_right h1, ite_eq_left rfl]
+      rw [weightedMatrix_apply_of_lt ht hm, weightedMatrix_apply_self, ite_eq_right h1,
+        ite_eq_left rfl]
       linarith [mul_nonneg hp.le (hG₀ _ huT)]
     · rw [weightedMatrix_apply_of_gt ht h, ite_eq_right h.ne', sub_zero]
       rcases lt_trichotomy j m' with h' | rfl | h'
@@ -111,7 +112,8 @@ private theorem mass_far_le {t x : Fin n → ℝ} (ht : StrictMono t) (ht0 : ∀
             (sub_nonneg.2 (ht h).le)
         have h4 := hG₀ (t m' - t j) (hmem (sub_nonneg.2 (ht h').le) (by linarith [ht0 j, htT m']))
         have h5 := mul_le_mul_of_nonneg_right hrp h4
-        have h6 := mul_le_mul_of_nonneg_left (by linarith : G (t j - t m) - G (t m' - t j) ≤ e) hr.le
+        have h6 :=
+          mul_le_mul_of_nonneg_left (by linarith : G (t j - t m) - G (t m' - t j) ≤ e) hr.le
         linarith
       · have h1 : ¬ t j + σ ≤ t j := by linarith
         rw [weightedMatrix_apply_self, ite_eq_right h1]
@@ -201,8 +203,9 @@ private theorem level_le {t x : Fin n → ℝ} (ht : StrictMono t) (ht0 : ∀ i,
     split_ifs <;> ring
   linarith
 
-/-- Among `N` dates a time more than `2 h` apart one has at most the `N`-th part of the weight. -/
-private theorem exists_light_date {t x : Fin n → ℝ} {h : ℝ} (hh : 0 < h) (hx : ∀ i, 0 ≤ x i)
+/-- If every time up to `3 h N` has a date within `h`, one of the dates up to `3 h N` carries at most
+the `N`-th part of the total weight. -/
+theorem exists_mul_le_sum_of_net {t x : Fin n → ℝ} {h : ℝ} (hh : 0 < h) (hx : ∀ i, 0 ≤ x i)
     {N : ℕ} (hN : 0 < N) (hnet : ∀ s ∈ Set.Icc 0 (3 * h * N), ∃ i, |t i - s| ≤ h) :
     ∃ m, t m ≤ 3 * h * N ∧ N * x m ≤ ∑ i, x i := by
   have hN' : (0 : ℝ) < N := Nat.cast_pos.2 hN
@@ -309,7 +312,7 @@ private theorem exists_mesh_forall_neg_aux (hT : 0 < T) (hG₀ : ∀ s ∈ Set.I
     exact ⟨i, hi.trans hhδ⟩
   have ht0 (i : Fin n) := (htm i).1
   have htT (i : Fin n) := (htm i).2
-  obtain ⟨m, hm1, hm2⟩ := exists_light_date (t := t) (x := x) (by positivity) hx
+  obtain ⟨m, hm1, hm2⟩ := exists_mul_le_sum_of_net (t := t) (x := x) (by positivity) hx
     (Nat.cast_pos.1 hN0) fun s hs ↦ hnet s ⟨hs.1, by linarith [hs.2]⟩
   rw [hhN] at hm1
   obtain ⟨m', hm'⟩ := hnet' (s := t m + 2 * δ) (by linarith [ht0 m]) (by linarith)
