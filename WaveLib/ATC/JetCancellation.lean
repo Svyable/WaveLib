@@ -36,7 +36,7 @@ namespace WaveLib.ATC.JetCancellation
 
 section PolynomialJets
 
-variable {R : Type*} [CommRing R] [IsDomain R] [CharZero R]
+variable {R : Type*} [CommRing R]
 
 /-- A derivative at one, expressed directly as a falling-factorial coefficient jet. -/
 def coefficientJet (p : R[X]) (k : ℕ) : R :=
@@ -59,13 +59,19 @@ theorem eval_derivative_eq_jet (p : R[X]) (k : ℕ) :
         p.as_sum_support_C_mul_X_pow
     _ = _ := eval_sum_jet p.support p.coeff id k
 
+/-- Zero has every finite cancellation factor; no finite multiplicity is asserted. -/
+theorem zero_all_jets (k : ℕ) : coefficientJet (0 : R[X]) k = 0 := by
+  simp [coefficientJet]
+
+variable [IsDomain R] [CharZero R]
+
 /-- Divisibility by a unit-response cancellation factor iff its lower derivatives vanish.
 This covers the zero polynomial and order zero without assigning a finite order to zero. -/
 theorem pow_dvd_iff_derivatives (p : R[X]) (r : ℕ) :
     (X - C (1 : R)) ^ r ∣ p ↔ ∀ k < r, (derivative^[k] p).eval (1 : R) = 0 := by
   by_cases hp : p = 0
   · subst p
-    simp [iterate_derivative_zero]
+    simp
   cases r with
   | zero => simp
   | succ n =>
@@ -95,10 +101,6 @@ theorem eq_zero_of_high_jets (p : R[X]) (r : ℕ) (hr : p.natDegree < r)
   have hdeg := Polynomial.natDegree_le_of_dvd hd hp
   rw [Polynomial.natDegree_pow, Polynomial.natDegree_X_sub_C, mul_one] at hdeg
   exact (not_le_of_gt hr) hdeg
-
-/-- Zero has every finite cancellation factor; no finite multiplicity is asserted. -/
-theorem zero_all_jets (k : ℕ) : coefficientJet (0 : R[X]) k = 0 := by
-  simp [coefficientJet]
 
 end PolynomialJets
 
@@ -133,7 +135,7 @@ theorem zeroth_jet_eq_dc (h : Fin K → ℝ) : tapJet h 0 = WaveLib.FIR.tapDCGai
 /-- First jet is the native delay-index-weighted sum. -/
 theorem first_jet_eq_weighted (h : Fin K → ℝ) :
     tapJet h 1 = ∑ i, h i * (i.val : ℝ) := by
-  simp [tapJet, Nat.descFactorial_one]
+  simp [tapJet]
 
 /-- A first-order factor is exactly a DC-null native filter. -/
 theorem tap_first_factor_iff_dc (h : Fin K → ℝ) :
