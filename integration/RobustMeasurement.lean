@@ -70,7 +70,10 @@ theorem fault_measurement_lower_bound {A : (Fin N → ℝ) →ₗ[ℝ] (Fin M �
     (h : FaultIdentifies A s k) : min N (2 * s) ≤ M - 2 * k := by
   let keep (i : Fin (M - 2 * k)) : Fin M :=
     ⟨i.val, i.isLt.trans_le (Nat.sub_le _ _)⟩
-  have hi : Function.Injective keep := fun _ _ he => Fin.ext (congrArg Fin.val he)
+  have hi : Function.Injective keep := by
+    intro i j he
+    have hv := congrArg (fun u : Fin M => u.val) he
+    exact Fin.ext hv
   let B : (Fin N → ℝ) →ₗ[ℝ] (Fin (M - 2 * k) → ℝ) :=
     LinearMap.pi fun i => (LinearMap.proj (keep i)).comp A
   apply measurement_lower_bound (A := B)
