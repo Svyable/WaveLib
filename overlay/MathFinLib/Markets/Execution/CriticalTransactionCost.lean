@@ -407,11 +407,300 @@ theorem hasNegativeTrade_three_dates (h : NoPriceManipulation G) (hG₀ : ∀ s,
     by_contra hi
     exact hno ⟨3, _, ht, ht0, x, hx, i, not_le.1 hi⟩
   have hau : |u + w| = u + w := abs_of_pos (by linarith)
-  have e0 := congrFun hx 0
-  have e1 := congrFun hx 1
-  have e2 := congrFun hx 2
-  rw [responseMatrix_mulVec_apply, Fin.sum_univ_three] at e0 e1 e2
-  simp [abs_of_pos hu, abs_of_pos hw, hau] at e0 e1 e2
-  sorry
+  have e0 : p * G 0 * x 0 + r * G u * x 1 + r * G (u + w) * x 2 = 1 := by
+    have := congrFun hx 0
+    rw [responseMatrix_mulVec_apply, Fin.sum_univ_three] at this
+    simpa [abs_of_pos hu, hau, abs_sub_comm] using this
+  have e1 : p * G u * x 0 + p * G 0 * x 1 + r * G w * x 2 = 1 := by
+    have := congrFun hx 1
+    rw [responseMatrix_mulVec_apply, Fin.sum_univ_three] at this
+    simpa [abs_of_pos hu, abs_of_pos hw, abs_sub_comm] using this
+  have e2 : p * G (u + w) * x 0 + p * G w * x 1 + p * G 0 * x 2 = 1 := by
+    have := congrFun hx 2
+    rw [responseMatrix_mulVec_apply, Fin.sum_univ_three] at this
+    simpa [abs_of_pos hw, hau] using this
+  have hg1 := hG₀ u hu.le
+  have hg2 := hG₀ w hw.le
+  have hg3 := hG₀ (u + w) (by linarith)
+  have hX0 := hx0 0
+  have hX1 := hx0 1
+  have hX2 := hx0 2
+  have hα : 0 ≤ G 0 - G u := sub_nonneg.2 huG
+  have hδ : 0 ≤ r * (G w - G (u + w)) := mul_nonneg hr (sub_nonneg.2 hwG)
+  have hpa : 0 < p * G 0 := mul_pos hp ha
+  have h21 : 0 < G u - G w := by
+    by_contra hcon
+    have h3 := mul_nonneg hpa.le hα
+    have h4 := mul_nonneg hδ (neg_nonneg.2 (not_lt.1 hcon))
+    linarith
+  have h1 : p * G 0 * x 0 ≤ 1 := by
+    have h3 := mul_nonneg (mul_nonneg hr hg1) hX1
+    have h4 := mul_nonneg (mul_nonneg hr hg3) hX2
+    linarith
+  have h2 : 0 ≤ p * (G 0 - G u) * x 0 - r * (G w - G (u + w)) * x 2 := by
+    have h3 : (p * G 0 - r * G u) * x 1 =
+        p * (G 0 - G u) * x 0 - r * (G w - G (u + w)) * x 2 := by
+      linear_combination e1 - e0
+    rw [← h3]
+    exact mul_nonneg (by linarith [mul_le_mul_of_nonneg_left huG hr]) hX1
+  have h5 : G u - G w ≤ G 0 * (p * G 0) * x 2 := by
+    have h3 : G 0 * (p * G 0) * x 2 = (G 0 - G w) + p * x 0 * (G u * G w - G 0 * G (u + w)) +
+        r * G w ^ 2 * x 2 := by
+      linear_combination G 0 * e2 - G w * e1
+    have h4 : 0 ≤ r * G w ^ 2 * x 2 := mul_nonneg (mul_nonneg hr (sq_nonneg _)) hX2
+    have h6 : 0 ≤ p * x 0 * G 0 * (G w - G (u + w)) :=
+      mul_nonneg (mul_nonneg (mul_nonneg hp.le hX0) ha.le) (sub_nonneg.2 hwG)
+    have h7 : p * x 0 * (G 0 - G u) * G w ≤ p * x 0 * (G 0 - G u) * G 0 :=
+      mul_le_mul_of_nonneg_left (by linarith) (mul_nonneg (mul_nonneg hp.le hX0) hα)
+    have h8 := mul_le_mul_of_nonneg_right h1 hα
+    nlinarith
+  have h6 : r * (G w - G (u + w)) * (G u - G w) ≤
+      r * (G w - G (u + w)) * (G 0 * (p * G 0) * x 2) := mul_le_mul_of_nonneg_left h5 hδ
+  have h7 := mul_nonneg (mul_nonneg ha.le hpa.le) h2
+  have h8 := mul_le_mul_of_nonneg_left h1 (mul_nonneg hpa.le hα)
+  nlinarith
+
+/-! ### Kernels that are flat at zero -/
+
+/-- A continuous nonincreasing kernel with slope zero at `0` that is not constant falls, over some
+short time `u` after some `w`, faster than over the first `u`, by any factor. -/
+theorem exists_faster_decay {K : ℝ} (hanti : AntitoneOn G (Set.Ici 0))
+    (hG : ContinuousOn G (Set.Ici 0)) (hne : ∃ s, 0 < s ∧ G s ≠ G 0)
+    (hd : HasDerivWithinAt G 0 (Set.Ici 0) 0) (hK : 0 ≤ K) (hr : 0 < r) :
+    ∃ u w, 0 < u ∧ 0 < w ∧
+      K * (G 0 - G u) < r * (G w - G (u + w)) * (G u - G w) := by
+  obtain ⟨s, hs, hsne⟩ := hne
+  have hs0 : G s < G 0 :=
+    lt_of_le_of_ne (hanti (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 hs.le) hs.le) hsne
+  obtain ⟨d, hd0⟩ : ∃ d, d = (G 0 - G s) / 2 := ⟨_, rfl⟩
+  have hdpos : 0 < d := by rw [hd0]; linarith
+  obtain ⟨s₁, ⟨hs₁0, hs₁s⟩, hs₁⟩ := intermediate_value_Icc' hs.le
+    (hG.mono Set.Icc_subset_Ici_self) (⟨by linarith, by linarith⟩ : G 0 - d ∈ Set.Icc (G s) (G 0))
+  have hs₁pos : 0 < s₁ := lt_of_le_of_ne hs₁0 (by rintro rfl; linarith)
+  have hL : 0 < s - s₁ :=
+    sub_pos.2 (lt_of_le_of_ne hs₁s (by rintro rfl; linarith))
+  set L := s - s₁ with hLdef
+  obtain ⟨η, hη⟩ : ∃ η, η = r * d ^ 2 / (4 * L * (K + 1)) := ⟨_, rfl⟩
+  have hηpos : 0 < η := by rw [hη]; positivity
+  have hev := (hasDerivWithinAt_iff_isLittleO.1 hd).def (lt_min hηpos (div_pos hdpos hL))
+  obtain ⟨ρ, hρ, hρs⟩ := mem_nhdsGE_iff_exists_Ico_subset.1 hev
+  have hρ : 0 < ρ := hρ
+  obtain ⟨N, hN⟩ := exists_nat_gt (max (L / ρ) 2)
+  have hN2 : (2 : ℝ) < N := (le_max_right _ _).trans_lt hN
+  have hN0 : (0 : ℝ) < N := by linarith
+  have hNρ : L / N < ρ := by
+    rw [div_lt_iff₀ hN0]
+    have := (div_lt_iff₀ hρ).1 ((le_max_left _ _).trans_lt hN)
+    linarith
+  obtain ⟨u, hu⟩ : ∃ u, u = L / N := ⟨_, rfl⟩
+  have hu0 : 0 < u := by rw [hu]; positivity
+  have hNu : N * u = L := by rw [hu]; field_simp
+  have hflat : G 0 - G u ≤ min η (d / L) * u := by
+    have h1 := hρs ⟨hu0.le, hu ▸ hNρ⟩
+    simp only [Set.mem_setOf_eq, sub_zero, smul_zero, Real.norm_eq_abs, abs_of_pos hu0] at h1
+    linarith [neg_abs_le (G u - G 0)]
+  have hflat₁ : G 0 - G u ≤ η * u :=
+    hflat.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) hu0.le)
+  have hflat₂ : G 0 - G u ≤ d / 2 := by
+    have h1 := hflat.trans (mul_le_mul_of_nonneg_right (min_le_right _ _) hu0.le)
+    have h2 : d / L * u = d / N := by rw [hu]; field_simp
+    have h3 : d / N ≤ d / 2 := div_le_div_of_nonneg_left hdpos.le (by norm_num) hN2.le
+    linarith
+  have hNpos : 0 < N := by exact_mod_cast hN0
+  obtain ⟨k, -, hk⟩ : ∃ k ∈ range N, d / N ≤ G (s₁ + k * u) - G (s₁ + (k + 1 : ℕ) * u) := by
+    refine exists_le_of_sum_le (nonempty_range_iff.2 hNpos.ne') ?_
+    rw [sum_range_sub' (fun k : ℕ ↦ G (s₁ + k * u)), sum_const, card_range, nsmul_eq_mul, hNu,
+      mul_div_cancel₀ _ hN0.ne']
+    have : s₁ + L = s := by rw [hLdef]; ring
+    rw [this]
+    simp only [Nat.cast_zero, zero_mul, add_zero]
+    linarith
+  have hw0 : 0 < s₁ + k * u := by positivity
+  refine ⟨u, s₁ + k * u, hu0, hw0, ?_⟩
+  have huw : u + (s₁ + k * u) = s₁ + (k + 1 : ℕ) * u := by push_cast; ring
+  rw [huw]
+  have hwle : G (s₁ + k * u) ≤ G 0 - d := by
+    rw [← hs₁]
+    exact hanti (Set.mem_Ici.2 hs₁0) (Set.mem_Ici.2 hw0.le) (by nlinarith [k.cast_nonneg (α := ℝ)])
+  have hdN : d / N = d / L * u := by rw [hu]; field_simp
+  have h1 : d / 2 ≤ G u - G (s₁ + k * u) := by linarith
+  have h2 : r * (d / L * u) * (d / 2) ≤
+      r * (G (s₁ + k * u) - G (s₁ + (k + 1 : ℕ) * u)) * (G u - G (s₁ + k * u)) := by
+    have h3 : 0 ≤ d / L * u := by positivity
+    refine mul_le_mul (mul_le_mul_of_nonneg_left (hdN ▸ hk) hr.le) h1 (by positivity) ?_
+    exact mul_nonneg hr.le (h3.trans (hdN ▸ hk))
+  have h3 : K * (G 0 - G u) ≤ K * (η * u) := mul_le_mul_of_nonneg_left hflat₁ hK
+  have h4 : K * (η * u) < (K + 1) * (η * u) :=
+    mul_lt_mul_of_pos_right (by linarith) (mul_pos hηpos hu0)
+  have h5 : (K + 1) * (η * u) = r * (d / L * u) * (d / 2) / 2 := by
+    rw [hη]
+    field_simp
+    ring
+  have h6 : 0 < r * (d / L * u) * (d / 2) := by positivity
+  linarith
+
+/-- A kernel without price manipulation that is continuous at `0` is continuous on `[0, ∞)`. -/
+theorem NoPriceManipulation.continuousOn (h : NoPriceManipulation G) (ha : 0 < G 0)
+    (h0 : ContinuousWithinAt G (Set.Ici 0) 0) : ContinuousOn G (Set.Ici 0) := by
+  have key (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t) :
+      (G s - G t) ^ 2 ≤ 2 * G 0 * (G 0 - G |s - t|) := by
+    have h1 := h.sum_mul_nonneg ![0, s, t] ![-(G s - G t), G 0, -G 0]
+    simp only [Fin.sum_univ_three, cons_val_zero, cons_val_one, cons_val, sub_self, abs_zero,
+      zero_sub, sub_zero, abs_neg, abs_of_nonneg hs, abs_of_nonneg ht, abs_sub_comm t s] at h1
+    have h2 : 0 ≤ G 0 * (2 * G 0 * (G 0 - G |s - t|) - (G s - G t) ^ 2) := by
+      nlinarith
+    exact sub_nonneg.1 (nonneg_of_mul_nonneg_right h2 ha)
+  intro t ht
+  have h1 : Tendsto (fun s ↦ 2 * G 0 * (G 0 - G |s - t|)) (𝓝[Set.Ici 0] t) (𝓝 0) := by
+    have h2 : Tendsto (fun s ↦ |s - t|) (𝓝[Set.Ici 0] t) (𝓝[Set.Ici 0] 0) := by
+      refine tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun s ↦ abs_nonneg _⟩
+      have : Continuous fun s ↦ |s - t| := by fun_prop
+      simpa using (this.tendsto t).mono_left nhdsWithin_le_nhds
+    have h3 := ((h0.tendsto.comp h2).const_sub (G 0)).const_mul (2 * G 0)
+    simpa using h3
+  have h4 : Tendsto (fun s ↦ (G s - G t) ^ 2) (𝓝[Set.Ici 0] t) (𝓝 0) :=
+    squeeze_zero' (Eventually.of_forall fun s ↦ sq_nonneg _)
+      (eventually_nhdsWithin_of_forall fun s hs ↦ key s t hs ht) h1
+  have h5 : Tendsto (fun s ↦ |G s - G t|) (𝓝[Set.Ici 0] t) (𝓝 0) := by
+    simpa [Real.sqrt_sq_eq_abs] using h4.sqrt
+  exact tendsto_iff_abs_sub_tendsto_zero.2 h5
+
+/-- **A kernel flat at zero has no critical diagonal**: every diagonal from `(p + r) / 2 · G 0` on
+leaves a negative entry on some grid. -/
+theorem hasNegativeTrade_of_flat (h : NoPriceManipulation G) (hG₀ : ∀ s, 0 ≤ s → 0 ≤ G s)
+    (hanti : AntitoneOn G (Set.Ici 0)) (hne : ∃ s, 0 < s ∧ G s ≠ G 0)
+    (hd : HasDerivWithinAt G 0 (Set.Ici 0) 0) (hr : 0 < r) (hrp : r < p)
+    (hD : (p + r) / 2 * G 0 ≤ D) : HasNegativeTrade G p r D := by
+  have ha : 0 < G 0 := by
+    obtain ⟨s, hs, hsne⟩ := hne
+    have h1 := hanti (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 hs.le) hs.le
+    exact (hG₀ s hs.le).trans_lt (lt_of_le_of_ne h1 hsne)
+  have hG := h.continuousOn ha hd.continuousWithinAt
+  rcases lt_or_ge D (p * G 0) with hlt | hge
+  · exact hasNegativeTrade_of_lt hG ha hr.le hrp hD hlt
+  obtain ⟨u, w, hu, hw, huw⟩ := exists_faster_decay (K := p * G 0) hanti hG hne hd
+    (mul_nonneg (hr.trans hrp).le ha.le) hr
+  exact (hasNegativeTrade_three_dates h hG₀ ha hr.le hrp hu hw
+    (hanti (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 hu.le) hu.le)
+    (hanti (Set.mem_Ici.2 hw.le) (Set.mem_Ici.2 (by linarith)) (by linarith)) huw).of_le
+    h hG ha hr.le hrp hge
+
+/-! ### The market impact game -/
+
+/-- The part of the propagator matrix due to earlier trades, with half the instantaneous impact on
+the diagonal. -/
+noncomputable def pastPropagatorMatrix (G : ℝ → ℝ) (t : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  Matrix.of fun i j ↦ if j = i then G 0 / 2 else if j < i then G |t i - t j| else 0
+
+/-- The matrix of the equilibrium equations of the impact game without risk aversion and with the
+quadratic transaction cost `θ`: `c` is the number of traders for equal positions, and `c = 0` for
+positions of total zero. -/
+noncomputable def impactGameMatrix (G : ℝ → ℝ) (θ c : ℝ) (t : Fin n → ℝ) :
+    Matrix (Fin n) (Fin n) ℝ :=
+  propagatorMatrix G t + (2 * θ) • (1 : Matrix (Fin n) (Fin n) ℝ) +
+    (c - 1) • pastPropagatorMatrix G t
+
+/-- The fractions in which the traders of the impact game place their orders in equilibrium: the
+solution of `A x = 1`, for the matrix `A` of the game, scaled to total one. -/
+noncomputable def equilibriumFractions (G : ℝ → ℝ) (θ c : ℝ) (t : Fin n → ℝ) (i : Fin n) : ℝ :=
+  ((impactGameMatrix G θ c t)⁻¹ *ᵥ 1) i / ∑ j, ((impactGameMatrix G θ c t)⁻¹ *ᵥ 1) j
+
+theorem impactGameMatrix_eq_responseMatrix (t : Fin n → ℝ) :
+    impactGameMatrix G θ c t = responseMatrix G c 1 ((c + 1) / 2 * G 0 + 2 * θ) t := by
+  ext i j
+  simp only [impactGameMatrix, pastPropagatorMatrix, propagatorMatrix, responseMatrix, add_apply,
+    smul_apply, of_apply, smul_eq_mul, one_apply]
+  rcases lt_trichotomy j i with h | rfl | h
+  · simp only [if_neg h.ne, if_neg h.ne', if_pos h]
+    ring
+  · simp only [if_true, sub_self, abs_zero]
+    ring
+  · simp only [if_neg h.ne, if_neg h.ne', if_neg h.not_gt]
+    ring
+
+/-- With a strictly positive definite kernel the equilibrium equations have one solution, of
+positive total, at every cost `θ ≥ 0`. -/
+theorem impactGameMatrix_sum_pos {t : Fin n → ℝ} (hΓ : (propagatorMatrix G t).PosDef)
+    (hθ : 0 ≤ θ) (hc : -1 < c) :
+    IsUnit (impactGameMatrix G θ c t).det ∧
+      ∀ x : Fin n → ℝ, x ≠ 0 → impactGameMatrix G θ c t *ᵥ x = 1 → 0 < ∑ i, x i := by
+  have hpos (x : Fin n → ℝ) (hx : x ≠ 0) : 0 < ∑ i, x i * (impactGameMatrix G θ c t *ᵥ x) i := by
+    rw [impactGameMatrix_eq_responseMatrix, sum_mul_responseMatrix_mulVec]
+    have h1 := hΓ.dotProduct_mulVec_pos hx
+    rw [star_trivial, quadForm_propagatorMatrix] at h1
+    have h2 : 0 ≤ ∑ i, x i ^ 2 := sum_nonneg fun i _ ↦ sq_nonneg _
+    have h3 : 0 < (c + 1) / 2 * ∑ i, ∑ j, x i * x j * G |t i - t j| :=
+      mul_pos (by linarith) h1
+    have h4 : 0 ≤ 2 * θ * ∑ i, x i ^ 2 := mul_nonneg (by linarith) h2
+    linarith
+  refine ⟨isUnit_det_of_pos hpos, fun x hx hMx ↦ ?_⟩
+  have := hpos x hx
+  simpa [hMx] using this
+
+private theorem equilibriumFractions_neg {t : Fin n → ℝ} (hΓ : (propagatorMatrix G t).PosDef)
+    (hθ : 0 ≤ θ) (hc : -1 < c) {x : Fin n → ℝ} (hx : impactGameMatrix G θ c t *ᵥ x = 1)
+    {i : Fin n} (hi : x i < 0) : equilibriumFractions G θ c t i < 0 := by
+  obtain ⟨hdet, hsum⟩ := impactGameMatrix_sum_pos (c := c) hΓ hθ hc
+  rw [equilibriumFractions, inv_mulVec_one_eq hdet hx]
+  exact div_neg_of_neg_of_pos hi (hsum x (by rintro rfl; simp at hi) hx)
+
+/-- **No transaction cost stops the back-and-forth trading when impact decay starts flat.** Let
+the kernel be strictly positive definite, nonnegative, nonincreasing and not constant, with right
+derivative `0` at `0`. For every number of traders `c > 1` and every transaction cost `θ ≥ 0` there
+is a grid of dates at which the equilibrium of traders with equal positions contains an order of
+the wrong sign. -/
+theorem exists_equilibriumFractions_neg
+    (hΓ : ∀ (n : ℕ) (t : Fin n → ℝ), Function.Injective t → (propagatorMatrix G t).PosDef)
+    (hG₀ : ∀ s, 0 ≤ s → 0 ≤ G s) (hanti : AntitoneOn G (Set.Ici 0))
+    (hne : ∃ s, 0 < s ∧ G s ≠ G 0) (hd : HasDerivWithinAt G 0 (Set.Ici 0) 0)
+    (hc : 1 < c) (hθ : 0 ≤ θ) :
+    ∃ (n : ℕ) (t : Fin n → ℝ), StrictMono t ∧ (∀ i, 0 ≤ t i) ∧
+      ∃ i, equilibriumFractions G θ c t i < 0 := by
+  have h : NoPriceManipulation G :=
+    (noPriceManipulation_iff_posSemidef G).2 fun n t ht ↦ (hΓ n t ht).posSemidef
+  obtain ⟨n, t, ht, ht0, x, hx, i, hi⟩ := hasNegativeTrade_of_flat (p := c) (r := 1)
+    (D := (c + 1) / 2 * G 0 + 2 * θ) h hG₀ hanti hne hd one_pos hc (by linarith)
+  exact ⟨n, t, ht, ht0, i, equilibriumFractions_neg (hΓ n t ht.injective) hθ (by linarith)
+    (by rwa [impactGameMatrix_eq_responseMatrix]) hi⟩
+
+/-- **The critical cost decides for all larger costs.** If at some transaction cost at least
+`(c - 1) / 4 · G 0` the equilibrium with equal positions never trades in the wrong direction, on
+any grid, then it never does at `(c - 1) / 4 · G 0` either. -/
+theorem equilibriumFractions_nonneg_critical
+    (hΓ : ∀ (n : ℕ) (t : Fin n → ℝ), Function.Injective t → (propagatorMatrix G t).PosDef)
+    (hG : ContinuousOn G (Set.Ici 0)) (hc : 1 < c) (hθ : (c - 1) / 4 * G 0 ≤ θ)
+    (H : ∀ (n : ℕ) (t : Fin n → ℝ), StrictMono t → (∀ i, 0 ≤ t i) →
+      ∀ i, 0 ≤ equilibriumFractions G θ c t i) :
+    ∀ (n : ℕ) (t : Fin n → ℝ), StrictMono t → (∀ i, 0 ≤ t i) →
+      ∀ i, 0 ≤ equilibriumFractions G ((c - 1) / 4 * G 0) c t i := by
+  have h : NoPriceManipulation G :=
+    (noPriceManipulation_iff_posSemidef G).2 fun n t ht ↦ (hΓ n t ht).posSemidef
+  have ha : 0 < G 0 := by
+    have h1 := (hΓ 1 ![0] (Function.injective_of_subsingleton _)).dotProduct_mulVec_pos
+      (x := ![1]) (by simp)
+    rw [star_trivial, quadForm_propagatorMatrix] at h1
+    simpa using h1
+  have hθ₀ : 0 ≤ (c - 1) / 4 * G 0 := mul_nonneg (by linarith) ha.le
+  intro n t ht ht0 i
+  by_contra hi
+  rw [not_le] at hi
+  obtain ⟨hdet, hsum⟩ := impactGameMatrix_sum_pos (c := c) (hΓ n t ht.injective) hθ₀
+    (by linarith)
+  have hx := mulVec_inv_one hdet
+  set x := (impactGameMatrix G ((c - 1) / 4 * G 0) c t)⁻¹ *ᵥ (1 : Fin n → ℝ) with hxdef
+  have hx0 : x ≠ 0 := by
+    intro h0
+    simp [equilibriumFractions, ← hxdef, h0] at hi
+  have hxi : x i < 0 := by
+    have h1 := hsum x hx0 hx
+    rw [equilibriumFractions, ← hxdef] at hi
+    exact (div_neg_iff.1 hi).resolve_left (fun h2 ↦ h1.not_gt h2.2) |>.1
+  have hcrit : (c + 1) / 2 * G 0 + 2 * ((c - 1) / 4 * G 0) = c * G 0 := by ring
+  rw [impactGameMatrix_eq_responseMatrix, hcrit] at hx
+  obtain ⟨m, s, hs, hs0, y, hy, j, hj⟩ := HasNegativeTrade.of_le
+    (D := (c + 1) / 2 * G 0 + 2 * θ) ⟨n, t, ht, ht0, x, hx, i, hxi⟩ h hG ha zero_le_one hc
+    (by linarith)
+  exact (H m s hs hs0 j).not_gt (equilibriumFractions_neg (hΓ m s hs.injective)
+    (hθ₀.trans hθ) (by linarith) (by rwa [impactGameMatrix_eq_responseMatrix]) hj)
 
 end MathFinLib.Propagator
