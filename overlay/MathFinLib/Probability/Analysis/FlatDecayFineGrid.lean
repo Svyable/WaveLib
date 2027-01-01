@@ -229,7 +229,7 @@ theorem exists_mul_le_sum_of_net {t x : Fin n → ℝ} {h : ℝ} (hh : 0 < h) (h
   have hsum : ∑ k, x (f k) ≤ ∑ i, x i := by
     have h1 := sum_le_univ_sum_of_nonneg (s := univ.map ⟨f, hinj⟩) hx
     rwa [sum_map] at h1
-  haveI : Nonempty (Fin N) := ⟨⟨0, hN⟩⟩
+  have : Nonempty (Fin N) := ⟨⟨0, hN⟩⟩
   obtain ⟨k, -, hk⟩ := exists_min_image univ (fun k ↦ x (f k)) univ_nonempty
   refine ⟨f k, ?_, ?_⟩
   · have h1 : ((k : ℕ) : ℝ) + 1 ≤ N := by exact_mod_cast k.isLt
@@ -387,7 +387,7 @@ theorem exists_mesh_forall_neg (hT : 0 < T) (hG₀ : ∀ s ∈ Set.Icc 0 T, 0 �
       ∃ i, x i < 0 := by
   rcases le_total r p with hrp | hpr
   · exact exists_mesh_forall_neg_aux hT hG₀ hanti hflat hfall hr hrp hD
-  obtain ⟨h, hh, H⟩ := exists_mesh_forall_neg_aux hT hG₀ hanti hflat hfall hp hpr
+  obtain ⟨h, hh, H⟩ := exists_mesh_forall_neg_aux (D := D) hT hG₀ hanti hflat hfall hp hpr
     (by rwa [add_comm r p])
   refine ⟨h, hh, fun n t x ht htm hnet hMx ↦ ?_⟩
   obtain ⟨i, hi⟩ := H n (fun i ↦ T - t i.rev) (x ∘ Fin.rev)
@@ -419,7 +419,7 @@ theorem exists_mesh_forall_neg_of_hasDerivWithinAt {G' : ℝ → ℝ} (hT : 0 < 
     intro s hs
     have h1 := (hd s (hsub ha hb (interior_subset hs))).mono
       (interior_subset.trans (hsub ha hb))
-    simpa using h1.add ((hasDerivWithinAt_id s _).const_mul κ)
+    exact h1.add (((hasDerivWithinAt_id s _).const_mul κ).congr_deriv (mul_one κ))
   have hcκ (κ : ℝ) {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ T) :
       ContinuousOn (fun s ↦ G s + κ * s) (Set.Icc a b) :=
     (hcG.mono (hsub ha hb)).add (by fun_prop)

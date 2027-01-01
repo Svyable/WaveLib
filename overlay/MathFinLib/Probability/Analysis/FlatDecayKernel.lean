@@ -174,7 +174,8 @@ theorem sum_mul_weightedMatrix_mulVec_pos (h : PosDefKernel G) (hpr : 0 ≤ p + 
   have h1 := h.quadForm_nonneg t x
   have h2 : 0 < ∑ i, x i ^ 2 := by
     obtain ⟨i, hi⟩ := Function.ne_iff.1 hx
-    exact sum_pos' (fun j _ ↦ sq_nonneg _) ⟨i, mem_univ i, (sq_nonneg _).lt_of_ne' (pow_ne_zero 2 hi)⟩
+    exact sum_pos' (fun j _ ↦ sq_nonneg _) ⟨i, mem_univ i,
+      (sq_nonneg _).lt_of_ne' (pow_ne_zero 2 hi)⟩
   have h3 : 0 < (D - (p + r) / 2 * G 0) * ∑ i, x i ^ 2 := mul_pos (sub_pos.2 hD) h2
   have h4 : 0 ≤ (p + r) / 2 * ∑ i, ∑ j, x i * x j * G |t i - t j| :=
     mul_nonneg (by linarith) h1
@@ -201,7 +202,8 @@ theorem isUnit_det_weightedMatrix_of_quadForm_pos {t : Fin n → ℝ}
     (hΓ : ∀ x : Fin n → ℝ, x ≠ 0 → 0 < ∑ i, ∑ j, x i * x j * G |t i - t j|)
     (hpr : 0 < p + r) (hD : (p + r) / 2 * G 0 ≤ D) :
     IsUnit (weightedMatrix G p r D t).det :=
-  isUnit_det_of_forall_quadForm_pos fun _ hx ↦ sum_mul_weightedMatrix_mulVec_pos_of_quadForm_pos hΓ hpr hD hx
+  isUnit_det_of_forall_quadForm_pos fun _ hx ↦
+    sum_mul_weightedMatrix_mulVec_pos_of_quadForm_pos hΓ hpr hD hx
 
 theorem mulVec_inv_one {M : Matrix ι ι ℝ} (hM : IsUnit M.det) :
     M *ᵥ (M⁻¹ *ᵥ 1) = (1 : ι → ℝ) := by
