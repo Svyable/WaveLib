@@ -22,6 +22,7 @@ gives a bound on every affordable set that anyone can check by adding up:
 * `unlocking_has_no_constant`: with one negative cost (a project that makes room for others) no
   constant works, already with two budgets.
 * `exists_portfolio`: the guarantee for `Planning.investmentFeasible` portfolios.
+* `retrofit_example`: six retrofits, two budgets and a certificate that fits on one line.
 
 The ingredients are classical: a linear program has a solution with at most as many fractional
 entries as constraints (Dantzig), rounding those down is the standard argument for knapsacks with
@@ -470,6 +471,35 @@ theorem unlocking_has_no_constant (n : ℕ) :
       simp [v, Fintype.sum_option]
       ring
     linarith
+
+/-- Value of six retrofits in the worked example, in thousands of dollars a year. -/
+def retrofitValue : Fin 6 → ℝ := ![16, 11, 15, 10, 10, 6]
+
+/-- Capital (ten thousand dollars) and crew weeks for the six retrofits. -/
+def retrofitCost : Fin 2 → Fin 6 → ℝ := ![![6, 6, 2, 8, 8, 5], ![7, 4, 4, 2, 5, 9]]
+
+/-- The capital and crew budgets in the worked example. -/
+def retrofitBudget : Fin 2 → ℝ := ![24, 17]
+
+/-- **Worked example.** The first four retrofits are affordable and worth `52`. Prices of `1 / 2`
+on capital and `3 / 2` on crew time prove that no affordable set is worth more than `53`. -/
+theorem retrofit_example :
+    Affordable retrofitCost retrofitBudget {0, 1, 2, 3} ∧
+      ∑ i ∈ ({0, 1, 2, 3} : Finset (Fin 6)), retrofitValue i = 52 ∧
+      ∀ s, Affordable retrofitCost retrofitBudget s → ∑ i ∈ s, retrofitValue i ≤ 53 := by
+  have hsum : ∀ f : Fin 6 → ℝ, ∑ i ∈ ({0, 1, 2, 3} : Finset (Fin 6)), f i
+      = f 0 + f 1 + f 2 + f 3 := fun f => by
+    rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+      Finset.sum_insert (by decide), Finset.sum_singleton]
+    ring
+  refine ⟨fun k => ?_, ?_, fun s hs => ?_⟩
+  · rw [hsum]
+    fin_cases k <;> norm_num [retrofitCost, retrofitBudget]
+  · rw [hsum]
+    norm_num [retrofitValue]
+  · refine (value_le_priceBound retrofitValue retrofitCost retrofitBudget hs
+      (y := ![1 / 2, 3 / 2]) fun k => by fin_cases k <;> norm_num).trans_eq ?_
+    norm_num [priceBound, retrofitValue, retrofitCost, retrofitBudget, Fin.sum_univ_succ]
 
 open EnergyLib.Foundations.Planning in
 /-- The certificate for a portfolio of `n` indivisible investments under several budgets, such as
