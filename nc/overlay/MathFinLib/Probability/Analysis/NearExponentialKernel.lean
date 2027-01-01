@@ -14,6 +14,46 @@ public import Mathlib.Topology.Order.Lattice
 
 /-!
 # Kernels close to an exponential: positive solutions without convexity
+
+Let `G(s) = e^(-ρ s) g(s)` be a strictly positive definite kernel on `[0, ∞)`, and let `M` be the
+matrix with diagonal `D` and entries `G |tᵢ - tⱼ|`, weighted by `p > 1` for the earlier dates and by
+`1` for the later ones (`FlatDecay.weightedMatrix`). For a pure exponential, `g` constant, the
+solution of `M x = 1` is positive on every grid once `D ≥ p G 0`. This module shows that the same
+holds when `g` only changes slowly against the discount,
+
+`|g(s + h) - g(s)| ≤ λ g(0) (1 - e^(-ρ h))`, with `3 λ (p + 3) < (p - 1) (1 - λ)`.
+
+No convexity is assumed, and `OscillatingKernel` has a kernel of this kind that is not convex.
+
+The proof follows the discounted total `F` of the entries still to come. The difference of two
+neighbouring rows bounds `F` from above, backward in time, by a fixed multiple of the next entry
+plus a number below `1 / 2` (`step_bounds`), and then each entry from below. This needs entries that
+are nonnegative. They are, because the solution stays positive along the segment from the identity
+matrix to `M`, by the intermediate value theorem (`pos_of_forall_nonneg_pos`).
+
+## Main definitions
+
+* `behind`, `ahead`: discounted totals of the entries up to a date and after it.
+
+## Main results
+
+* `weightedMatrix_pos`: the solution of `M x = 1` is positive on every grid.
+* `pos_of_forall_nonneg_pos`: for a matrix with positive quadratic form, a solution is positive if
+  nonnegative solutions at all larger diagonals are.
+
+## What is not proved
+
+The condition on `λ` is sufficient, not sharp. It fails at `p = 1`, and the weights are in this
+order: more for the earlier dates.
+
+## References
+
+* [Deep and Rachev, *The critical transaction cost in market impact games: a proof for convex decay
+  kernels, and counterexamples*][DeepRachev2026], Theorem 2.1 (convex kernels) and Question 4.4
+
+## Tags
+
+positive definite kernel, exponential kernel, linear recursion, JEL C61, MSC 15B48, MSC 42A82
 -/
 
 @[expose] public section
@@ -361,7 +401,7 @@ If, at every diagonal raised by `e ≥ 0`, a nonnegative solution of `(M + e) x 
 then the solution of `M x = 1` is positive. -/
 theorem pos_of_forall_nonneg_pos {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
     (hM : ∀ x : Fin n → ℝ, x ≠ 0 → 0 < ∑ i, x i * (M *ᵥ x) i)
-    (H : ∀ e, 0 ≤ e → ∀ x : Fin n → ℝ, (M + e • 1) *ᵥ x = 1 → (∀ i, 0 ≤ x i) → ∀ i, 0 < x i)
+    (H : ∀ e : ℝ, 0 ≤ e → ∀ x : Fin n → ℝ, (M + e • 1) *ᵥ x = 1 → (∀ i, 0 ≤ x i) → ∀ i, 0 < x i)
     {x : Fin n → ℝ} (hx : M *ᵥ x = 1) (i : Fin n) : 0 < x i := by
   have hne : (univ : Finset (Fin n)).Nonempty := ⟨i, mem_univ i⟩
   let B : ℝ → Matrix (Fin n) (Fin n) ℝ := fun s ↦ s • M + (1 - s) • 1

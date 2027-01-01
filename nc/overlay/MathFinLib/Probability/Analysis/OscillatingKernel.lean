@@ -12,7 +12,48 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 
 /-!
-# The kernels `e^(-s) (1 + a cos (ω s))`
+# Exponential decay with an oscillation
+
+The kernel `G(s) = e^(-s) (1 + a cos (ω s))`, for `a ≥ 0`, is strictly positive definite. If `a` is
+small it is strictly decreasing, and if `a ω²` is large it is not convex. Both can hold together,
+as for `a = 1 / 2000` and `ω = 100`.
+
+For the matrix `M` of `FlatDecay.weightedMatrix`, with weight `p` for the earlier and `1` for the
+later dates, this module has two opposite results on the solution of `M x = 1` at the critical
+diagonal `p G 0`.
+
+* If `a (ω + 2)` is small against `p - 1`, the solution is positive on every grid, convex or not.
+* For `p = 2`, `a = 0.15` and `ω = 10` it is not: at the seven dates
+  `(0, 4, 5, 6, 7, 11, 18) π / 30` one entry is negative.
+
+The second kernel is the example of Deep and Rachev, who found no negative entry for it on evenly
+spaced dates. The proof here gives integer weights `z` with `∑ᵢ zᵢ = -1` for which every entry of
+`zᵀ M` is positive; no nonnegative `x` can then solve `M x = 1` (`exists_neg_of_weights`).
+
+## Main definitions
+
+* `oscillatingKernel`: the kernel `e^(-s) (1 + a cos (ω s))`.
+
+## Main results
+
+* `posDefKernel_oscillatingKernel`, `strictAntiOn_oscillatingKernel`,
+  `not_convexOn_oscillatingKernel`: the kernel.
+* `weightedMatrix_oscillatingKernel_pos`: a small oscillation leaves the solution positive.
+* `hasNegativeEntry_oscillatingKernel`: an oscillation of fifteen percent does not.
+
+## What is not proved
+
+The size of `a` at which the sign changes, for a given `ω`, is not computed.
+
+## References
+
+* [Deep and Rachev, *The critical transaction cost in market impact games: a proof for convex decay
+  kernels, and counterexamples*][DeepRachev2026], Question 4.4
+
+## Tags
+
+positive definite kernel, damped oscillation, convexity, Farkas certificate, JEL C61, MSC 42A82,
+MSC 15B48
 -/
 
 @[expose] public section

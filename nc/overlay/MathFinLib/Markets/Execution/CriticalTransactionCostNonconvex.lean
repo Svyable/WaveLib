@@ -10,6 +10,49 @@ public import MathFinLib.Probability.Analysis.OscillatingKernel
 
 /-!
 # A critical transaction cost without a convex kernel
+
+In the market impact game of `CriticalTransactionCost`, traders move the price by an impact that
+decays with the kernel `G`, and an order `x` costs a further `θ x²`. Deep and Rachev proved that for
+convex kernels the cost `|c - 1| / 4 · G 0` excludes orders against the direction of the trade on
+every grid of dates, where `c` is the weight of the earlier orders: `c` traders with equal
+positions, or `c = 0` for positions of total zero. Their Question 4.4 asks for which kernels this
+holds. This module gives a class of kernels without convexity, and shows that their numerical
+example is not one.
+
+* For `c > 1` it holds for kernels `e^(-ρ s) g(s)` whose factor `g` changes slowly
+  (`equilibriumFractions_pos_of_slow`).
+* The kernel `e^(-s) (1 + cos (100 s) / 2000)` is positive definite and strictly decreasing but not
+  convex (`OscillatingKernel`), and its critical cost is `(c - 1) / 4 · G 0` for every number
+  `c ≥ 2` of traders at once (`oscillatingKernel_critical_iff`). For `c = 0` any nonincreasing
+  kernel has the critical cost `G 0 / 4`, by Theorem 2.5 of Deep and Rachev
+  (`equilibriumFractions_zero_nonneg`).
+* For `e^(-s) (1 + 0.15 cos (10 s))` and two traders, Deep and Rachev found no negative order on
+  evenly spaced dates, and noted that this proves nothing for other grids. At seven uneven dates one
+  order is negative at the critical cost, and so at every cost some grid has a negative order
+  (`exists_equilibriumFractions_oscillatingKernel_neg`).
+
+## Main results
+
+* `equilibriumFractions_pos_of_slow`: the critical cost is enough for kernels near an exponential.
+* `oscillatingKernel_critical_iff`: a kernel that is not convex, with its exact critical cost.
+* `exists_equilibriumFractions_oscillatingKernel_neg`: a kernel without a critical cost.
+
+## What is not proved
+
+That the fractions describe the Nash equilibrium of the game is taken from Schied and Zhang. The
+question is not settled in general: no condition on the kernel is given that is both necessary and
+sufficient. For `1 < c < 2` and for risk-averse traders the second kernel is not treated.
+
+## References
+
+* [Deep and Rachev, *The critical transaction cost in market impact games: a proof for convex decay
+  kernels, and counterexamples*][DeepRachev2026], Theorems 2.1 and 2.5, Question 4.4
+* [Schied and Zhang, *A market impact game under transient price impact*][SchiedZhang2013]
+
+## Tags
+
+price impact, market impact game, transaction cost, transaction-triggered price manipulation,
+optimal execution, JEL G14, JEL C72, MSC 91G80
 -/
 
 @[expose] public section
