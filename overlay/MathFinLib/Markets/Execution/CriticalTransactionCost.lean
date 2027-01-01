@@ -14,6 +14,70 @@ public import Mathlib.LinearAlgebra.Vandermonde
 public import Mathlib.Order.Prod.Lex.Basic
 public import Mathlib.Topology.Instances.Matrix
 
+/-!
+# A kernel flat at zero has no critical transaction cost
+
+Traders send orders at the dates `t₀ < t₁ < ⋯` and move the price by an impact that decays with the
+kernel `G`. An order `x` costs a further `θ x²`. Without risk aversion the equilibrium orders are
+built from the solution of `A x = 1`, where the matrix `A` weights the impact of the earlier orders
+by a number `c` (`impactGameMatrix`): `c` traders with equal positions have the weight `c`, positions
+of total zero the weight `0`, and a single trader is the case `c = 1`. An entry of the other sign is
+an order against the direction of the trade.
+
+For convex kernels a cost of `|c - 1| / 4 · G 0` is enough to exclude such orders on every grid of
+dates (Deep and Rachev). Suppose instead that the kernel is strictly positive definite and
+nonincreasing, not constant, and flat at zero, `G'(0+) = 0`, like the Gaussian kernel. Then no cost
+is enough: for every `c > 0` and every `θ ≥ 0` some grid leaves an order of the wrong sign
+(`exists_equilibriumFractions_neg`). For two traders this answers Question 4.3 of Deep and Rachev.
+For `c = 1` it concerns one trader, whose cheapest schedule under impact and the cost `θ x²`
+still both buys and sells (`isMinOn_impactCost_add_iff`).
+
+The proof has two steps. Orders at `m` dates close together act on the rest of the grid like
+one order with a smaller diagonal entry, which decreases to the critical one as `m` grows
+(`responseMatrix_cluster_mulVec`). So a wrong sign on any grid at the critical cost gives one at
+every larger cost (`HasNegativeTrade.of_le`, `equilibriumFractions_nonneg_critical`). At the
+critical cost three dates suffice, if the kernel falls much more slowly over the first gap than over
+the second (`hasNegativeTrade_three_dates`), and a flat kernel has such gaps
+(`exists_faster_decay`).
+
+## Main definitions
+
+* `responseMatrix`: the matrix with diagonal `D` and entries `G |tᵢ - tⱼ|`, weighted by `p` for
+  earlier and by `r` for later dates.
+* `HasNegativeTrade`: the solution of `M x = 1` has a negative entry on some finite grid.
+* `impactGameMatrix`, `equilibriumFractions`: the market impact game without risk aversion.
+
+## Main results
+
+* `HasNegativeTrade.of_le`: the critical diagonal decides for every larger one.
+* `hasNegativeTrade_of_flat`: a kernel flat at zero leaves a negative entry at every diagonal.
+* `exists_equilibriumFractions_neg`: no transaction cost removes the orders of the wrong sign.
+* `equilibriumFractions_nonneg_critical`: a cost that removes them on all grids can be lowered to
+  `|c - 1| / 4 · G 0`.
+* `isMinOn_impactCost_add_iff`: for `c = 1` the fractions are the unique cheapest schedule.
+* `exists_equilibriumFractions_gaussian_neg`: the Gaussian kernel.
+
+## What is not proved
+
+That the fractions describe the Nash equilibrium of the game is taken from Schied and Zhang and is
+not proved here, except for a single trader. The grids found here have dates close together;
+equidistant grids are not treated. Traders are not risk averse. For `c = 0` only
+`equilibriumFractions_nonneg_critical` applies. Which kernels admit a critical cost at all is open.
+
+## References
+
+* [Deep and Rachev, *The critical transaction cost in market impact games: a proof for convex decay
+  kernels, and counterexamples*][DeepRachev2026], Theorem 2.1 and Question 4.3
+* [Schied and Zhang, *A market impact game under transient price impact*][SchiedZhang2013]
+* [Alfonsi, Schied and Slynko, *Order book resilience, price manipulation, and the positive
+  portfolio problem*][AlfonsiSchiedSlynko2012], §2
+
+## Tags
+
+price impact, market impact game, transaction cost, transaction-triggered price manipulation,
+optimal execution, JEL G14, JEL C72, MSC 91G80, MSC 91A80
+-/
+
 @[expose] public section
 
 namespace MathFinLib.Propagator
@@ -105,6 +169,7 @@ private theorem isUnit_det_of_pos {M : Matrix ι ι ℝ}
   have := h x hx
   simp [hMx] at this
 
+omit [LinearOrder ι] in
 private theorem sum_sq_pos {x : ι → ℝ} (hx : x ≠ 0) : 0 < ∑ i, x i ^ 2 := by
   obtain ⟨i, hi⟩ := Function.ne_iff.1 hx
   exact sum_pos' (fun j _ ↦ sq_nonneg _) ⟨i, mem_univ i, by positivity [show x i ≠ 0 from hi]⟩
@@ -119,7 +184,7 @@ private theorem apply_zero_pos
     (hΓ : ∀ (n : ℕ) (t : Fin n → ℝ), Function.Injective t → (propagatorMatrix G t).PosDef) :
     0 < G 0 := by
   have h1 := (hΓ 1 (fun _ ↦ 0) (Function.injective_of_subsingleton _)).dotProduct_mulVec_pos
-    (x := fun _ ↦ 1) (by simp)
+    (x := 1) one_ne_zero
   rw [star_trivial, quadForm_propagatorMatrix] at h1
   simpa using h1
 
@@ -208,7 +273,8 @@ theorem HasNegativeTrade.reverse (H : HasNegativeTrade G p r D) : HasNegativeTra
     have h := congrFun hx k.rev
     rw [responseMatrix_mulVec_apply] at h ⊢
     rw [Pi.one_apply] at h ⊢
-    rw [← h, ← Fin.revPerm.sum_comp]
+    rw [← h]
+    refine Eq.trans ?_ (Equiv.sum_comp Fin.revPerm _)
     refine sum_congr rfl fun l _ ↦ ?_
     have h1 : ∑ l, t l - t k.rev - (∑ l, t l - t l.rev) = -(t k.rev - t l.rev) := by ring
     have h2 : l.rev = k.rev ↔ l = k := Fin.rev_inj
@@ -471,7 +537,8 @@ theorem hasNegativeTrade_three_dates
   have hra : r * G 0 ≤ p * G 0 := mul_le_mul_of_nonneg_right hrp ha.le
   have ht : StrictMono ![0, u, u + w] := by
     intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all <;> linarith
+    fin_cases i <;> fin_cases j <;> simp_all
+    linarith
   have hx := mulVec_inv_one (isUnit_det_responseMatrix_of_posDef (hΓ 3 _ ht.injective)
     (by linarith : 0 < p + r) (mul_le_mul_of_nonneg_right (by linarith) ha.le :
       (p + r) / 2 * G 0 ≤ p * G 0))
@@ -791,8 +858,8 @@ private theorem propagatorMatrix_add_memorylessKernel (G : ℝ → ℝ) (θ : �
     propagatorMatrix (fun s ↦ G s + memorylessKernel (2 * θ) s) t = impactGameMatrix G θ 1 t := by
   ext i j
   simp only [impactGameMatrix, propagatorMatrix, sub_self, zero_smul, add_zero, Matrix.add_apply,
-    Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, Matrix.one_apply, memorylessKernel,
-    abs_eq_zero, sub_eq_zero, ht.eq_iff, mul_ite, mul_one, mul_zero]
+    Matrix.zero_apply, Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, Matrix.one_apply,
+    memorylessKernel, abs_eq_zero, sub_eq_zero, ht.eq_iff, mul_ite, mul_one, mul_zero]
 
 private theorem impactCost_add_memorylessKernel (G : ℝ → ℝ) (θ : ℝ) {t : Fin n → ℝ}
     (ht : Function.Injective t) (x : Fin n → ℝ) :
@@ -802,7 +869,8 @@ private theorem impactCost_add_memorylessKernel (G : ℝ → ℝ) (θ : ℝ) {t 
     propagatorMatrix_add_memorylessKernel G θ ht]
   simp only [impactGameMatrix, sub_self, zero_smul, add_zero, add_mulVec, smul_mulVec, one_mulVec,
     dotProduct_add, dotProduct_smul, smul_eq_mul]
-  rw [dotProduct, sum_congr rfl fun i _ ↦ (sq (x i)).symm]
+  have h1 : x ⬝ᵥ x = ∑ i, x i ^ 2 := sum_congr rfl fun i _ ↦ (sq (x i)).symm
+  rw [h1]
   ring
 
 /-- The fractions for `c = 1` are the cheapest way for a single trader to trade one unit when each
@@ -862,7 +930,7 @@ theorem posDef_propagatorMatrix_gaussian {ρ : ℝ} (hρ : 0 < ρ) {t : Fin n �
     (ht : Function.Injective t) : (propagatorMatrix (fun s ↦ Real.exp (-ρ * s ^ 2)) t).PosDef := by
   refine posDef_iff_dotProduct_mulVec.2 ⟨propagatorMatrix_isHermitian _ t, fun x hx ↦ ?_⟩
   rw [star_trivial, quadForm_propagatorMatrix]
-  let y : Fin n → ℝ := fun i ↦ x i * Real.exp (-ρ * t i ^ 2)
+  obtain ⟨y, hyx⟩ : ∃ y : Fin n → ℝ, ∀ i, y i = x i * Real.exp (-ρ * t i ^ 2) := ⟨_, fun _ ↦ rfl⟩
   have hterm (i j : Fin n) : HasSum
       (fun k : ℕ ↦ y i * y j * ((2 * ρ * t i * t j) ^ k / k.factorial))
       (x i * x j * Real.exp (-ρ * |t i - t j| ^ 2)) := by
@@ -873,7 +941,7 @@ theorem posDef_propagatorMatrix_gaussian {ρ : ℝ} (hρ : 0 < ρ) {t : Fin n �
         rw [← Real.exp_add, ← Real.exp_add, sq_abs]
         congr 1
         ring
-      rw [h2]
+      rw [h2, hyx, hyx]
       ring
     rw [h1, Real.exp_eq_exp_ℝ]
     exact (NormedSpace.expSeries_div_hasSum_exp _).mul_left _
@@ -897,7 +965,7 @@ theorem posDef_propagatorMatrix_gaussian {ρ : ℝ} (hρ : 0 < ρ) {t : Fin n �
     exact pow_eq_zero_iff two_ne_zero |>.1
       (le_antisymm (nonpos_of_mul_nonpos_right h1 h2) (sq_nonneg _))
   funext i
-  exact (mul_eq_zero.1 (congrFun hy i)).resolve_right (Real.exp_pos _).ne'
+  exact (mul_eq_zero.1 ((hyx i).symm.trans (congrFun hy i))).resolve_right (Real.exp_pos _).ne'
 
 /-- The Gaussian kernel leaves an order of the wrong sign on some grid at every transaction cost,
 for every number of traders with equal positions. -/
