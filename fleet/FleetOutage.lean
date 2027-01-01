@@ -128,11 +128,10 @@ theorem lossOfLoad_le_equal {a₁ a₂ d c₁ c₂ demand : ℕ} (hd : 0 < d) (h
 theorem cast_equal (hn₁ : #{i | b i = false} = 6) (hn₂ : #{i | b i = true} = 10) (demand : ℕ) :
     (equalTwo (shortfall 6 10 400 100 demand) 6 10 9 1 19 1 : ℝ) = 10 ^ 6 * (20 ^ 10 *
       lossOfLoad (capacityOf b 400 100) demand fun i ↦ if b i then 1 / 20 else 1 / 10) := by
-  rw [lossOfLoad_eq_stageScore hn₁ hn₂, meanScore_stageScore_const _ (x := 1 / 10) (y := 1 / 20)
-    (fun i hi ↦ by simp [hi]) (fun i hi ↦ by simp [hi]), hn₁, hn₂]
-  exact_mod_cast cast_equalTwo (shortfall 6 10 400 100 demand) 6 10 (w₁ := 9) (u₁ := 1) (w₂ := 19)
+  rw [lossOfLoad_eq_stageScore hn₁ hn₂]
+  exact_mod_cast cast_equalTwo (shortfall 6 10 400 100 demand) (w₁ := 9) (u₁ := 1) (w₂ := 19)
     (u₂ := 1) (t₁ := 10) (x₁ := 1 / 10) (t₂ := 20) (x₂ := 1 / 20) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) hn₁ hn₂ (fun i hi ↦ by simp [hi]) fun i hi ↦ by simp [hi]
 
 set_option maxRecDepth 100000 in
 private theorem check_2000 : worstTwo (shortfall 6 10 400 100 2000) 6 10 (6 * 2) (10 * 1) 20

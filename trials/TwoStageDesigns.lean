@@ -31,12 +31,17 @@ variable {ι : Type*} [DecidableEq ι] [Fintype ι]
 def equalTwo (f : ℕ → ℕ → ℕ) (n₁ n₂ w₁ u₁ w₂ u₂ : ℕ) : ℕ :=
   evalBlock w₁ u₁ n₁ fun k ↦ evalBlock w₂ u₂ n₂ (f k)
 
-theorem cast_equalTwo (f : ℕ → ℕ → ℕ) (n₁ n₂ : ℕ) {w₁ u₁ w₂ u₂ : ℕ} {t₁ x₁ t₂ x₂ : ℝ}
+/-- With one chance `x₁` in the first block and one chance `x₂` in the second, `equalTwo` is the
+expected score times the total weight. -/
+theorem cast_equalTwo {b : ι → Bool} (f : ℕ → ℕ → ℕ) {n₁ n₂ w₁ u₁ w₂ u₂ : ℕ} {t₁ x₁ t₂ x₂ : ℝ}
     (hw₁ : (w₁ : ℝ) = t₁ * (1 - x₁)) (hu₁ : (u₁ : ℝ) = t₁ * x₁)
-    (hw₂ : (w₂ : ℝ) = t₂ * (1 - x₂)) (hu₂ : (u₂ : ℝ) = t₂ * x₂) :
-    (equalTwo f n₁ n₂ w₁ u₁ w₂ u₂ : ℝ) = t₁ ^ n₁ * (t₂ ^ n₂ *
-      runMean x₁ n₁ (fun i ↦ runMean x₂ n₂ (fun j ↦ (f i j : ℝ)) 0) 0) := by
-  rw [equalTwo, cast_evalBlock hw₁ hu₁, ← runMean_mul_left x₁ (t₂ ^ n₂)]
+    (hw₂ : (w₂ : ℝ) = t₂ * (1 - x₂)) (hu₂ : (u₂ : ℝ) = t₂ * x₂)
+    (hn₁ : #{i | b i = false} = n₁) (hn₂ : #{i | b i = true} = n₂) {q : ι → ℝ}
+    (hq₁ : ∀ i, b i = false → q i = x₁) (hq₂ : ∀ i, b i = true → q i = x₂) :
+    (equalTwo f n₁ n₂ w₁ u₁ w₂ u₂ : ℝ) =
+      t₁ ^ n₁ * (t₂ ^ n₂ * meanScore q (stageScore b f)) := by
+  rw [meanScore_stageScore_const f hq₁ hq₂, hn₁, hn₂, equalTwo, cast_evalBlock hw₁ hu₁,
+    ← runMean_mul_left x₁ (t₂ ^ n₂)]
   simp only [cast_evalBlock hw₂ hu₂]
 
 /-- **When equal chances are the worst case.** If the finite check passes at the value for equal
@@ -62,8 +67,8 @@ theorem meanScore_le_equal {b : ι → Bool} {f : ℕ → ℕ → ℕ} {n₁ n�
     have hw {a : ℕ} (ha : a ≤ d) : ((d - a : ℕ) : ℝ) = d * (1 - a / d) := by
       rw [Nat.cast_sub ha]
       field_simp
-    rw [meanScore_stageScore_const f hq₁ hq₂, cast_equalTwo f n₁ n₂ (hw had₁) (hu a₁) (hw had₂)
-      (hu a₂), hn₁, hn₂, Nat.cast_mul, Nat.cast_pow, Nat.cast_pow, ← mul_assoc]
+    rw [cast_equalTwo f (hw had₁) (hu a₁) (hw had₂) (hu a₂) hn₁ hn₂ hq₁ hq₂, Nat.cast_mul,
+      Nat.cast_pow, Nat.cast_pow, ← mul_assoc]
     exact mul_div_cancel_left₀ _ (by positivity)
 
 /-- Reading a strict upper bound off a weighted value. -/
@@ -138,14 +143,12 @@ theorem meanScore_le_equal_13_43 (hn₁ : #{i | b i = false} = 13) (hn₂ : #{i 
 theorem meanScore_equal_lt_13_43 (hn₁ : #{i | b i = false} = 13)
     (hn₂ : #{i | b i = true} = 30) :
     meanScore (fun _ ↦ (1 / 5 : ℝ)) (stageScore b (callsActive 3 12)) < 1 / 20 := by
-  have h1 := cast_equalTwo (callsActive 3 12) 13 30 (w₁ := 4) (u₁ := 1) (w₂ := 4) (u₂ := 1)
-    (t₁ := 5) (x₁ := 1 / 5) (t₂ := 5) (x₂ := 1 / 5) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num)
+  have h1 := cast_equalTwo (callsActive 3 12) (w₁ := 4) (u₁ := 1) (w₂ := 4) (u₂ := 1)
+    (t₁ := 5) (t₂ := 5) (q := fun _ ↦ (1 / 5 : ℝ)) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) hn₁ hn₂ (fun _ _ ↦ rfl) fun _ _ ↦ rfl
   have h2 : equalTwo (callsActive 3 12) 13 30 4 1 4 1 * 20 < 5 ^ 13 * 5 ^ 30 := by decide +kernel
   generalize equalTwo (callsActive 3 12) 13 30 4 1 4 1 = E at h1 h2
   have h3 : (E : ℝ) * 20 < 1 * (5 ^ 13 * 5 ^ 30) := by rw [one_mul]; exact_mod_cast h2
-  rw [meanScore_stageScore_const _ (x := 1 / 5) (y := 1 / 5) (fun _ _ ↦ rfl) fun _ _ ↦ rfl, hn₁,
-    hn₂]
   exact lt_div_of_weight (by positivity) (by positivity) (by norm_num) h1 h3
 
 /-- For independent patients the design `3/13 12/43` calls a drug active with probability below
@@ -191,16 +194,14 @@ theorem exists_drift_above : ∃ p : Fin 43 → ℝ, (∀ i, p i ∈ Set.Icc 0 1
       ext i; simp
     rw [sum_ite, sum_const, sum_const, h, hn₁, hn₂]
     norm_num
-  · have h1 := cast_equalTwo (callsActive 3 12) 13 30 (w₁ := 7) (u₁ := 3) (w₂ := 253) (u₂ := 47)
-      (t₁ := 10) (x₁ := 3 / 10) (t₂ := 300) (x₂ := 47 / 300) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num)
+  · have h1 := cast_equalTwo (b := b) (callsActive 3 12) (w₁ := 7) (u₁ := 3) (w₂ := 253)
+      (u₂ := 47) (t₁ := 10) (x₁ := 3 / 10) (t₂ := 300) (x₂ := 47 / 300)
+      (q := fun i ↦ if b i then 47 / 300 else 3 / 10) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) hn₁ hn₂ (fun i hi ↦ by simp [hi]) fun i hi ↦ by simp [hi]
     have h2 : 67 * (10 ^ 13 * 300 ^ 30) < equalTwo (callsActive 3 12) 13 30 7 3 253 47 * 1000 := by
       decide +kernel
     generalize equalTwo (callsActive 3 12) 13 30 7 3 253 47 = E at h1 h2
     have h3 : (67 : ℝ) * (10 ^ 13 * 300 ^ 30) < E * 1000 := by exact_mod_cast h2
-    change _ < meanScore _ (stageScore b _)
-    rw [meanScore_stageScore_const _ (x := 3 / 10) (y := 47 / 300) (fun i hi ↦ by simp [hi])
-      fun i hi ↦ by simp [hi], hn₁, hn₂]
     exact div_lt_of_weight (by positivity) (by positivity) (by norm_num) h1 h3
 
 /-! ### Random order restores it -/
