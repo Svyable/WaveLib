@@ -1,0 +1,107 @@
+# SPDX-License-Identifier: 0BSD
+name: Sharp spectral tail focused replay
+on:
+  push:
+    branches: ['verify/spectral-tail-48f6872a']
+    paths: ['.github/workflows/spectral-tail-certificate.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 48f6872a1a03dd30ddeed7e27f8d7e4405bfeddd
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          lint: false
+          test: false
+          use-mathlib-cache: false
+      - name: Exact source and pinned dependency closure
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "48f6872a1a03dd30ddeed7e27f8d7e4405bfeddd"
+          test "$(git rev-parse HEAD^)" = "3c900bca06da48c8c94e3fd8a14390486ce4b81d"
+          test "$(git hash-object lean-toolchain)" = "00f848359b1cdaf7c12cd6b7acc5b4364752e154"
+          test "$(git hash-object lakefile.toml)" = "5233d15dbc9643805cde86542ecf46607089641a"
+          test "$(git hash-object docs/receipts.json)" = "db54cf6559e25d359ba8bc65b3f2d23a1d119c9b"
+          test "$(git hash-object WaveLib/Seed/SpectralBounds.lean)" = "0821879a61eb0a5835c4b6e8f763448b710e8d2e"
+          test "$(git hash-object WaveLib/Seed/NativeFourier.lean)" = "48b774666aa874b75db95590d79ffe3dd6bde775"
+          test "$(git hash-object WaveLib/Seed/Spectrum.lean)" = "73936da88c4964fb23eb4bcaeb0ad47d30e9a422"
+          test "$(git hash-object WaveLib/Seed/Frequency.lean)" = "80089defc927a3dd9d448a3639c2208720a8ef8b"
+          test "$(git hash-object WaveLib/Seed/Metrics.lean)" = "f8cfd4939b754a71d2305fccc2ed383339dd0a26"
+          test "$(git hash-object WaveLib/Seed/SpectralTailCertificate.lean)" = "3489768f3787cf05415444857a3245c6f3be76cf"
+          if grep -Enw 'sorry|admit|native_decide|sorryAx|axiom' WaveLib/Seed/SpectralTailCertificate.lean; then exit 1; fi
+          git diff --check HEAD^ HEAD
+          lake update
+          python3 - <<'PY'
+          import json
+          r=next(r for r in json.load(open('docs/receipts.json'))['receipts'] if r.get('externalDependencyPins'))
+          pins=r['externalDependencyPins']
+          expected={'mathlib':pins['mathlib'], **{p['name']:p['rev'] for p in pins['transitive']}}
+          packages=json.load(open('lake-manifest.json'))['packages']
+          actual={p['name']:p['rev'] for p in packages}
+          assert len(packages)==len(expected) and actual==expected,(actual,expected)
+          PY
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+          test "$(git -C .lake/packages/mathlib hash-object lake-manifest.json)" = cfae335763cd8a978c9ea420c6c3998abf70acab
+          lake exe cache get
+      - name: Focused native build and strict leaf
+        run: |
+          set -euxo pipefail
+          lake build +WaveLib.Seed.SpectralTailCertificate
+          lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false WaveLib/Seed/SpectralTailCertificate.lean
+      - name: Named standard-only audit
+        run: |
+          set -euxo pipefail
+          cat >/tmp/SpectralTailAudit.lean <<'LEAN'
+          import WaveLib.Seed.SpectralTailCertificate
+          #print axioms WaveLib.Spectrum.spectralTailMass
+          #print axioms WaveLib.Spectrum.spectralTailMass_nonneg
+          #print axioms WaveLib.Spectrum.spectralTailMass_le_one
+          #print axioms WaveLib.Spectrum.spectralTailMass_le_centroid_div
+          #print axioms WaveLib.Spectrum.spectralTailMass_le_min
+          #print axioms WaveLib.Spectrum.twoBinSpectrum
+          #print axioms WaveLib.Spectrum.twoBinSpectrum_power
+          #print axioms WaveLib.Spectrum.twoBinSpectrum_weighted_power
+          #print axioms WaveLib.Spectrum.twoBinSpectrum_total
+          #print axioms WaveLib.Spectrum.twoBinSpectrum_centroid
+          #print axioms WaveLib.Spectrum.twoBinSpectrum_tail
+          #print axioms WaveLib.Spectrum.exists_spectralTailMass_sharp
+          #print axioms WaveLib.Spectrum.exists_equal_power_opposite_tails
+          #print axioms WaveLib.Spectrum.spectralTailMass_four_bin_fixture
+          LEAN
+          lake env lean -DwarningAsError=true /tmp/SpectralTailAudit.lean | tee /tmp/spectral-audit.log
+          python3 - <<'PY'
+          import re
+          names=["WaveLib.Spectrum.spectralTailMass","WaveLib.Spectrum.spectralTailMass_nonneg","WaveLib.Spectrum.spectralTailMass_le_one","WaveLib.Spectrum.spectralTailMass_le_centroid_div","WaveLib.Spectrum.spectralTailMass_le_min","WaveLib.Spectrum.twoBinSpectrum","WaveLib.Spectrum.twoBinSpectrum_power","WaveLib.Spectrum.twoBinSpectrum_weighted_power","WaveLib.Spectrum.twoBinSpectrum_total","WaveLib.Spectrum.twoBinSpectrum_centroid","WaveLib.Spectrum.twoBinSpectrum_tail","WaveLib.Spectrum.exists_spectralTailMass_sharp","WaveLib.Spectrum.exists_equal_power_opposite_tails","WaveLib.Spectrum.spectralTailMass_four_bin_fixture"]
+          raw=open('/tmp/spectral-audit.log').read()
+          rows=re.findall(r"'([^']+)' (does not depend on any axioms|depends on axioms:\s*\[([^\]]*)\])",raw)
+          assert len(rows)==len(names),(len(rows),len(names))
+          for name in names:
+              found=[r for r in rows if r[0]==name]
+              assert len(found)==1,(name,found)
+              used={a.strip() for a in found[0][2].split(',') if a.strip()}
+              assert used <= {'propext','Classical.choice','Quot.sound'},(name,used)
+          print(f'Spectral tail: {len(names)} named standard-only audits passed')
+          PY
+      - name: Independent fresh kernel replay
+        run: |
+          set -euxo pipefail
+          timeout 30m lake env leanchecker --fresh --verbose WaveLib.Seed.SpectralTailCertificate
+          test "$(git rev-parse HEAD)" = "48f6872a1a03dd30ddeed7e27f8d7e4405bfeddd"
+          test "$(git hash-object lean-toolchain)" = "00f848359b1cdaf7c12cd6b7acc5b4364752e154"
+          test "$(git hash-object lakefile.toml)" = "5233d15dbc9643805cde86542ecf46607089641a"
+          test "$(git hash-object docs/receipts.json)" = "db54cf6559e25d359ba8bc65b3f2d23a1d119c9b"
+          test "$(git hash-object WaveLib/Seed/SpectralBounds.lean)" = "0821879a61eb0a5835c4b6e8f763448b710e8d2e"
+          test "$(git hash-object WaveLib/Seed/NativeFourier.lean)" = "48b774666aa874b75db95590d79ffe3dd6bde775"
+          test "$(git hash-object WaveLib/Seed/Spectrum.lean)" = "73936da88c4964fb23eb4bcaeb0ad47d30e9a422"
+          test "$(git hash-object WaveLib/Seed/Frequency.lean)" = "80089defc927a3dd9d448a3639c2208720a8ef8b"
+          test "$(git hash-object WaveLib/Seed/Metrics.lean)" = "f8cfd4939b754a71d2305fccc2ed383339dd0a26"
+          test "$(git hash-object WaveLib/Seed/SpectralTailCertificate.lean)" = "3489768f3787cf05415444857a3245c6f3be76cf"
+          git diff --exit-code
