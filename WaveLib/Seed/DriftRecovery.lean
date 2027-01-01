@@ -13,12 +13,14 @@ import Mathlib.Tactic.Ring
 A known template is scaled by an unknown nonnegative gain. The sensor adds an arbitrary
 affine baseline and a separate error of magnitude at most ε at each sample. Normalize time
 so the two reference samples have coordinates zero and one. Suppose the template lies
-below their chord. If the largest gap is M > 0, the exact uniform gain radius is 2ε/M.
+below their chord, with a maximum gap M > 0 attained between the reference times.
+Then the exact uniform gain radius is 2ε/M. Reflection covers templates above the chord.
 
-The endpoints and a sample attaining M suffice. For the converse two different gains,
-each with its own baseline, fit exactly the same *entire* observation vector. Additional
-reads of that vector cannot improve the worst-case guarantee. An affine template gives
-no finite guarantee, even for zero error. No probabilistic independence is assumed.
+The reference pair and this maximizing sample suffice. With positive error allowance,
+two distinct gains with suitable baselines fit the same entire observation vector. This
+prevents extra reads of that vector from improving the guarantee. With zero error the
+gain is recovered exactly. An affine template gives no finite guarantee even for zero
+error. No probabilistic independence is assumed.
 -/
 
 @[expose] public noncomputable section
@@ -99,6 +101,27 @@ theorem attainable_iff (he : 0 ≤ ε) (hl : t l = 0) (hr : t r = 1)
   · intro h
     exact ⟨recover t x l r m, fun y g hy ↦ (recover_guarantees hl hr hm hg y g hy).trans h⟩
 
+private theorem reflect_rule {decode : (Fin N → ℝ) → ℝ} (h : Guarantees t x ε R decode) :
+    Guarantees t (fun i ↦ -x i) ε R (fun y ↦ decode (fun i ↦ -y i)) := by
+  rintro y g ⟨hg, a, b, hab⟩
+  apply h
+  refine ⟨hg, -a, -b, fun i ↦ ?_⟩
+  rw [show -y i - (g * x i + (1 - t i) * -a + t i * -b) =
+      -(y i - (g * -x i + (1 - t i) * a + t i * b)) by ring, abs_neg]
+  exact hab i
+
+/-- Reversing the template sign preserves the set of achievable radii. Apply
+`attainable_iff` to the reflected template when all samples are above the chord. -/
+theorem reflection_iff :
+    (∃ decode, Guarantees t x ε R decode) ↔
+      ∃ decode, Guarantees t (fun i ↦ -x i) ε R decode := by
+  constructor
+  · rintro ⟨_, h⟩
+    exact ⟨_, reflect_rule h⟩
+  · rintro ⟨decode, h⟩
+    refine ⟨fun y ↦ decode (fun i ↦ -y i), ?_⟩
+    simpa only [neg_neg] using reflect_rule h
+
 /-- A template lying on its chord can be absorbed into the unknown baseline. -/
 theorem affine_impossible (he : 0 ≤ ε) (hz : ∀ i, gap t x l r i = 0) :
     ¬ ∃ decode, Guarantees t x ε R decode := by
@@ -110,7 +133,7 @@ theorem affine_impossible (he : 0 ≤ ε) (hz : ∀ i, gap t x l r i = 0) :
     exact ⟨le_rfl, by linarith⟩
   linarith [radius_lower hd hb h, le_abs_self R]
 
-/-- At three consecutive times a geometric transient with known ratio `q` has radius
+/-- At three consecutive times a geometric template with known ratio `q` has radius
 `4ε / (1-q)²`. A ratio of one half therefore amplifies the error bound by sixteen. -/
 theorem exponential_iff {q : ℝ} (hq : q < 1) (he : 0 ≤ ε) :
     (∃ decode, Guarantees (fun i : Fin 3 ↦ (i.val : ℝ) / 2)
