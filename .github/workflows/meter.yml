@@ -2,7 +2,7 @@ name: Meter trial
 on:
   push:
     branches: [scratch/mathfinlib-convex-decay]
-    paths: [MeterRollover.lean, .github/workflows/meter.yml]
+    paths: [MeterRollover.lean, check-meter.sh, .github/workflows/meter.yml]
 permissions:
   contents: read
 concurrency:
@@ -24,10 +24,10 @@ jobs:
           set -euxo pipefail
           curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           export PATH="$HOME/.elan/bin:$PATH"
-          cd wl
+          mv wl /tmp/wave
+          cp ci/MeterRollover.lean ci/check-meter.sh el/Bridges/
+          cd el
           lake update
           lake exe cache get
-          lake build +WaveLib.Sampling.SlipRate
-          mkdir -p "$OUT/EnergyLib/Foundations"
-          lake env lean -R ../el -o "$OUT/EnergyLib/Foundations/Units.olean" ../el/EnergyLib/Foundations/Units.lean
-          lake env lean -R ../ci -DautoImplicit=false -DwarningAsError=true ../ci/MeterRollover.lean
+          lake build EnergyLib.Foundations.Units
+          lake env bash Bridges/check-meter.sh /tmp/wave controls
