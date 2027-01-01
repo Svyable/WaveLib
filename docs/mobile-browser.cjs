@@ -20,13 +20,49 @@ const server=http.createServer((req,res)=>{
  res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream')
  fs.createReadStream(f).pipe(res)
 })
+
+// One-shot decorative motion; computed style avoids timing-sensitive waits.
+const checkOnce=async (loc,expected)=>{
+ const css=await loc.evaluate(e=>{const c=getComputedStyle(e);return {name:c.animationName,duration:c.animationDuration,iterations:c.animationIterationCount}})
+ assert.equal(css.name,expected)
+ assert.equal(css.iterations,'1')
+ assert.ok(parseFloat(css.duration)>0&&parseFloat(css.duration)<5,JSON.stringify(css))
+}
+const checkOff=async loc=>assert.equal(await loc.evaluate(e=>getComputedStyle(e).animationName),'none')
+async function checkHomeMotion(page,width){
+ const mark=page.locator('.brand .mark')
+ assert.ok(await mark.isVisible())
+ assert.ok(await mark.evaluate(e=>e.complete&&e.naturalWidth>0))
+ const art=page.locator(wave?'.intro-signal':'.hero-flow')
+ const trace=page.locator(wave?'.signal-trace':'.hero-flow-trace')
+ assert.equal(await art.isVisible(),!wave||width>=1100)
+ if(!wave||width>=1100)await checkOnce(trace,wave?'signal-sweep':'energy-flow-trace')
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await checkOff(trace)
+ assert.equal(await art.isVisible(),!wave||width>=1100)
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+ await page.emulateMedia({reducedMotion:'no-preference'})
+}
+async function checkMarkMotion(browser,origin){
+ const markPage=await browser.newPage()
+ try{
+  await markPage.emulateMedia({reducedMotion:'no-preference'})
+  await markPage.goto(origin+'mark.svg',{waitUntil:'load'})
+  const trace=markPage.locator(wave?'.crest':'.flow-light')
+  await checkOnce(trace,wave?'crest-signal':'flow-trace')
+  await markPage.emulateMedia({reducedMotion:'reduce'})
+  await checkOff(trace)
+  assert.equal(await markPage.locator('svg').count(),1)
+ }finally{await markPage.close()}
+}
 ;(async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
  const origin='http://127.0.0.1:'+server.address().port+'/'+lib+'/'
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox']})
  const failures=[]
  try{
- const page=await browser.newPage({viewport:{width:320,height:900}})
+ await checkMarkMotion(browser,origin)
+ const page=await browser.newPage({viewport:{width:320,height:900},reducedMotion:'no-preference'})
  await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort())
  const catalog=wave?'#catalog-grid .theorem-card':'#catalogGrid .proof-card'
  const tasks=wave?'#tasks .task':'#cards .card'
@@ -38,7 +74,7 @@ const server=http.createServer((req,res)=>{
    page.on('pageerror',onerror)
    try{
     await page.goto(origin+name,{waitUntil:'load'})
-    if(name==='')await page.locator(catalog).first().waitFor()
+    if(name===''){await page.locator(catalog).first().waitFor();await checkHomeMotion(page,width)}
     if(name==='tasks/')await page.locator(tasks).first().waitFor()
     const result=await page.evaluate(()=>{
      const foot=document.querySelector('footer .project-links a[href="https://svyable.github.io/LibLib/galaxy/"]')||document.querySelector('footer a.liblib-link'),r=foot?.getBoundingClientRect()
