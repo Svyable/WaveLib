@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: 0BSD
-"""Exact control for WaveLib/Sampling/Unwrap.lean (standard library only).
+"""Exact control for WaveLib/Sampling/Unwrap.lean and SlipRate.lean (standard library only).
 
 `unwrap_change` recovers the change of a signal from readings modulo `period`, as fractions, and
 states its error bound. It refuses settings outside the theorem's hypotheses. The checks do not use
@@ -72,6 +72,14 @@ def slip(eta, big_n, k):
     return k // (big_n + 1) - 2 * eta + 4 * eta * F(k % (big_n + 1), big_n)
 
 
+def slip_rate(step, noise):
+    """First clear multiple q and whole turns p of the closed formula in SlipRate.lean, period 1."""
+    q = 1
+    while (q * 2 * step) % 1 >= 1 - 4 * noise:
+        q += 1
+    return q, math.floor(q * 2 * step)
+
+
 def refused(reason, *args):
     try:
         unwrap_change(*args)
@@ -109,10 +117,21 @@ def main():
             above += 1
         else:
             assert gap == 0  # a still signal is recovered whatever the noise
+        if 4 * noise < 1:
+            # Twice the best error minus n * p / q stays between zero and one period.
+            q, p = slip_rate(step, noise)
+            assert 0 <= gap - F(n * p, q) <= 1, (step, noise, n, p, q)
+            assert (p == 0) == (2 * step + 4 * noise < 1)
+        else:
+            assert gap == 2 * n * step  # the readings say nothing
     assert below > 100 and above > 100
     # The tie is already lost: step 1/4, noise 1/8 gives 2/4 + 4/8 = 1.
     assert [disagreement(F(1, 4), F(1, 8), n) for n in (2, 4, 6, 8)] == [1, 2, 3, 4]
     assert [disagreement(F(6, 25), F(1, 8), n) for n in (2, 4, 6, 8)] == [F(1, 2)] * 4
+    # The rate is a staircase: it is constant on ranges of the step and jumps between them.
+    rates = [slip_rate(F(k, 200), F(1, 10)) for k in range(50, 101, 5)]
+    assert [F(p, q) for q, p in rates] == [
+        0, 0, F(1, 2), F(1, 2), F(1, 2), F(1, 2), F(2, 3), F(2, 3), F(4, 5), F(8, 9), 1]
     refused("noise limit", [0, 0], 1, F(1, 4), F(1, 8))
     refused("period", [0, 0], 0, 0, 0)
     refused("nonnegative", [0, 0], 1, F(-1, 4), 0)

@@ -22,6 +22,7 @@ Exact mathematical foundations for discrete digital signal processing in Lean 4.
 | [Decision compression](WaveLib/Seed/DecisionCompression.lean) | A deterministic report is sufficient exactly when it preserves the relevant distinctions. The [pinned MathEconLib adapter](integration/DecisionBridge.lean) connects this to garbling and decision value. |
 | [Averages in correlated noise](integration/CorrelatedNoise.lean) | When noise correlation decays convexly with lag, the best unit-gain average of a constant level has no negative tap. Correlations 3, 2, 0 show that convexity is needed: the best taps are 1, −1, 1. The adapter imports a pinned MathFinLib theorem about trading costs. |
 | [Noisy phase unwrapping](WaveLib/Sampling/Unwrap.lean) | Wrapped readings of a signal can be unwrapped with bounded error exactly when twice the largest step plus four times the reading error is less than one period. Below that limit the best error is known at every sample. [Application](WaveLib/Sampling/ToneFrequency.lean): the exact best frequency error for a steady tone. |
+| [Lost turns above the limit](WaveLib/Sampling/SlipRate.lean) | At or above that limit no decoder can keep up, and the error of the best one grows at an exact rate: a closed formula gives the fraction of a period lost per sample, within half a period at every sample. |
 | [DSP compilation](WaveLib/Seed/GraphCompiler.lean) | Stack instructions preserve all outputs, register updates and the one-pole bound under exact rational semantics. |
 
 ## Quick start
