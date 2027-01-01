@@ -88,7 +88,7 @@ theorem Limits.exists_exact (D : Limits l F c s)
   let ρ : α → ℝ := fun h => if e : ∃ r, F r h = x then e.choose else 0
   have he : ∀ᶠ h in l, F (ρ h) h = x := by
     filter_upwards [D.eventually_exact hc hs hx] with h e
-    simp only [ρ, dif_pos e]
+    simp only [ρ, dite_eq_left e]
     exact e.choose_spec
   exact ⟨ρ, D.tendsto_of_exact hs he, he⟩
 
