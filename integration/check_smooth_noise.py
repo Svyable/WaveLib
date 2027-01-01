@@ -5,9 +5,10 @@
 `best_weights(corr, times, var)` returns, as fractions, the unit-gain weights of least mean squared
 error for readings at `times` with noise correlation `corr` and independent error variance `var`.
 The Lean theorem says that for a smooth correlation some times make a weight negative, whatever
-`var` is. Here such times are exhibited for 1 / (1 + s^2) at four variances, by exact elimination
-and independently of the Lean proof. Four variances are a test, not a proof. Inputs outside the
-domain are refused with the reason.
+`var` is, and that evenly spaced times over a fixed window do so once their number exceeds a
+multiple of 1 + `var`. Here both are exhibited for 1 / (1 + s^2) at four variances, by exact
+elimination and independently of the Lean proof. Four variances are a test, not a proof. Inputs
+outside the domain are refused with the reason.
 """
 from fractions import Fraction as F
 import random
@@ -92,6 +93,12 @@ def main():
         if var:
             assert min(best_weights(smooth, [F(0), near, F(1)], var)) >= 0
         print(f"variance {var}: {len(h)} readings, least weight {float(min(h)):.5f}")
+    # Evenly spaced times k / N: the first N with a negative weight roughly doubles with the variance.
+    for var, first in ((F(1, 8), 4), (F(1, 4), 8), (F(1, 2), 14), (F(1), 30)):
+        grid = [[F(k, N) for k in range(N + 1)] for N in (first - 1, first)]
+        assert min(best_weights(smooth, grid[0], var)) >= 0 > min(best_weights(smooth, grid[1], var))
+        assert min(best_weights(kinked, grid[1], var)) >= 0
+        print(f"variance {var}: N = {first} evenly spaced steps subtract, N = {first - 1} do not")
     refused("no reading", smooth, [], F(1))
     refused("exact", smooth, [0.0, 1.0], F(1))
     refused("negative", smooth, [F(0), F(1)], F(-1))
