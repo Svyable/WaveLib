@@ -41,7 +41,9 @@ jobs:
       - name: Build
         run: |
           cd lib
-          lake build $(cat ../ci/TARGETS) 2>&1 | tee ../build.log; grep -A30 -E "^(warning|error): MathFinLib.*(ConvexDecay)" ../build.log && exit 1 || true
+          set -o pipefail
+          lake build $(cat ../ci/TARGETS) 2>&1 | tee ../build.log
+          ! grep -A30 -E "^(warning|error): MathFinLib.*ConvexDecay" ../build.log
       - name: Script
         if: success()
         run: |
