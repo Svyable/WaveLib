@@ -47,13 +47,14 @@ of the quadratic form have nonnegative weights (`ConvexDecay.exists_weights_isMi
 
 * `HasNegativeEntry.of_le`: the critical diagonal decides for every larger one.
 * `hasNegativeEntry_of_flat`: a kernel flat at zero leaves a negative entry at every diagonal.
+* `isMinOn_quadForm_add_sq_iff`: the least quadratic form at a prescribed sum, at fixed dates.
 * `exists_neg_weight_isMinOn_iff`: for every `σ ≥ 0` there are dates at which the only minimizer of
   `∑ᵢ ∑ⱼ zᵢ zⱼ G |tᵢ - tⱼ| + σ ∑ᵢ zᵢ²` at a prescribed sum has a negative weight.
 * `posDefKernel_gaussian`: the Gaussian kernel is positive definite.
 
 ## What is not proved
 
-The grids found here have dates close together. Equidistant grids are not treated.
+The grids found here have dates close together. `FlatDecayFineGrid` treats all fine grids.
 
 ## References
 
@@ -717,28 +718,25 @@ theorem hasNegativeEntry_of_flat
 
 /-! ### Equal weights -/
 
-/-- **The least quadratic form at a prescribed sum needs a negative weight.** Let the kernel be
-positive definite, nonnegative, nonincreasing and not constant, with right derivative `0` at `0`.
-For every `σ ≥ 0` there are finitely many dates and one vector `y` of sum one with a negative entry
-such that `V • y` is the only minimizer of `∑ᵢ ∑ⱼ zᵢ zⱼ G |tᵢ - tⱼ| + σ ∑ᵢ zᵢ²` among the vectors of
-sum `V`. -/
-theorem exists_neg_weight_isMinOn_iff (hΓ : PosDefKernel G) (hG₀ : ∀ s, 0 ≤ s → 0 ≤ G s)
-    (hanti : AntitoneOn G (Set.Ici 0)) (hne : ∃ s, 0 < s ∧ G s ≠ G 0)
-    (hd : HasDerivWithinAt G 0 (Set.Ici 0) 0) {σ : ℝ} (hσ : 0 ≤ σ) :
-    ∃ (n : ℕ) (t y : Fin n → ℝ), StrictMono t ∧ (∀ i, 0 ≤ t i) ∧ (∃ i, y i < 0) ∧ ∑ i, y i = 1 ∧
-      ∀ (V : ℝ) (x : Fin n → ℝ), (∑ i, x i = V ∧
-        IsMinOn (fun z : Fin n → ℝ ↦ ∑ i, ∑ j, z i * z j * G |t i - t j| + σ * ∑ i, z i ^ 2)
-          {z | ∑ i, z i = V} x) ↔ x = V • y := by
+/-- **The least quadratic form at a prescribed sum solves the linear system.** At distinct dates,
+for a positive definite kernel and `σ ≥ 0`, let `x` solve `M x = 1` for the matrix `M` with the
+entries `G |tᵢ - tⱼ|`, plus `σ` on the diagonal. Then `x` has a positive sum, and for every `V` the
+vector `x` scaled to the sum `V` is the only minimizer of `∑ᵢ ∑ⱼ zᵢ zⱼ G |tᵢ - tⱼ| + σ ∑ᵢ zᵢ²`
+among the vectors of sum `V`. -/
+theorem isMinOn_quadForm_add_sq_iff (hΓ : PosDefKernel G) {t : Fin n → ℝ}
+    (ht : Function.Injective t) {σ : ℝ} (hσ : 0 ≤ σ) {x : Fin n → ℝ} (hx0 : x ≠ 0)
+    (hx : weightedMatrix G 1 1 (G 0 + σ) t *ᵥ x = 1) :
+    0 < ∑ j, x j ∧ ∀ (V : ℝ) (w : Fin n → ℝ), (∑ i, w i = V ∧
+      IsMinOn (fun z : Fin n → ℝ ↦ ∑ i, ∑ j, z i * z j * G |t i - t j| + σ * ∑ i, z i ^ 2)
+        {z | ∑ i, z i = V} w) ↔ w = V • ((∑ j, x j)⁻¹ • x) := by
   have hD : (1 + 1) / 2 * G 0 ≤ G 0 + σ := by linarith
-  obtain ⟨n, t, ht, h0, x, hx, i, hi⟩ :=
-    hasNegativeEntry_of_flat hΓ hG₀ hanti hne hd one_pos one_pos hD
   have hpos {z : Fin n → ℝ} (hz : z ≠ 0) :=
-    sum_mul_weightedMatrix_mulVec_pos_of_quadForm_pos (hΓ n t ht.injective) (by norm_num) hD hz
-  have hS : 0 < ∑ j, x j := by
-    simpa [hx] using hpos (z := x) (by rintro rfl; simp at hi)
+    sum_mul_weightedMatrix_mulVec_pos_of_quadForm_pos (hΓ n t ht) (by norm_num) hD hz
+  have hS : 0 < ∑ j, x j := by simpa [hx] using hpos hx0
+  refine ⟨hS, ?_⟩
   let K : ℝ → ℝ := fun s ↦ G s + if s = 0 then σ else 0
   have hK (k j : Fin n) : K |t k - t j| = weightedMatrix G 1 1 (G 0 + σ) t k j := by
-    simp only [K, weightedMatrix, Matrix.of_apply, abs_eq_zero, sub_eq_zero, ht.injective.eq_iff,
+    simp only [K, weightedMatrix, Matrix.of_apply, abs_eq_zero, sub_eq_zero, ht.eq_iff,
       ite_self, one_mul]
     rcases eq_or_ne j k with rfl | h
     · simp only [ite_true, sub_self, abs_zero]
@@ -754,10 +752,7 @@ theorem exists_neg_weight_isMinOn_iff (hΓ : PosDefKernel G) (hG₀ : ∀ s, 0 �
     ring
   have hmin := ConvexDecay.isMinOn_quadForm_iff_eq_smul (G := K) (t := t)
     (y := (∑ j, x j)⁻¹ • x) (l := (∑ j, x j)⁻¹) (fun z _ hz ↦ ?_) ?_ fun k ↦ ?_
-  · refine ⟨n, t, (∑ j, x j)⁻¹ • x, ht, h0, ⟨i, mul_neg_of_pos_of_neg (inv_pos.2 hS) hi⟩, ?_, ?_⟩
-    · simp only [Pi.smul_apply, smul_eq_mul, ← mul_sum]
-      exact inv_mul_cancel₀ hS.ne'
-    · simpa only [hform] using hmin
+  · simpa only [hform] using hmin
   · rw [hform]
     have h1 := hpos hz
     rw [sum_mul_weightedMatrix_mulVec] at h1
@@ -772,6 +767,26 @@ theorem exists_neg_weight_isMinOn_iff (hΓ : PosDefKernel G) (hG₀ : ∀ s, 0 �
       exact sum_congr rfl fun j _ ↦ by rw [hK, Pi.smul_apply, smul_eq_mul]; ring
     have h3 : ∑ j, weightedMatrix G 1 1 (G 0 + σ) t k j * x j = 1 := h1
     exact h2.trans (by rw [h3, mul_one])
+
+/-- **The least quadratic form at a prescribed sum needs a negative weight.** Let the kernel be
+positive definite, nonnegative, nonincreasing and not constant, with right derivative `0` at `0`.
+For every `σ ≥ 0` there are finitely many dates and one vector `y` of sum one with a negative entry
+such that `V • y` is the only minimizer of `∑ᵢ ∑ⱼ zᵢ zⱼ G |tᵢ - tⱼ| + σ ∑ᵢ zᵢ²` among the vectors of
+sum `V`. -/
+theorem exists_neg_weight_isMinOn_iff (hΓ : PosDefKernel G) (hG₀ : ∀ s, 0 ≤ s → 0 ≤ G s)
+    (hanti : AntitoneOn G (Set.Ici 0)) (hne : ∃ s, 0 < s ∧ G s ≠ G 0)
+    (hd : HasDerivWithinAt G 0 (Set.Ici 0) 0) {σ : ℝ} (hσ : 0 ≤ σ) :
+    ∃ (n : ℕ) (t y : Fin n → ℝ), StrictMono t ∧ (∀ i, 0 ≤ t i) ∧ (∃ i, y i < 0) ∧ ∑ i, y i = 1 ∧
+      ∀ (V : ℝ) (x : Fin n → ℝ), (∑ i, x i = V ∧
+        IsMinOn (fun z : Fin n → ℝ ↦ ∑ i, ∑ j, z i * z j * G |t i - t j| + σ * ∑ i, z i ^ 2)
+          {z | ∑ i, z i = V} x) ↔ x = V • y := by
+  obtain ⟨n, t, ht, h0, x, hx, i, hi⟩ :=
+    hasNegativeEntry_of_flat hΓ hG₀ hanti hne hd one_pos one_pos
+      (show (1 + 1) / 2 * G 0 ≤ G 0 + σ by linarith)
+  obtain ⟨hS, H⟩ := isMinOn_quadForm_add_sq_iff hΓ ht.injective hσ (by rintro rfl; simp at hi) hx
+  refine ⟨n, t, (∑ j, x j)⁻¹ • x, ht, h0, ⟨i, mul_neg_of_pos_of_neg (inv_pos.2 hS) hi⟩, ?_, H⟩
+  simp only [Pi.smul_apply, smul_eq_mul, ← mul_sum]
+  exact inv_mul_cancel₀ hS.ne'
 
 /-! ### The Gaussian kernel -/
 

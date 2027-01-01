@@ -31,6 +31,7 @@ role.
 * `exists_mesh_forall_neg`: slopes bounded as above.
 * `exists_mesh_forall_neg_of_hasDerivWithinAt`: a kernel with continuous derivative, `0` at `0` and
   negative on `(0, T]`.
+* `exists_mesh_forall_neg_weight_isMinOn_iff`: the least quadratic form at a prescribed sum.
 
 ## References
 
@@ -459,5 +460,34 @@ theorem exists_mesh_forall_neg_of_hasDerivWithinAt {G' : ℝ → ℝ} (hT : 0 < 
     have h2 := h1 ⟨ha, hab.trans hb⟩ ⟨ha.trans hab, hb⟩ hab
     simp only at h2
     linarith
+
+/-- **On every fine grid the least quadratic form at a prescribed sum needs a negative weight.** Let
+the kernel be positive definite and nonnegative on `[0, T]`, with a continuous derivative that is
+`0` at `0` and negative on `(0, T]`, and let `σ ≥ 0`. On every grid of `[0, T]` that is fine enough
+there is one vector `y` of sum one with a negative entry such that `V • y` is the only minimizer of
+`∑ᵢ ∑ⱼ zᵢ zⱼ G |tᵢ - tⱼ| + σ ∑ᵢ zᵢ²` among the vectors of sum `V`. -/
+theorem exists_mesh_forall_neg_weight_isMinOn_iff {G' : ℝ → ℝ} (hΓ : PosDefKernel G) (hT : 0 < T)
+    (hG₀ : ∀ s ∈ Set.Icc 0 T, 0 ≤ G s)
+    (hd : ∀ s ∈ Set.Icc 0 T, HasDerivWithinAt G (G' s) (Set.Icc 0 T) s)
+    (hc : ContinuousOn G' (Set.Icc 0 T)) (h0 : G' 0 = 0) (hneg : ∀ s ∈ Set.Ioc 0 T, G' s < 0)
+    {σ : ℝ} (hσ : 0 ≤ σ) :
+    ∃ h, 0 < h ∧ ∀ (n : ℕ) (t : Fin n → ℝ), StrictMono t → (∀ i, t i ∈ Set.Icc 0 T) →
+      (∀ s ∈ Set.Icc 0 T, ∃ i, |t i - s| ≤ h) →
+      ∃ y : Fin n → ℝ, (∃ i, y i < 0) ∧ ∑ i, y i = 1 ∧ ∀ (V : ℝ) (x : Fin n → ℝ),
+        (∑ i, x i = V ∧
+          IsMinOn (fun z : Fin n → ℝ ↦ ∑ i, ∑ j, z i * z j * G |t i - t j| + σ * ∑ i, z i ^ 2)
+            {z | ∑ i, z i = V} x) ↔ x = V • y := by
+  have hD : (1 + 1) / 2 * G 0 ≤ G 0 + σ := by linarith
+  obtain ⟨h, hh, H⟩ :=
+    exists_mesh_forall_neg_of_hasDerivWithinAt hT hG₀ hd hc h0 hneg one_pos one_pos hD
+  refine ⟨h, hh, fun n t ht htm hnet ↦ ?_⟩
+  have hx := mulVec_inv_one
+    (isUnit_det_weightedMatrix_of_quadForm_pos (hΓ n t ht.injective) (by norm_num) hD)
+  obtain ⟨i, hi⟩ := H n t _ ht htm hnet hx
+  obtain ⟨hS, Hmin⟩ :=
+    isMinOn_quadForm_add_sq_iff hΓ ht.injective hσ (fun hz ↦ by simp [hz] at hi) hx
+  refine ⟨_, ⟨i, mul_neg_of_pos_of_neg (inv_pos.2 hS) hi⟩, ?_, Hmin⟩
+  simp only [Pi.smul_apply, smul_eq_mul, ← mul_sum]
+  exact inv_mul_cancel₀ hS.ne'
 
 end MathFinLib.FlatDecay
