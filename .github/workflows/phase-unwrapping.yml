@@ -16,7 +16,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [controls, fresh-replay]
+        include:
+          - check: controls
+          # One fresh replay takes over half an hour, so each module has its own job.
+          - {check: fresh-replay, module: ToneFrequency}
+          - {check: fresh-replay, module: SlipRate}
+          - {check: fresh-replay, module: UnwrapNetwork}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -92,11 +97,9 @@ jobs:
           for n, a in rows:
               assert set(filter(None, map(str.strip, a.split(",")))) <= {"propext", "Classical.choice", "Quot.sound"}, (n, a)
           PY
-      - name: Replay the modules and all their imports from scratch
+      - name: Replay the module and all its imports from scratch
         if: matrix.check == 'fresh-replay'
         run: |
           set -euo pipefail
-          for module in ToneFrequency SlipRate UnwrapNetwork; do
-            lake env leanchecker --verbose --fresh "WaveLib.Sampling.$module" > /tmp/fresh.log 2>&1 || { tail -40 /tmp/fresh.log; exit 1; }
-            tail -3 /tmp/fresh.log
-          done
+          lake env leanchecker --verbose --fresh "WaveLib.Sampling.${{ matrix.module }}" > /tmp/fresh.log 2>&1 || { tail -40 /tmp/fresh.log; exit 1; }
+          tail -3 /tmp/fresh.log
