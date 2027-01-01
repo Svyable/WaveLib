@@ -1,0 +1,107 @@
+# SPDX-License-Identifier: 0BSD
+name: Exact FIR cancellation fixture-only fresh replay
+on:
+  push:
+    branches: ['ci/jet-cancellation-fixture-fresh']
+    paths: ['.github/workflows/jet-cancellation-fixture-fresh.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7a961929d70f0dd07bc47204f26c447034ba0611
+          persist-credentials: false
+      - name: Exact source pins
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "7a961929d70f0dd07bc47204f26c447034ba0611"
+          test "$(git hash-object WaveLib/ATC/JetCancellation.lean)" = "77591f0b285bf551e2482d0406056936d2ff7f93"
+          test "$(git hash-object WaveLib/ATC/JetCancellationTest.lean)" = "246a8bd283e9d52e23454f087dd25348f02282d2"
+          test "$(git hash-object WaveLib/Seed/FIR.lean)" = "55ca8b8da6392a1cad4bbfe3131a600314204c21"
+          test "$(git hash-object WaveLib/Seed/Metrics.lean)" = "f8cfd4939b754a71d2305fccc2ed383339dd0a26"
+          test "$(git hash-object WaveLib/Seed/Sampling.lean)" = "a5dabf653538bb269b4cbe9ae49945f17087a6bc"
+          test "$(git hash-object lakefile.toml)" = "5233d15dbc9643805cde86542ecf46607089641a"
+          test "$(git hash-object lean-toolchain)" = "00f848359b1cdaf7c12cd6b7acc5b4364752e154"
+          if grep -En '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' WaveLib/ATC/JetCancellation.lean WaveLib/ATC/JetCancellationTest.lean; then exit 1; fi
+      - name: Install pinned toolchain
+        run: |
+          set -euxo pipefail
+          curl -fL --retry 4 https://releases.lean-lang.org/lean4/v4.36.0/lean-4.36.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Exact dependency cache
+        run: |
+          set -euxo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+          test "$(git -C .lake/packages/plausible rev-parse HEAD)" = "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          test "$(git -C .lake/packages/LeanSearchClient rev-parse HEAD)" = "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          test "$(git -C .lake/packages/importGraph rev-parse HEAD)" = "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          test "$(git -C .lake/packages/proofwidgets rev-parse HEAD)" = "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          test "$(git -C .lake/packages/aesop rev-parse HEAD)" = "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          test "$(git -C .lake/packages/Qq rev-parse HEAD)" = "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          test "$(git -C .lake/packages/batteries rev-parse HEAD)" = "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          test "$(git -C .lake/packages/Cli rev-parse HEAD)" = "50810f72af7618bee62fe9800dc26e806c188703"
+          lake exe cache get Mathlib.Tactic Mathlib.Algebra.Polynomial.FieldDivision Mathlib.Algebra.BigOperators.Fin
+      - name: Native warning-fatal source and fixture
+        run: |
+          set -euxo pipefail
+          lake build WaveLib.ATC.JetCancellation WaveLib.ATC.JetCancellationTest
+          lake env lean -DwarningAsError=true WaveLib/ATC/JetCancellation.lean
+          lake env lean -DwarningAsError=true WaveLib/ATC/JetCancellationTest.lean
+      - name: Exact named audit using original fixture and audit-only commands
+        run: |
+          set -euxo pipefail
+          cat WaveLib/ATC/JetCancellationTest.lean >/tmp/JetCancellationAudit.lean
+          cat >>/tmp/JetCancellationAudit.lean <<'LEAN'
+          #print axioms WaveLib.ATC.JetCancellation.coefficientJet
+          #print axioms WaveLib.ATC.JetCancellation.eval_derivative_eq_jet
+          #print axioms WaveLib.ATC.JetCancellation.pow_dvd_iff_derivatives
+          #print axioms WaveLib.ATC.JetCancellation.pow_dvd_iff_coefficientJet
+          #print axioms WaveLib.ATC.JetCancellation.eq_zero_of_high_jets
+          #print axioms WaveLib.ATC.JetCancellation.zero_all_jets
+          #print axioms WaveLib.ATC.JetCancellation.tapPolynomial
+          #print axioms WaveLib.ATC.JetCancellation.tapJet
+          #print axioms WaveLib.ATC.JetCancellation.tap_derivative_eq_jet
+          #print axioms WaveLib.ATC.JetCancellation.tap_pow_dvd_iff
+          #print axioms WaveLib.ATC.JetCancellation.zeroth_jet_eq_dc
+          #print axioms WaveLib.ATC.JetCancellation.first_jet_eq_weighted
+          #print axioms WaveLib.ATC.JetCancellation.tap_first_factor_iff_dc
+          #print axioms WaveLib.ATC.JetCancellation.zero_taps_all_orders
+          #print axioms WaveLib.ATC.JetCancellation.first_difference_not_second_order
+          #print axioms WaveLib.ATC.JetCancellationTest.second_difference_exact
+          #print axioms WaveLib.ATC.JetCancellationTest.empty_tap_boundary
+          #print axioms WaveLib.ATC.JetCancellationTest.order_zero_boundary
+          #print axioms WaveLib.ATC.JetCancellationTest.rational_high_jet_boundary
+          LEAN
+          lake env lean -DwarningAsError=true /tmp/JetCancellationAudit.lean | tee /tmp/jet-audit.log
+          python3 - <<'PY'
+          import re
+          names=["WaveLib.ATC.JetCancellation.coefficientJet","WaveLib.ATC.JetCancellation.eval_derivative_eq_jet","WaveLib.ATC.JetCancellation.pow_dvd_iff_derivatives","WaveLib.ATC.JetCancellation.pow_dvd_iff_coefficientJet","WaveLib.ATC.JetCancellation.eq_zero_of_high_jets","WaveLib.ATC.JetCancellation.zero_all_jets","WaveLib.ATC.JetCancellation.tapPolynomial","WaveLib.ATC.JetCancellation.tapJet","WaveLib.ATC.JetCancellation.tap_derivative_eq_jet","WaveLib.ATC.JetCancellation.tap_pow_dvd_iff","WaveLib.ATC.JetCancellation.zeroth_jet_eq_dc","WaveLib.ATC.JetCancellation.first_jet_eq_weighted","WaveLib.ATC.JetCancellation.tap_first_factor_iff_dc","WaveLib.ATC.JetCancellation.zero_taps_all_orders","WaveLib.ATC.JetCancellation.first_difference_not_second_order","WaveLib.ATC.JetCancellationTest.second_difference_exact","WaveLib.ATC.JetCancellationTest.empty_tap_boundary","WaveLib.ATC.JetCancellationTest.order_zero_boundary","WaveLib.ATC.JetCancellationTest.rational_high_jet_boundary"]
+          log=open('/tmp/jet-audit.log').read()
+          for n in names:
+              actual = '_private._stdin.0.' + n if n.startswith('WaveLib.ATC.JetCancellationTest.') else n
+              m=re.search("'"+re.escape(actual)+r"' depends on axioms:\s*\[([^\]]*)\]",log)
+              if m: assert {a.strip() for a in m[1].split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'},n
+              else: assert f"'{actual}' does not depend on any axioms" in log,n
+          print('PASS',len(names),'named standard-only targets')
+          PY
+      # Prior exact gate 53143527636/job164566442592 completed source fresh replay.
+      # The original fixture replay was canceled by the 60-minute job timeout.
+      - name: Fresh independent exact-fixture replay only
+        run: |
+          set -euxo pipefail
+          printf '%s\n' 'Prior exact source fresh: job 164566442592 returned before fixture start at 2027-01-01T13:48:32Z'
+          if timeout --signal=TERM --kill-after=30s 75m lake env leanchecker --fresh -v WaveLib.ATC.JetCancellationTest; then
+              echo 'FIXTURE_FRESH_EXIT=0'
+          else
+              status=$?
+              echo "FIXTURE_FRESH_EXIT=$status"
+              exit "$status"
+          fi
+          test "$(git hash-object WaveLib/ATC/JetCancellation.lean)" = "77591f0b285bf551e2482d0406056936d2ff7f93"
+          test "$(git hash-object WaveLib/ATC/JetCancellationTest.lean)" = "246a8bd283e9d52e23454f087dd25348f02282d2"
