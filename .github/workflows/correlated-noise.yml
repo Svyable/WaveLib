@@ -1,0 +1,106 @@
+# SPDX-License-Identifier: 0BSD
+name: Correlated noise bridge
+on:
+  pull_request:
+    paths: &paths ['integration/CorrelatedNoise.lean', 'WaveLib/Seed/FIR.lean', 'WaveLib/Seed/Sampling.lean', 'WaveLib/Seed/Metrics.lean', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/correlated-noise.yml']
+  push:
+    branches: [main, 'research/correlated-noise-averaging']
+    paths: *paths
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DONOR: a5c181137306576e345be76a16d537045df16591
+      INIT_BLOB: a3bf5160e45293e3793197287fc53c7018b8efe0
+      KERNEL_BLOB: 20e753489dd55553799d1980fce35a6190e2ceea
+      INIT: MathFinLib/Init.lean
+      KERNEL: MathFinLib/Probability/Analysis/ConvexDecayKernel.lean
+      OUT: .lake/build/lib/lean
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Svyable/mathfinlib
+          ref: ${{ env.DONOR }}
+          persist-credentials: false
+          path: vendor/mfl
+          sparse-checkout: |
+            MathFinLib/Init.lean
+            MathFinLib/Probability/Analysis/ConvexDecayKernel.lean
+            lean-toolchain
+          sparse-checkout-cone-mode: false
+      - name: Verify the exact WaveLib and MathFinLib inputs
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$(git -C vendor/mfl rev-parse HEAD)" = "$DONOR"
+          test "$(git hash-object vendor/mfl/$INIT)" = "$INIT_BLOB"
+          test "$(git hash-object vendor/mfl/$KERNEL)" = "$KERNEL_BLOB"
+          cmp lean-toolchain vendor/mfl/lean-toolchain
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile the adapter against the unchanged donor
+        run: |
+          set -euxo pipefail
+          lake update
+          lake exe cache get
+          lake build +WaveLib.Seed.FIR
+          mkdir -p MathFinLib/Probability/Analysis "$OUT"/{MathFinLib/Probability/Analysis,integration}
+          cp "vendor/mfl/$INIT" "$INIT"
+          cp "vendor/mfl/$KERNEL" "$KERNEL"
+          lake env lean -DautoImplicit=false -DwarningAsError=true -o "$OUT/${INIT%.lean}.olean" "$INIT"
+          lake env lean -DautoImplicit=false -DwarningAsError=true -o "$OUT/${KERNEL%.lean}.olean" "$KERNEL"
+          lake env lean -DautoImplicit=false -DwarningAsError=true -o "$OUT/integration/CorrelatedNoise.olean" integration/CorrelatedNoise.lean
+      - name: Withdraw the donor, then restore it
+        run: |
+          set -euo pipefail
+          check() { lake env lean -DautoImplicit=false -DwarningAsError=true integration/CorrelatedNoise.lean; }
+          mv "$OUT/${KERNEL%.lean}.olean" /tmp/donor.olean
+          if check > /tmp/withdrawn.log 2>&1; then echo "the adapter compiled without its donor"; exit 1; fi
+          cat /tmp/withdrawn.log
+          grep -q "MathFinLib.Probability.Analysis.ConvexDecayKernel" /tmp/withdrawn.log
+          mv /tmp/donor.olean "$OUT/${KERNEL%.lean}.olean"
+          check
+          echo "fails without the donor, compiles again after restoration"
+      - name: Drop each hypothesis of the donor theorem
+        run: |
+          set -euo pipefail
+          for edit in 's/^theorem exists_levelTaps_iff \[NeZero K\] {R : ℝ → ℝ} (hR : ConvexOn ℝ (Set.Ici 0) R)/theorem exists_levelTaps_iff [NeZero K] {R : ℝ → ℝ}/' \
+                      's/^    (hA : AntitoneOn R (Set.Ici 0)) (hne/    (hne/' \
+                      's/ (hne : ∃ s, 0 ≤ s ∧ R s ≠ R 0)//'; do
+            sed "$edit" integration/CorrelatedNoise.lean > /tmp/Dropped.lean
+            if cmp -s integration/CorrelatedNoise.lean /tmp/Dropped.lean; then echo "edit matched nothing: $edit"; exit 1; fi
+            if lake env lean -DautoImplicit=false /tmp/Dropped.lean > /tmp/dropped.log 2>&1; then echo "proof survived: $edit"; exit 1; fi
+            grep -m1 error /tmp/dropped.log
+          done
+      - name: Check every adapter declaration and replay all imports from scratch
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re, subprocess
+          src = open("integration/CorrelatedNoise.lean").read()
+          assert not re.search(r"\b(sorry|admit|native_decide|axiom)\b", src)
+          names = ["WaveLib.FIR."+x for x in re.findall(r"^(?:theorem|def|lemma) (\w+)",src,re.M)]
+          assert len(names) == len(set(names)) == 7, names
+          names += ["MathFinLib.ConvexDecay.exists_weights_isMinOn_iff", "MathFinLib.ConvexDecay.isMinOn_quadForm_iff_eq_smul"]
+          with open("/tmp/BridgeAudit.lean","w") as f:
+              print("import integration.CorrelatedNoise",file=f)
+              for name in names:
+                  print("#print axioms",name,file=f)
+          log = subprocess.check_output(["lake","env","lean","-DwarningAsError=true","/tmp/BridgeAudit.lean"],text=True)
+          print(log)
+          rows = re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)", log)
+          assert {n for n,a in rows} == set(names)
+          for n,a in rows:
+              assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
+          PY
+          lake env leanchecker --verbose integration.CorrelatedNoise
+          lake env leanchecker --verbose --fresh integration.CorrelatedNoise > /tmp/fresh.log 2>&1 || { tail -40 /tmp/fresh.log; exit 1; }
+          tail -3 /tmp/fresh.log
