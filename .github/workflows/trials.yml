@@ -11,12 +11,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with: {persist-credentials: false, path: ci}
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with: {repository: Svyable/CancerLib, ref: c597ac4, persist-credentials: false, path: lib, fetch-depth: 0}
+        with: {repository: Svyable/CancerLib, ref: c597ac4bdcd3571aa11a8af407846fb403346dfe, persist-credentials: false, path: lib}
       - name: Toolchain and Mathlib cache
         run: |
           curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
