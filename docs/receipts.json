@@ -4859,6 +4859,130 @@
         "replay": "Per-module leanchecker --verbose and fresh replay of WaveLib, both exit 0"
       },
       "sourceUrl": "https://github.com/Svyable/WaveLib/blob/928fd46aaf3b68c49807e542191321c4a6936814/WaveLib/Seed/ConflictAnchors.lean"
+    },
+    {
+      "module": "WaveLib.Seed.CosetProbes",
+      "source": "WaveLib/Seed/CosetProbes.lean",
+      "sourceBlob": "52b31c5eafe6f6e04eda97f2afa99eb3ed9c2299",
+      "proofCommit": "2c605737f5ae43a417962bfdd75e35913ea766f1",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a",
+        "WaveLib/Seed/DecisionCompression.lean": "2eaf019aa86a65a8e40843e1a7cb1bb880ed77c5"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 6373,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/53105780736/job/164448521365",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "mixed",
+        "names": [
+          "WaveLib.Experiment.CosetProbes.FiberConstant",
+          "WaveLib.Experiment.CosetProbes.HitsFibers",
+          "WaveLib.Experiment.CosetProbes.fiber_refines_iff",
+          "WaveLib.Experiment.CosetProbes.fiber_decoder_iff",
+          "WaveLib.Experiment.CosetProbes.probe_count_lower",
+          "WaveLib.Experiment.CosetProbes.probe_count_attained",
+          "WaveLib.Experiment.CosetProbes.move",
+          "WaveLib.Experiment.CosetProbes.colors",
+          "WaveLib.Experiment.CosetProbes.LabelsCosets",
+          "WaveLib.Experiment.CosetProbes.colors_invariant",
+          "WaveLib.Experiment.CosetProbes.coset_refines_iff",
+          "WaveLib.Experiment.CosetProbes.move_involutive"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.Experiment.CosetProbes.FiberConstant": [],
+          "WaveLib.Experiment.CosetProbes.HitsFibers": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.CosetProbes.fiber_refines_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.CosetProbes.fiber_decoder_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.CosetProbes.probe_count_lower": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.CosetProbes.probe_count_attained": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.CosetProbes.move": [],
+          "WaveLib.Experiment.CosetProbes.colors": [],
+          "WaveLib.Experiment.CosetProbes.LabelsCosets": [
+            "propext"
+          ],
+          "WaveLib.Experiment.CosetProbes.colors_invariant": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.CosetProbes.coset_refines_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Experiment.CosetProbes.move_involutive": [
+            "propext"
+          ]
+        },
+        "replay": "Focused warning-fatal source and fixture with fresh leanchecker of WaveLib.Seed.CosetProbes and tests.CosetProbesAudit, exit 0"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/2c605737f5ae43a417962bfdd75e35913ea766f1/WaveLib/Seed/CosetProbes.lean"
     }
   ]
 }
