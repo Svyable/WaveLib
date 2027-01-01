@@ -1,3 +1,5 @@
 MathFinLib.Probability.Analysis.NearExponentialKernel
 MathFinLib.Probability.Analysis.OscillatingKernel
 MathFinLib.Markets.Execution.CriticalTransactionCostNonconvex
+MathFinLib.Markets.Execution.CriticalTransactionCost
+MathFinLib.Markets.Execution.MarketImpactGame

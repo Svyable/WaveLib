@@ -37,4 +37,4 @@ jobs:
         run: |
           cd lib
           lake build $(cat ../ci/nc/FILES) 2>&1 | tee ../build.log | tail -400
-          ! grep -E "^(warning|error):" ../build.log | grep -E 'NearExp|Oscill|Nonconvex'
+          ! grep -E "^(warning|error):" ../build.log | grep -E 'NearExp|Oscill|Nonconvex|MarketImpactGame|CriticalTransactionCost'

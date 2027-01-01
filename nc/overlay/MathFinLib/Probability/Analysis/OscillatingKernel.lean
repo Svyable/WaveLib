@@ -258,19 +258,19 @@ private theorem cos_third {m : ℕ} {v : ℝ} (h : Real.cos ((m : ℝ) * (Real.p
 
 private theorem exp_bounds : 0.90057 ≤ Real.exp (-(Real.pi / 30)) ∧
     Real.exp (-(Real.pi / 30)) ≤ 0.90058 := by
-  have h1 := Real.exp_bound (x := -(3.141593 / 30)) (by rw [abs_neg, abs_of_pos] <;> norm_num)
+  have h1 := Real.exp_bound (x := -(3141593 / 30000000)) (by rw [abs_neg, abs_of_pos] <;> norm_num)
     (n := 5) (by norm_num)
-  have h2 := Real.exp_bound (x := -(3.141592 / 30)) (by rw [abs_neg, abs_of_pos] <;> norm_num)
+  have h2 := Real.exp_bound (x := -(392699 / 3750000)) (by rw [abs_neg, abs_of_pos] <;> norm_num)
     (n := 5) (by norm_num)
-  have h3 : Real.exp (-(3.141593 / 30)) ≤ Real.exp (-(Real.pi / 30)) :=
+  have h3 : Real.exp (-(3141593 / 30000000)) ≤ Real.exp (-(Real.pi / 30)) :=
     Real.exp_le_exp.2 (by linarith [Real.pi_lt_d6])
-  have h4 : Real.exp (-(Real.pi / 30)) ≤ Real.exp (-(3.141592 / 30)) :=
+  have h4 : Real.exp (-(Real.pi / 30)) ≤ Real.exp (-(392699 / 3750000)) :=
     Real.exp_le_exp.2 (by linarith [Real.pi_gt_d6])
-  rw [abs_neg (3.141593 / 30 : ℝ), abs_of_pos (show (0 : ℝ) < 3.141593 / 30 by norm_num),
+  rw [abs_neg (3141593 / 30000000 : ℝ), abs_of_pos (show (0 : ℝ) < 3141593 / 30000000 by norm_num),
     abs_le] at h1
-  rw [abs_neg (3.141592 / 30 : ℝ), abs_of_pos (show (0 : ℝ) < 3.141592 / 30 by norm_num),
+  rw [abs_neg (392699 / 3750000 : ℝ), abs_of_pos (show (0 : ℝ) < 392699 / 3750000 by norm_num),
     abs_le] at h2
-  norm_num [Finset.sum_range_succ, Nat.factorial] at h1 h2 h3 h4 ⊢
+  norm_num [Finset.sum_range_succ, Nat.factorial] at h1 h2 ⊢
   constructor <;> linarith [h1.1, h2.2]
 
 /-- Seven dates, in units of `π / 30`. -/
@@ -339,13 +339,13 @@ theorem hasNegativeEntry_oscillatingKernel : HasNegativeEntry (oscillatingKernel
   have c4 : Real.cos (((4 : ℕ) : ℝ) * (Real.pi / 3)) = -(1 / 2) := cos_third c1
   have c5 : Real.cos (((5 : ℕ) : ℝ) * (Real.pi / 3)) = 1 / 2 := (cos_third c2).trans (neg_neg _)
   have c6 : Real.cos (((6 : ℕ) : ℝ) * (Real.pi / 3)) = 1 := (cos_third c3).trans (neg_neg _)
-  have c7 : Real.cos (((7 : ℕ) : ℝ) * (Real.pi / 3)) = 1 / 2 := cos_third c4
+  have c7 : Real.cos (((7 : ℕ) : ℝ) * (Real.pi / 3)) = 1 / 2 := (cos_third c4).trans (neg_neg _)
   have c8 : Real.cos (((8 : ℕ) : ℝ) * (Real.pi / 3)) = -(1 / 2) := cos_third c5
   have c9 : Real.cos (((9 : ℕ) : ℝ) * (Real.pi / 3)) = -1 := cos_third c6
   have c10 : Real.cos (((10 : ℕ) : ℝ) * (Real.pi / 3)) = -(1 / 2) := cos_third c7
   have c11 : Real.cos (((11 : ℕ) : ℝ) * (Real.pi / 3)) = 1 / 2 := (cos_third c8).trans (neg_neg _)
   have c12 : Real.cos (((12 : ℕ) : ℝ) * (Real.pi / 3)) = 1 := (cos_third c9).trans (neg_neg _)
-  have c13 : Real.cos (((13 : ℕ) : ℝ) * (Real.pi / 3)) = 1 / 2 := cos_third c10
+  have c13 : Real.cos (((13 : ℕ) : ℝ) * (Real.pi / 3)) = 1 / 2 := (cos_third c10).trans (neg_neg _)
   have c14 : Real.cos (((14 : ℕ) : ℝ) * (Real.pi / 3)) = -(1 / 2) := cos_third c11
   have c15 : Real.cos (((15 : ℕ) : ℝ) * (Real.pi / 3)) = -1 := cos_third c12
   have c18 : Real.cos (((18 : ℕ) : ℝ) * (Real.pi / 3)) = 1 := (cos_third c15).trans (neg_neg _)
@@ -358,7 +358,7 @@ theorem hasNegativeEntry_oscillatingKernel : HasNegativeEntry (oscillatingKernel
   norm_num at e1 e2 e3 e4 e5 e6 e7 e11 e12 e13 e14 e18 f1 f2 f3 f4 f5 f6 f7 f11 f12 f13 f14 f18
   fin_cases j
   all_goals
-    simp [Fin.sum_univ_seven, dates, weights, c1, c2, c3, c4, c5, c6, c7, c11, c12, c13, c14, c18,
+    simp [Fin.sum_univ_seven, dates, weights, c2, c3, c4, c5, c6, c7, c11, c12, c13, c14, c18,
       -Nat.cast_ofNat]
     linarith
 
