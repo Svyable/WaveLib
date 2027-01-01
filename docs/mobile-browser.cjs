@@ -187,6 +187,29 @@ async function checkMarkMotion(browser,origin){
      await page.locator('#n').press('End')
      assert.equal(await page.locator('#fixed').innerText(),'128')
     }
+    if(wave&&name==='inverse-scan/'){
+     assert.equal(await page.locator('#verdict').innerText(),'Inconclusive')
+     assert.match(await page.locator('#probe').innerText(),/Separates these two compatible candidates/)
+     assert.ok(await page.locator('#baltic').isVisible());assert.ok(await page.locator('#giza').isVisible())
+     await page.goto(origin+name+'#giza',{waitUntil:'load'});await page.reload({waitUntil:'load'});
+     assert.equal(await page.locator('#bound').innerText(),'2')
+     await page.locator('[data-case="ambiguity"]').click();assert.equal(await page.locator('#verdict').innerText(),'Inconclusive')
+     await page.locator('#separated').click()
+     assert.equal(await page.locator('#bound').innerText(),'3/4')
+     await page.locator('#sharp').click()
+     assert.equal(await page.locator('#bound').innerText(),'2')
+     const download=page.waitForEvent('download')
+     await page.locator('#export').click()
+     assert.equal((await download).suggestedFilename(),'wavelib-inverse-scan-receipt.json')
+     await page.locator('#contradiction').click()
+     assert.equal(await page.locator('#verdict').innerText(),'No admissible model')
+     await page.locator('#input').fill('{}')
+     assert.ok(await page.locator('#export').isDisabled())
+     await page.locator('#check').click()
+     assert.equal(await page.locator('#verdict').innerText(),'Invalid input')
+     assert.deepEqual(errors,[])
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+    }
     if(wave&&name==='chain/'){
      const peak=page.locator('#peak'),before=await peak.innerText()
      await page.getByRole('button',{name:'Rail overshoot'}).click()
