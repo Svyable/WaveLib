@@ -283,6 +283,7 @@ theorem tally_mono {κ : Type*} [DecidableEq κ] (b : ι → κ) (c : κ) :
     Monotone fun s : Finset ι ↦ tally b s c :=
   fun _ _ h ↦ card_le_card (filter_subset_filter _ h)
 
+omit [DecidableEq ι] in
 /-- Chances can be raised within `[0, 1]` until each stage reaches a given larger sum. -/
 theorem exists_raise {κ : Type*} [DecidableEq κ] (b : ι → κ) {p : ι → ℝ}
     (hp : ∀ i, p i ∈ Set.Icc 0 1) {S : κ → ℝ} (hS : ∀ c, ∑ i with b i = c, p i ≤ S c)
