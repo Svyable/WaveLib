@@ -1,0 +1,137 @@
+# SPDX-License-Identifier: 0BSD
+name: Smooth noise bridge
+on:
+  pull_request:
+    paths: &paths ['integration/SmoothNoise.lean', 'integration/check_smooth_noise.py', 'WaveLib/Seed/FIR.lean', 'WaveLib/Seed/Sampling.lean', 'WaveLib/Seed/Metrics.lean', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/smooth-noise.yml']
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [controls, fresh-replay]
+    env:
+      DONOR: e0fc1fca74cb1f741b042fc65a442ba465b1b6af
+      INIT_BLOB: a3bf5160e45293e3793197287fc53c7018b8efe0
+      KERNEL_BLOB: 08c9091334a393fcc1abb0f554aec54ee32952ad
+      INIT: MathFinLib/Init.lean
+      FLAT_BLOB: 32d593f80f3b2cac925447fb3ff67c7ca2f9ddce
+      KERNEL: MathFinLib/Probability/Analysis/ConvexDecayKernel.lean
+      FLAT: MathFinLib/Probability/Analysis/FlatDecayKernel.lean
+      OUT: .lake/build/lib/lean
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Svyable/mathfinlib
+          ref: ${{ env.DONOR }}
+          persist-credentials: false
+          path: vendor/mfl
+          sparse-checkout: |
+            MathFinLib/Init.lean
+            MathFinLib/Probability/Analysis/ConvexDecayKernel.lean
+            MathFinLib/Probability/Analysis/FlatDecayKernel.lean
+            lean-toolchain
+          sparse-checkout-cone-mode: false
+      - name: Verify the exact WaveLib and MathFinLib inputs
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$(git -C vendor/mfl rev-parse HEAD)" = "$DONOR"
+          test "$(git hash-object vendor/mfl/$INIT)" = "$INIT_BLOB"
+          test "$(git hash-object vendor/mfl/$KERNEL)" = "$KERNEL_BLOB"
+          test "$(git hash-object vendor/mfl/$FLAT)" = "$FLAT_BLOB"
+          cmp lean-toolchain vendor/mfl/lean-toolchain
+          python3 -I integration/check_smooth_noise.py
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile the adapter against the unchanged donor
+        run: |
+          set -euxo pipefail
+          lake update
+          lake exe cache get
+          lake build +WaveLib.Seed.FIR
+          mkdir -p MathFinLib/Probability/Analysis "$OUT"/{MathFinLib/Probability/Analysis,integration}
+          cp "vendor/mfl/$INIT" "$INIT"
+          cp "vendor/mfl/$KERNEL" "$KERNEL"
+          cp "vendor/mfl/$FLAT" "$FLAT"
+          lake env lean -DautoImplicit=false -DwarningAsError=true -o "$OUT/${INIT%.lean}.olean" "$INIT"
+          lake env lean -DautoImplicit=false -DwarningAsError=true -o "$OUT/${KERNEL%.lean}.olean" "$KERNEL"
+          lake env lean -DautoImplicit=false -DwarningAsError=true -o "$OUT/${FLAT%.lean}.olean" "$FLAT"
+          lake env lean -DautoImplicit=false -DwarningAsError=true -o "$OUT/integration/SmoothNoise.olean" integration/SmoothNoise.lean
+      - name: Withdraw each donor declaration, then restore it
+        if: matrix.check == 'controls'
+        run: |
+          set -euo pipefail
+          flags=(-DautoImplicit=false -DwarningAsError=true)
+          caller=$(sha256sum integration/SmoothNoise.lean)
+          for name in exists_neg_weight_isMinOn_iff posDefKernel_gaussian; do
+            echo "== without $name"
+            sed -E "s/\b$name\b/${name}_withdrawn/g" "vendor/mfl/$FLAT" > "$FLAT"
+            test "$(grep -c "^theorem ${name}_withdrawn" "$FLAT")" = 1
+            lake env lean "${flags[@]}" -o "$OUT/${FLAT%.lean}.olean" "$FLAT"
+            code=0; lake env lean "${flags[@]}" integration/SmoothNoise.lean > /tmp/without.log 2>&1 || code=$?
+            cat /tmp/without.log
+            test "$code" = 1
+            grep -Eq "Unknown (identifier|constant) .*$name" /tmp/without.log
+            echo "== restored $name"
+            cp "vendor/mfl/$FLAT" "$FLAT"
+            test "$(git hash-object "$FLAT")" = "$FLAT_BLOB"
+            lake env lean "${flags[@]}" -o "$OUT/${FLAT%.lean}.olean" "$FLAT"
+            lake env lean "${flags[@]}" -o "$OUT/integration/SmoothNoise.olean" integration/SmoothNoise.lean
+            test "$(sha256sum integration/SmoothNoise.lean)" = "$caller"
+          done
+      - name: Drop each hypothesis of the donor theorem
+        if: matrix.check == 'controls'
+        run: |
+          set -euo pipefail
+          for edit in 's/ (hR : MathFinLib.FlatDecay.PosDefKernel R)//' \
+                      's/^    (h0 : ∀ s, 0 ≤ s → 0 ≤ R s)$//' \
+                      's/^    (hA : AntitoneOn R (Set.Ici 0))$//' \
+                      's/^    (hne : ∃ s, 0 < s ∧ R s ≠ R 0)$//' \
+                      's/^    (hd : HasDerivWithinAt R 0 (Set.Ici 0) 0)$//' \
+                      's/^    {σ2 : ℝ} (hσ : 0 ≤ σ2) :$/    {σ2 : ℝ} :/'; do
+            sed "$edit" integration/SmoothNoise.lean > /tmp/Dropped.lean
+            if cmp -s integration/SmoothNoise.lean /tmp/Dropped.lean; then echo "edit matched nothing: $edit"; exit 1; fi
+            if lake env lean -DautoImplicit=false /tmp/Dropped.lean > /tmp/dropped.log 2>&1; then echo "proof survived: $edit"; exit 1; fi
+            grep -m1 error /tmp/dropped.log
+          done
+      - name: Audit the axioms of every adapter declaration and replay the adapter
+        if: matrix.check == 'controls'
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re, subprocess
+          src = open("integration/SmoothNoise.lean").read()
+          assert not re.search(r"\b(sorry|admit|native_decide|axiom)\b", src)
+          names = ["WaveLib.SmoothNoise."+x for x in re.findall(r"^(?:theorem|def|lemma) (\w+)",src,re.M)]
+          assert len(names) == len(set(names)) == 4, names
+          names += ["MathFinLib.FlatDecay.exists_neg_weight_isMinOn_iff", "MathFinLib.FlatDecay.posDefKernel_gaussian"]
+          with open("/tmp/BridgeAudit.lean","w") as f:
+              print("import integration.SmoothNoise",file=f)
+              for name in names:
+                  print("#print axioms",name,file=f)
+          log = subprocess.check_output(["lake","env","lean","-DwarningAsError=true","/tmp/BridgeAudit.lean"],text=True)
+          print(log)
+          rows = re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)", log)
+          assert {n for n,a in rows} == set(names)
+          for n,a in rows:
+              assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
+          PY
+          lake env leanchecker --verbose integration.SmoothNoise
+      - name: Replay the adapter and all its imports from scratch
+        if: matrix.check == 'fresh-replay'
+        run: |
+          set -euo pipefail
+          lake env leanchecker --verbose --fresh integration.SmoothNoise > /tmp/fresh.log 2>&1 || { tail -40 /tmp/fresh.log; exit 1; }
+          tail -3 /tmp/fresh.log
