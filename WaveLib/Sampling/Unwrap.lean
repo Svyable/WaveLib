@@ -39,7 +39,7 @@ namespace WaveLib.Sampling
 variable {P S ε C : ℝ} {n : ℕ}
 
 /-- Every reading is within `ε` of the signal, measured around a circle of circumference `P`. -/
-def ReadsWithin (P : ℝ) (x : ℕ → ℝ) (y : ℕ → AddCircle P) (ε : ℝ) : Prop :=
+def ReadsWithin {ι : Type*} (P : ℝ) (x : ι → ℝ) (y : ι → AddCircle P) (ε : ℝ) : Prop :=
   ∀ k, ‖y k - (x k : AddCircle P)‖ ≤ ε
 
 /-- `D` turns a record of wrapped readings into the change since sample `0`, with error at most `C`
