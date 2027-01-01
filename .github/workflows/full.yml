@@ -72,7 +72,15 @@ jobs:
             .lake/packages/BrownianMotion/.lake/build
             .lake/packages/LeanArchitect/.lake/build
           key: mflfull-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Export blueprint nodes
+        if: always()
+        run: |
+          lake build MathFinLib.Blueprint blueprint_export | tail -3
+          lake exe blueprint_export MathFinLib.Blueprint | sed "s#$GITHUB_WORKSPACE/#/home/runner/work/mathfinlib/mathfinlib/#g" > blueprint_nodes.new.json
+          wc -c blueprint_nodes.new.json
+          cmp blueprint_nodes.new.json docs/blueprint_nodes.json || true
       - name: Lint
+        if: always()
         run: lake lint
       - name: Replay changed modules
         if: always()
@@ -116,3 +124,4 @@ jobs:
             fragment-build.json
             proof-integrity.json
             build.log
+            blueprint_nodes.new.json
