@@ -132,7 +132,7 @@ theorem setOf_tracksEnergyWithin (hh : 0 < h) (n : ℕ) :
 theorem exists_bounded_energyError_iff (hP : 0 < P) (hh : 0 < h) (hAB : A < B) (hε : 0 ≤ ε) :
     (∃ C, ∀ n, ∃ D, TracksEnergyWithin P A B h ε n D C) ↔
       energyFromPower (B - A) h + 4 * ε < P := by
-  haveI : Fact (0 < P) := ⟨hP⟩
+  have : Fact (0 < P) := ⟨hP⟩
   have hS : 0 < halfSpread A B h := mul_pos (by linarith) hh
   rw [← two_mul_halfSpread, ← exists_bounded_error_iff hS hε]
   exact exists_congr fun C => forall_congr' fun n =>
@@ -143,7 +143,7 @@ theorem isLeast_energyError (hP : 0 < P) (hh : 0 < h) (hAB : A ≤ B) (hε : 0 �
     (H : energyFromPower (B - A) h + 4 * ε < P) (n : ℕ) :
     IsLeast {C | ∃ D, TracksEnergyWithin P A B h ε n D C}
       (min (2 * ε) (n * halfSpread A B h)) := by
-  haveI : Fact (0 < P) := ⟨hP⟩
+  have : Fact (0 < P) := ⟨hP⟩
   rw [setOf_tracksEnergyWithin hh]
   exact isLeast_error (halfSpread_nonneg hh.le hAB) hε (by rwa [two_mul_halfSpread]) n
 
