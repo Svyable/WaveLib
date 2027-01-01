@@ -4983,6 +4983,164 @@
         "replay": "Focused warning-fatal source and fixture with fresh leanchecker of WaveLib.Seed.CosetProbes and tests.CosetProbesAudit, exit 0"
       },
       "sourceUrl": "https://github.com/Svyable/WaveLib/blob/2c605737f5ae43a417962bfdd75e35913ea766f1/WaveLib/Seed/CosetProbes.lean"
+    },
+    {
+      "module": "WaveLib.Seed.SpectralTailCertificate",
+      "source": "WaveLib/Seed/SpectralTailCertificate.lean",
+      "sourceBlob": "58cbfeb8074f3a376b6ddfa237c919772a3bdc8b",
+      "proofCommit": "90dac67f4ecc23c74562cadc6706643ccaaa7148",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a",
+        "WaveLib/Seed/Sampling.lean": "a5dabf653538bb269b4cbe9ae49945f17087a6bc",
+        "WaveLib/Seed/Metrics.lean": "f8cfd4939b754a71d2305fccc2ed383339dd0a26",
+        "WaveLib/Seed/FIR.lean": "55ca8b8da6392a1cad4bbfe3131a600314204c21",
+        "WaveLib/Seed/Frequency.lean": "80089defc927a3dd9d448a3639c2208720a8ef8b",
+        "WaveLib/Seed/Spectrum.lean": "73936da88c4964fb23eb4bcaeb0ad47d30e9a422",
+        "WaveLib/Seed/NativeFourier.lean": "48b774666aa874b75db95590d79ffe3dd6bde775",
+        "WaveLib/Seed/SpectralBounds.lean": "0821879a61eb0a5835c4b6e8f763448b710e8d2e"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 18265,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/53186698857/job/164702491940",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "mixed",
+        "names": [
+          "WaveLib.Spectrum.spectralTailMass",
+          "WaveLib.Spectrum.spectralTailMass_nonneg",
+          "WaveLib.Spectrum.spectralTailMass_le_one",
+          "WaveLib.Spectrum.spectralTailMass_le_centroid_div",
+          "WaveLib.Spectrum.spectralTailMass_le_min",
+          "WaveLib.Spectrum.twoBinSpectrum",
+          "WaveLib.Spectrum.twoBinSpectrum_power",
+          "WaveLib.Spectrum.twoBinSpectrum_weighted_power",
+          "WaveLib.Spectrum.twoBinSpectrum_total",
+          "WaveLib.Spectrum.twoBinSpectrum_centroid",
+          "WaveLib.Spectrum.twoBinSpectrum_tail",
+          "WaveLib.Spectrum.exists_spectralTailMass_sharp",
+          "WaveLib.Spectrum.exists_equal_power_opposite_tails",
+          "WaveLib.Spectrum.spectralTailMass_four_bin_fixture"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.Spectrum.spectralTailMass": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.spectralTailMass_nonneg": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.spectralTailMass_le_one": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.spectralTailMass_le_centroid_div": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.spectralTailMass_le_min": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.twoBinSpectrum": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.twoBinSpectrum_power": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.twoBinSpectrum_weighted_power": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.twoBinSpectrum_total": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.twoBinSpectrum_centroid": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.twoBinSpectrum_tail": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.exists_spectralTailMass_sharp": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.exists_equal_power_opposite_tails": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.Spectrum.spectralTailMass_four_bin_fixture": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "replay": "Focused warning-fatal source and independent fresh leanchecker of WaveLib.Seed.SpectralTailCertificate, exit 0"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/90dac67f4ecc23c74562cadc6706643ccaaa7148/WaveLib/Seed/SpectralTailCertificate.lean"
     }
   ]
 }
