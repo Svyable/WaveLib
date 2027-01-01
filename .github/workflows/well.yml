@@ -36,5 +36,5 @@ jobs:
         run: cd lib && lake build MathFinLib.Markets.Execution.CriticalTransactionCostNonconvex MathFinLib.Markets.Execution.MarketImpactGame MathFinLib.Markets.Execution.ObizhaevaWang 2>&1 | tail -30
       - name: Bridge
         run: |
-          cd lib; o=$PWD/../out; mkdir -p $o/AgriLib
-          lake env bash -c "export LEAN_PATH=$o:\$LEAN_PATH; lean -R ../agri -DautoImplicit=false -o $o/AgriLib/WaterIrrigation.olean ../agri/AgriLib/WaterIrrigation.lean && lean -R ../ci/well -DautoImplicit=false -DwarningAsError=true -o $o/SharedWell.olean ../ci/well/SharedWell.lean"
+          cp ci/well/SharedWell.lean agri/Bridges/; cp ci/well/check-well.sh agri/Bridges/
+          cd lib; lake env bash ../agri/Bridges/check-well.sh ../agri controls

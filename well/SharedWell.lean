@@ -73,7 +73,7 @@ theorem isStablePlan_iff_isNashEquilibrium (hρ : 0 < ρ) (hg : 0 < g) (he : 0 <
     IsStablePlan ρ g e H b G t need x ↔ IsNashEquilibrium G b t need x := by
   have hc : 0 < ρ * g / e := div_pos (mul_pos hρ hg) he
   refine forall_congr' fun k => and_congr_right fun hk => ?_
-  simp only [isMinOn_iff, Set.mem_setOf_eq]
+  simp only [isMinOn_iff, Set.mem_ofPred_eq]
   refine forall₂_congr fun y hy => ?_
   rw [farmEnergy_eq, farmEnergy_eq, hk, hy, mul_le_mul_iff_right₀ hc, add_le_add_iff_left]
 
@@ -92,7 +92,7 @@ theorem isMinOn_pumping {need : Fin m → ℝ} {x : Fin m → Fin n → ℝ}
     (hx : IsStablePlan ρ g e H b G t need x) (k : Fin m) :
     IsMinOn (farmEnergy ρ g e H b G t (∑ l ∈ univ.erase k, x l))
       {y | ∑ i, y i = need k ∧ ∀ i, 0 ≤ y i} (x k) :=
-  (hx k).2.on_subset fun _ hy => hy.1
+  (hx k).2.of_subset fun _ hy => hy.1
 
 theorem recovery_zero : recovery a κ 0 = a := by simp [recovery]
 
@@ -136,7 +136,7 @@ theorem exists_neg_of_friction_lt (hρ : 0 < ρ) (hg : 0 < g) (he : 0 < e) (hm :
   obtain ⟨hdet, hsum⟩ := isUnit_det_impactGameMatrix hG hb0 (by linarith : (0 : ℝ) ≤ m)
   rw [← impactGameMatrix_eq_weightedMatrix] at hy
   have h1 : equilibriumFractions (recovery a κ) b m t i < 0 := by
-    rw [equilibriumFractions, inv_mulVec_one_eq hdet hy]
+    rw [equilibriumFractions, MathFinLib.FlatDecay.inv_mulVec_one_eq hdet hy]
     exact div_neg_of_neg_of_pos hi (hsum y (by rintro rfl; simp at hi) hy)
   refine ⟨n, t, ht, ht0, fun _ => V • equilibriumFractions (recovery a κ) b m t, i, ?_,
     fun _ => mul_neg_of_pos_of_neg hV h1⟩
