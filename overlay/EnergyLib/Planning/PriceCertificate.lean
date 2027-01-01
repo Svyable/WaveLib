@@ -92,7 +92,7 @@ theorem value_le_priceBound {s : Finset ι} (hs : Affordable cost budget s)
     ∑ i ∈ s, v i ≤ priceBound v cost budget y := by
   classical
   have h := share_le_priceBound v cost budget (x := fun i => if i ∈ s then 1 else 0)
-    ⟨fun i => by split_ifs <;> norm_num, fun k => by simpa using hs k⟩ hy
+    ⟨fun i => by dsimp only; split_ifs <;> norm_num, fun k => by simpa using hs k⟩ hy
   simpa using h
 
 /-- With more partly done projects than budgets, one of them can be completed or dropped
@@ -148,11 +148,11 @@ theorem exists_fewer_fractional {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i ∧ x i 
     · exact div_nonneg h₁.le (by linarith [not_lt.mp hs])
   have hup : ∀ i, 0 < d i → τ j * d i ≤ 1 - x i := fun i hi => by
     have := hτ i hi.ne'
-    simp only [τ, if_pos hi] at this ⊢
+    simp only [τ, ite_eq_left hi] at this ⊢
     exact (le_div_iff₀ hi).mp this
   have hdown : ∀ i, d i < 0 → τ j * (-d i) ≤ x i := fun i hi => by
     have := hτ i hi.ne
-    simp only [τ, if_neg (not_lt.mpr hi.le)] at this ⊢
+    simp only [τ, ite_eq_right (not_lt.mpr hi.le)] at this ⊢
     exact (le_div_iff₀ (by linarith)).mp this
   refine ⟨fun i => x i + τ j * d i, fun i => ?_, fun k => ?_, ?_, ?_⟩
   · rcases lt_trichotomy (d i) 0 with hi | hi | hi
@@ -184,11 +184,11 @@ theorem exists_fewer_fractional {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i ∧ x i 
       simp only [fractional, Finset.mem_filter, Finset.mem_univ, true_and] at hjx
       rcases lt_or_gt_of_ne hj0 with hs | hs
       · have : τ j * d j = -x j := by
-          simp only [τ, if_neg (not_lt.mpr hs.le)]
+          simp only [τ, ite_eq_right (not_lt.mpr hs.le)]
           field_simp
         linarith [hjx.1]
       · have : τ j * d j = 1 - x j := by
-          simp only [τ, if_pos hs]
+          simp only [τ, ite_eq_left hs]
           field_simp
         linarith [hjx.2]
 
@@ -206,6 +206,7 @@ theorem exists_few_fractional (x : ι → ℝ) (hx : ∀ i, 0 ≤ x i ∧ x i �
       obtain ⟨z, hz, hzc, hzv, hzn⟩ := ih _ (hn ▸ hlt) y hy rfl
       exact ⟨z, hz, fun k => (hzc k).trans (hyc k), hyv.trans hzv, hzn⟩
 
+omit [Fintype κ] in
 /-- Dropping every partly done project keeps nonnegative costs within budget. -/
 theorem affordable_rounded (hcost : ∀ k i, 0 ≤ cost k i) {x : ι → ℝ}
     (hx : ShareFeasible cost budget x) : Affordable cost budget (rounded x) := by
@@ -278,8 +279,8 @@ theorem exists_priceBound_lt {x₀ : ι → ℝ} (hx₀ : ShareFeasible cost bud
       ext j
       · simp [Prod.fst_sum, Finset.sum_apply, Pi.single_apply]
       · simp [Prod.snd_sum]
-    rw [h₁, map_add, map_sum, map_smul]
-    simp [a, l, map_smul]
+    rw [h₁, map_add, map_sum]
+    simp only [map_smul, smul_eq_mul, a, l]
   have hQ : w < f (budget, L) := hw _ ⟨le_refl budget, le_refl L⟩
   have ha : ∀ k, a k ≤ 0 := by
     intro k
@@ -356,6 +357,7 @@ theorem exists_priceBound_lt {x₀ : ι → ℝ} (hx₀ : ShareFeasible cost bud
   rw [hmax, hb, neg_div]
   linarith
 
+omit [Fintype κ] in
 /-- A feasible choice of shares of the greatest value exists. -/
 theorem exists_best_share {x₀ : ι → ℝ} (hx₀ : ShareFeasible cost budget x₀) :
     ∃ x, ShareFeasible cost budget x ∧
@@ -363,7 +365,7 @@ theorem exists_best_share {x₀ : ι → ℝ} (hx₀ : ShareFeasible cost budget
   have hcomp : IsCompact {x : ι → ℝ | ShareFeasible cost budget x} := by
     refine (isCompact_Icc (a := (0 : ι → ℝ)) (b := 1)).of_isClosed_subset ?_
       fun x hx => ⟨fun i => (hx.1 i).1, fun i => (hx.1 i).2⟩
-    simp only [ShareFeasible, Set.setOf_and, Set.setOf_forall]
+    simp only [ShareFeasible, Set.ofPred_and, Set.ofPred_forall]
     refine IsClosed.inter (isClosed_iInter fun i => IsClosed.inter ?_ ?_)
       (isClosed_iInter fun k => ?_)
     · exact isClosed_le (by fun_prop) (by fun_prop)
@@ -417,7 +419,7 @@ theorem certificate_constant_iff [Nonempty κ] (c : ℝ) :
     have hempty : s = ∅ := by
       refine Finset.eq_empty_of_forall_notMem fun i hi => ?_
       have h₁ := hs (e.symm i)
-      simp only [Equiv.apply_symm_apply, Finset.sum_ite_eq, if_pos hi] at h₁
+      simp only [Equiv.apply_symm_apply, Finset.sum_ite_eq, ite_eq_left hi] at h₁
       linarith
     have h₂ := share_le_priceBound (fun _ : Fin (Fintype.card κ) => (1 : ℝ))
       (fun (k : κ) i => if e k = i then (1 : ℝ) else 0) (fun _ => b) (x := fun _ => b)
