@@ -16,12 +16,12 @@ jobs:
           ref: 48f6872a1a03dd30ddeed7e27f8d7e4405bfeddd
           fetch-depth: 2
           persist-credentials: false
-      - uses: leanprover/lean-action@v1
-        with:
-          build: false
-          lint: false
-          test: false
-          use-mathlib-cache: false
+      - name: Install pinned toolchain
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "48f6872a1a03dd30ddeed7e27f8d7e4405bfeddd"
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Exact source and pinned dependency closure
         run: |
           set -euxo pipefail
