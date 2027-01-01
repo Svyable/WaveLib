@@ -4,7 +4,7 @@ SPDX-License-Identifier: 0BSD
 module
 
 public import Mathlib.Topology.Order.IntermediateValue
-public import Mathlib.Topology.Order.Real
+public import Mathlib.Topology.Algebra.Ring.Real
 import Mathlib.Tactic.Linarith
 
 /-!
