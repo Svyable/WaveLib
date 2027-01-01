@@ -30,3 +30,10 @@ body{background:radial-gradient(ellipse at 72% 1%,#172a34 0%,transparent 37%),#0
 footer .project-links{display:flex;flex-wrap:wrap;align-items:center;gap:0 1rem;max-width:100%;min-width:0}
 footer .project-links a{display:inline-flex;align-items:center;min-height:44px;padding:.2rem 0;color:inherit;text-decoration:underline;text-underline-offset:.18em}
 footer .project-links a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+/* Decorative input/output and envelope motif; independent of the live calculator. */
+.intro-signal{display:none;pointer-events:none}
+.signal-trace{opacity:0;stroke-dasharray:12 100}
+@media(min-width:1100px){.intro{position:relative;max-width:none;padding-right:290px}.intro-signal{display:block;position:absolute;right:0;top:50%;transform:translateY(-50%);width:260px;height:auto}}
+@media(prefers-reduced-motion:no-preference){.signal-trace{animation:signal-sweep 4.4s ease-in-out 1}@keyframes signal-sweep{0%{opacity:0;stroke-dashoffset:12}16%{opacity:.9}85%{opacity:.8}100%{opacity:0;stroke-dashoffset:-100}}}
+@media(prefers-reduced-motion:reduce){.signal-trace{animation:none;opacity:0}}
