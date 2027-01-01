@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: 0BSD
+name: Exact coset probe recovery gate
+on:
+  push:
+    branches: [research/coset-probes-fixture-gate]
+permissions:
+  contents: read
+jobs:
+  coset-probes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Check exact source inputs
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD^)" = "2c605737f5ae43a417962bfdd75e35913ea766f1"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/coset-probes-native-gate.yml"
+          test "$(git hash-object WaveLib/Seed/DecisionCompression.lean)" = "2eaf019aa86a65a8e40843e1a7cb1bb880ed77c5"
+          test "$(git hash-object lakefile.toml)" = "5233d15dbc9643805cde86542ecf46607089641a"
+          test "$(git hash-object lean-toolchain)" = "00f848359b1cdaf7c12cd6b7acc5b4364752e154"
+          test "$(git hash-object WaveLib/Seed/CosetProbes.lean)" = "52b31c5eafe6f6e04eda97f2afa99eb3ed9c2299"
+          test "$(git hash-object tests/CosetProbesAudit.lean)" = "e2cbdb8aa4628971ed4d35bc689983ed605fcf9a"
+          if grep -En '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' WaveLib/Seed/CosetProbes.lean tests/CosetProbesAudit.lean; then exit 1; fi
+      - name: Install exact toolchain and dependencies
+        run: |
+          set -euo pipefail
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Get pinned Mathlib cache
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+          lean --version
+          lake exe cache get Mathlib.Tactic Mathlib.Data.ZMod.Basic Mathlib.Data.Fintype.Pi Mathlib.Algebra.Group.Subgroup.Basic
+      - name: Focused strict native build
+        run: |
+          set -euo pipefail
+          lake build WaveLib.Seed.CosetProbes
+          lake env lean -DwarningAsError=true WaveLib/Seed/CosetProbes.lean
+      - name: Twelve named audits and regression
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/tests
+          lake env lean -DwarningAsError=true --root=. -o .lake/build/lib/lean/tests/CosetProbesAudit.olean tests/CosetProbesAudit.lean | tee coset-audit.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          names = [line.split()[2] for line in Path('tests/CosetProbesAudit.lean').read_text().splitlines() if line.startswith('#print axioms ')]
+          assert len(names) == len(set(names)) == 12
+          log = Path('coset-audit.log').read_text()
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          for name in names:
+              m = re.search(r"'" + re.escape(name) + r"' depends on axioms:\s*\[([^\]]*)\]", log)
+              if m:
+                  assert {x.strip() for x in m[1].split(',') if x.strip()} <= allowed, name
+              else:
+                  assert f"'{name}' does not depend on any axioms" in log, name
+          print('PASS 12 named standard-only declarations and regression examples')
+          PY
+      - name: Fresh kernel replay
+        run: |
+          set -euo pipefail
+          lake env leanchecker -v --fresh WaveLib.Seed.CosetProbes
+          lake env leanchecker -v --fresh tests.CosetProbesAudit
