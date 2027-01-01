@@ -143,12 +143,16 @@ theorem exists_equilibriumFractions_equidistant_bounds
   refine ⟨κ / T, 2 * (max c 1 * G 0), by positivity, by positivity, fun N θ hN hθ ↦ ?_⟩
   have hN0 : (0 : ℝ) < N := Nat.cast_pos.2 hN
   obtain ⟨ht, htm, hnet⟩ := equidistant_net hT hN
-  refine ⟨fun h ↦ H θ hθ _ _ ht htm fun s hs ↦ (hnet s hs).imp fun _ h1 ↦ h1.trans ?_, fun h ↦ ?_⟩
-  · rw [div_le_div_iff₀ hN0 (by positivity)]
-    have h1 := mul_le_mul_of_nonneg_left h hT.le
-    have h2 : T * (κ / T * N) = κ * N := by field_simp
-    linarith
-  · refine equilibriumFractions_nonneg_of_lt (hΓ _ _ ht.injective) htm hG₀
+  constructor
+  · intro h
+    have h1 : T / N ≤ κ / (G 0 + θ) := by
+      rw [div_le_div_iff₀ hN0 (by positivity)]
+      have h1 := mul_le_mul_of_nonneg_left h hT.le
+      have h2 : T * (κ / T * N) = κ * N := by field_simp
+      linarith
+    exact H θ hθ _ _ ht htm fun s hs ↦ (hnet s hs).imp fun _ h2 ↦ h2.trans h1
+  · intro h
+    refine equilibriumFractions_nonneg_of_lt (hΓ _ _ ht.injective) htm hG₀
       (fun s hs ↦ hanti ⟨le_rfl, hT.le⟩ hs hs.1) hc.le hθ ?_
     have h1 := mul_pos hc hG
     push_cast
@@ -165,7 +169,7 @@ theorem exists_forall_ge_equilibriumFractions_neg
     (hc : 0 < c) (hθ : 0 ≤ θ) :
     ∃ N₀ : ℕ, ∀ N ≥ N₀, ∃ i,
       equilibriumFractions G θ c (fun k : Fin (N + 1) ↦ (k : ℕ) * (T / N)) i < 0 := by
-  obtain ⟨κ, -, hκ, -, H⟩ :=
+  obtain ⟨κ, K, hκ, -, H⟩ :=
     exists_equilibriumFractions_equidistant_bounds hΓ hT hG₀ hd hG' h0 hneg hc
   obtain ⟨N₀, hN₀⟩ := exists_nat_ge ((G 0 + θ) / κ)
   refine ⟨N₀ + 1, fun N hN ↦ (H N θ (by lia) hθ).1 ?_⟩
