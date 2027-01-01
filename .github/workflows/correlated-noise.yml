@@ -18,9 +18,9 @@ jobs:
       matrix:
         check: [controls, fresh-replay]
     env:
-      DONOR: 485b38da1ad78c5ec584734d93628a61f3680fe5
+      DONOR: 0f5f47890a8937f9b56b07113b4f90d239920feb
       INIT_BLOB: a3bf5160e45293e3793197287fc53c7018b8efe0
-      KERNEL_BLOB: 20e753489dd55553799d1980fce35a6190e2ceea
+      KERNEL_BLOB: 08c9091334a393fcc1abb0f554aec54ee32952ad
       INIT: MathFinLib/Init.lean
       KERNEL: MathFinLib/Probability/Analysis/ConvexDecayKernel.lean
       OUT: .lake/build/lib/lean
