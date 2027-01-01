@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: 0BSD
+name: Exact transport balance and wave closure gate
+on:
+  push:
+    branches: [research/transport-closure-native-gate]
+permissions:
+  contents: read
+jobs:
+  transport-closure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check exact semantic parent, scope and source pins
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD^)" = "73cceac279e7ef5d8dc610a2d0f9ce3a371952c1"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/transport-closure-native-gate.yml"
+          test "$(git hash-object WaveLib/Seed/TransportClosure.lean)" = "405d1bf02b93092ef42b95e917a09d05ec672a96"
+          test "$(git hash-object tests/TransportClosureAudit.lean)" = "138098cfb77f531d0b01893646520cb914cbe772"
+          test "$(git hash-object WaveLib/Seed/Spectrum.lean)" = "73936da88c4964fb23eb4bcaeb0ad47d30e9a422"
+          test "$(git hash-object WaveLib/Seed/Frequency.lean)" = "80089defc927a3dd9d448a3639c2208720a8ef8b"
+          test "$(git hash-object WaveLib/Seed/FIR.lean)" = "55ca8b8da6392a1cad4bbfe3131a600314204c21"
+          test "$(git hash-object WaveLib/Seed/Metrics.lean)" = "f8cfd4939b754a71d2305fccc2ed383339dd0a26"
+          test "$(git hash-object WaveLib/Seed/Sampling.lean)" = "a5dabf653538bb269b4cbe9ae49945f17087a6bc"
+          test "$(git hash-object lakefile.toml)" = "5233d15dbc9643805cde86542ecf46607089641a"
+          test "$(git hash-object lean-toolchain)" = "00f848359b1cdaf7c12cd6b7acc5b4364752e154"
+          test "$(git hash-object docs/receipts.json)" = "db54cf6559e25d359ba8bc65b3f2d23a1d119c9b"
+          if grep -En '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' WaveLib/Seed/TransportClosure.lean tests/TransportClosureAudit.lean; then exit 1; fi
+      - name: Install exact toolchain
+        run: |
+          set -euo pipefail
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify dependency closure and get pinned Mathlib cache
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+          test "$(git hash-object .lake/packages/mathlib/lake-manifest.json)" = "cfae335763cd8a978c9ea420c6c3998abf70acab"
+          python3 - <<'PY'
+          import json
+          receipt=next(r for r in json.load(open('docs/receipts.json'))['receipts']
+                       if r.get('externalDependencyPins'))
+          pins=receipt['externalDependencyPins']
+          expected={'mathlib':pins['mathlib'], **{p['name']:p['rev'] for p in pins['transitive']}}
+          packages=json.load(open('lake-manifest.json'))['packages']
+          actual={p['name']:p['rev'] for p in packages}
+          assert len(packages)==len(expected) and actual==expected,(actual,expected)
+          print('PASS exact transitive dependency closure')
+          PY
+          lean --version
+          # Spectrum's inherited Sampling and Metrics import the Mathlib umbrella.
+          # Keep native WaveLib build limited to the target leaf and its real dependencies.
+          lake exe cache get Mathlib
+      - name: Focused native build and warning-fatal production
+        run: |
+          set -euo pipefail
+          lake build WaveLib.Seed.TransportClosure
+          lake env lean -DwarningAsError=true WaveLib/Seed/TransportClosure.lean
+      - name: Strict regression and ten named standard-only audits
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean/tests
+          lake env lean -DwarningAsError=true --root=. -o .lake/build/lib/lean/tests/TransportClosureAudit.olean tests/TransportClosureAudit.lean | tee transport-audit.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          names=[line.split()[2] for line in Path('tests/TransportClosureAudit.lean').read_text().splitlines() if line.startswith('#print axioms ')]
+          assert len(names)==len(set(names))==10,names
+          log=Path('transport-audit.log').read_text()
+          allowed={'propext','Classical.choice','Quot.sound'}
+          for name in names:
+              m=re.search(r"'"+re.escape(name)+r"' depends on axioms:\s*\[([^\]]*)\]",log)
+              if m:
+                  assert {x.strip() for x in m[1].split(',') if x.strip()}<=allowed,name
+              else:
+                  assert f"'{name}' does not depend on any axioms" in log,name
+          print('PASS 10 named standard-only declarations, including native Spectrum client')
+          PY
+      - name: Independent fresh kernel replays
+        run: |
+          set -euo pipefail
+          lake env leanchecker -v --fresh WaveLib.Seed.TransportClosure
+          lake env leanchecker -v --fresh tests.TransportClosureAudit
