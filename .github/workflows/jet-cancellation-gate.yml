@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: 0BSD
+name: Exact finite FIR cancellation jet gate
+on:
+  push:
+    branches: ['research/jet-cancellation-native-gate']
+    paths: ['.github/workflows/jet-cancellation-gate.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c15c61005111b1efa97e6dff94b249bdb25b5643
+          persist-credentials: false
+      - name: Exact source pins
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "c15c61005111b1efa97e6dff94b249bdb25b5643"
+          test "$(git hash-object WaveLib/ATC/JetCancellation.lean)" = "3b800327412bd4354f0491b5503a140f4b0d34d8"
+          test "$(git hash-object WaveLib/ATC/JetCancellationTest.lean)" = "246a8bd283e9d52e23454f087dd25348f02282d2"
+          test "$(git hash-object WaveLib/Seed/FIR.lean)" = "55ca8b8da6392a1cad4bbfe3131a600314204c21"
+          test "$(git hash-object lakefile.toml)" = "5233d15dbc9643805cde86542ecf46607089641a"
+          test "$(git hash-object lean-toolchain)" = "00f848359b1cdaf7c12cd6b7acc5b4364752e154"
+          if grep -En '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' WaveLib/ATC/JetCancellation.lean WaveLib/ATC/JetCancellationTest.lean; then exit 1; fi
+      - name: Install pinned toolchain
+        run: |
+          set -euxo pipefail
+          curl -fL --retry 4 https://releases.lean-lang.org/lean4/v4.36.0/lean-4.36.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Exact dependency cache
+        run: |
+          set -euxo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+          lake exe cache get Mathlib.Tactic Mathlib.Algebra.Polynomial.FieldDivision Mathlib.Algebra.BigOperators.Fin
+      - name: Native warning-fatal source and fixture
+        run: |
+          set -euxo pipefail
+          lake build WaveLib.ATC.JetCancellation WaveLib.ATC.JetCancellationTest
+          lake env lean -DwarningAsError=true WaveLib/ATC/JetCancellation.lean
+          lake env lean -DwarningAsError=true WaveLib/ATC/JetCancellationTest.lean
+      - name: Exact named audit using original fixture and audit-only commands
+        run: |
+          set -euxo pipefail
+          cat WaveLib/ATC/JetCancellationTest.lean >/tmp/JetCancellationAudit.lean
+          cat >>/tmp/JetCancellationAudit.lean <<'LEAN'
+          #print axioms WaveLib.ATC.JetCancellation.coefficientJet
+          #print axioms WaveLib.ATC.JetCancellation.eval_derivative_eq_jet
+          #print axioms WaveLib.ATC.JetCancellation.pow_dvd_iff_derivatives
+          #print axioms WaveLib.ATC.JetCancellation.pow_dvd_iff_coefficientJet
+          #print axioms WaveLib.ATC.JetCancellation.eq_zero_of_high_jets
+          #print axioms WaveLib.ATC.JetCancellation.zero_all_jets
+          #print axioms WaveLib.ATC.JetCancellation.tapPolynomial
+          #print axioms WaveLib.ATC.JetCancellation.tapJet
+          #print axioms WaveLib.ATC.JetCancellation.tap_derivative_eq_jet
+          #print axioms WaveLib.ATC.JetCancellation.tap_pow_dvd_iff
+          #print axioms WaveLib.ATC.JetCancellation.zeroth_jet_eq_dc
+          #print axioms WaveLib.ATC.JetCancellation.first_jet_eq_weighted
+          #print axioms WaveLib.ATC.JetCancellation.tap_first_factor_iff_dc
+          #print axioms WaveLib.ATC.JetCancellation.zero_taps_all_orders
+          #print axioms WaveLib.ATC.JetCancellation.first_difference_not_second_order
+          #print axioms WaveLib.ATC.JetCancellationTest.second_difference_exact
+          #print axioms WaveLib.ATC.JetCancellationTest.empty_tap_boundary
+          #print axioms WaveLib.ATC.JetCancellationTest.order_zero_boundary
+          #print axioms WaveLib.ATC.JetCancellationTest.rational_high_jet_boundary
+          LEAN
+          lake env lean -DwarningAsError=true /tmp/JetCancellationAudit.lean | tee /tmp/jet-audit.log
+          python3 - <<'PY'
+          import re
+          names=["WaveLib.ATC.JetCancellation.coefficientJet","WaveLib.ATC.JetCancellation.eval_derivative_eq_jet","WaveLib.ATC.JetCancellation.pow_dvd_iff_derivatives","WaveLib.ATC.JetCancellation.pow_dvd_iff_coefficientJet","WaveLib.ATC.JetCancellation.eq_zero_of_high_jets","WaveLib.ATC.JetCancellation.zero_all_jets","WaveLib.ATC.JetCancellation.tapPolynomial","WaveLib.ATC.JetCancellation.tapJet","WaveLib.ATC.JetCancellation.tap_derivative_eq_jet","WaveLib.ATC.JetCancellation.tap_pow_dvd_iff","WaveLib.ATC.JetCancellation.zeroth_jet_eq_dc","WaveLib.ATC.JetCancellation.first_jet_eq_weighted","WaveLib.ATC.JetCancellation.tap_first_factor_iff_dc","WaveLib.ATC.JetCancellation.zero_taps_all_orders","WaveLib.ATC.JetCancellation.first_difference_not_second_order","WaveLib.ATC.JetCancellationTest.second_difference_exact","WaveLib.ATC.JetCancellationTest.empty_tap_boundary","WaveLib.ATC.JetCancellationTest.order_zero_boundary","WaveLib.ATC.JetCancellationTest.rational_high_jet_boundary"]
+          log=open('/tmp/jet-audit.log').read()
+          for n in names:
+              m=re.search("'"+re.escape(n)+r"' depends on axioms:\s*\[([^\]]*)\]",log)
+              if m: assert {a.strip() for a in m[1].split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'},n
+              else: assert f"'{n}' does not depend on any axioms" in log,n
+          print('PASS',len(names),'named standard-only targets')
+          PY
+      - name: Fresh independent exact-module replay
+        run: |
+          set -euxo pipefail
+          lake env leanchecker --fresh -v WaveLib.ATC.JetCancellation
+          lake env leanchecker --fresh -v WaveLib.ATC.JetCancellationTest
+          test "$(git hash-object WaveLib/ATC/JetCancellation.lean)" = "3b800327412bd4354f0491b5503a140f4b0d34d8"
+          test "$(git hash-object WaveLib/ATC/JetCancellationTest.lean)" = "246a8bd283e9d52e23454f087dd25348f02282d2"
