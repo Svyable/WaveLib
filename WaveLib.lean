@@ -3,6 +3,7 @@ module
 
 public import WaveLib.OnePole
 public import WaveLib.Seed.Sampling
+public import WaveLib.Sampling.Detector
 public import WaveLib.Seed.Waveforms
 public import WaveLib.Seed.Metrics
 public import WaveLib.Seed.FIR

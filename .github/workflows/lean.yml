@@ -55,6 +55,7 @@ jobs:
           python3 docs/research/check-haar.py
           python3 docs/research/check-design.py
           python3 docs/research/check-compiler.py
+          bash scripts/audit-detector.sh
       - name: Audit every public seed declaration, including recovery results
         run: |
           set -euo pipefail
