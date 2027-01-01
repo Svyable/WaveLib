@@ -13,13 +13,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: c15c61005111b1efa97e6dff94b249bdb25b5643
+          ref: 7a961929d70f0dd07bc47204f26c447034ba0611
           persist-credentials: false
       - name: Exact source pins
         run: |
           set -euxo pipefail
-          test "$(git rev-parse HEAD)" = "c15c61005111b1efa97e6dff94b249bdb25b5643"
-          test "$(git hash-object WaveLib/ATC/JetCancellation.lean)" = "3b800327412bd4354f0491b5503a140f4b0d34d8"
+          test "$(git rev-parse HEAD)" = "7a961929d70f0dd07bc47204f26c447034ba0611"
+          test "$(git hash-object WaveLib/ATC/JetCancellation.lean)" = "77591f0b285bf551e2482d0406056936d2ff7f93"
           test "$(git hash-object WaveLib/ATC/JetCancellationTest.lean)" = "246a8bd283e9d52e23454f087dd25348f02282d2"
           test "$(git hash-object WaveLib/Seed/FIR.lean)" = "55ca8b8da6392a1cad4bbfe3131a600314204c21"
           test "$(git hash-object lakefile.toml)" = "5233d15dbc9643805cde86542ecf46607089641a"
@@ -84,5 +84,5 @@ jobs:
           set -euxo pipefail
           lake env leanchecker --fresh -v WaveLib.ATC.JetCancellation
           lake env leanchecker --fresh -v WaveLib.ATC.JetCancellationTest
-          test "$(git hash-object WaveLib/ATC/JetCancellation.lean)" = "3b800327412bd4354f0491b5503a140f4b0d34d8"
+          test "$(git hash-object WaveLib/ATC/JetCancellation.lean)" = "77591f0b285bf551e2482d0406056936d2ff7f93"
           test "$(git hash-object WaveLib/ATC/JetCancellationTest.lean)" = "246a8bd283e9d52e23454f087dd25348f02282d2"
