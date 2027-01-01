@@ -50,3 +50,4 @@ public import WaveLib.Seed.GraphCompiler
 public import WaveLib.Seed.DecisionCompression
 public import WaveLib.Seed.BinaryDesign
 public import WaveLib.Seed.ConflictAnchors
+public import WaveLib.Seed.RedundantDrift
