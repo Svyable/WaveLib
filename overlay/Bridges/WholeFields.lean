@@ -19,6 +19,7 @@ margin lost shrinks as the farm grows.
 * `exists_whole_plan`: a plan of whole fields, with prices that prove how little it can lose.
 * `whole_plan_near_target`: if some split plan earns `R`, whole fields earn more than
   `R` less `V` per resource.
+* `four_fields`: four fields, water and labour, and prices that settle both questions.
 
 The selection theorem is `EnergyLib.PriceCertificate`. Margins, input needs and limits are taken as
 known; weather, rotation and fields that depend on one another are left out.
@@ -104,6 +105,58 @@ theorem whole_plan_near_target [Nonempty R] (hintensity : ∀ r c, 0 ≤ intensi
     unitCost hintensity hcapacity hV hmargin
   have h := margin_le_shadowBound intensity capacity salePrice unitCost hsplit hprice
   exact ⟨activity, hwhole, by linarith⟩
+
+/-- Sale value of four fields in the worked example, in hundreds of dollars. -/
+def fieldSale : Fin 4 → ℝ := ![20, 12, 15, 9]
+
+/-- Variable cost of the four fields, in hundreds of dollars. -/
+def fieldCost : Fin 4 → ℝ := ![7, 7, 8, 5]
+
+/-- Water (thousand cubic metres) and labour (days) that each field needs. -/
+def fieldNeed : Fin 2 → Fin 4 → ℝ := ![![2, 4, 5, 4], ![9, 6, 3, 4]]
+
+/-- Water and labour available. -/
+def fieldLimit : Fin 2 → ℝ := ![12, 18]
+
+/-- **Worked example.** Splitting two fields earns `25.5`. Prices of `1 / 2` on water and on labour
+prove that no plan earns more. Planting the first three fields whole earns `25`, the most that whole
+fields can earn. -/
+theorem four_fields :
+    (WholePlan fieldNeed fieldLimit ![1, 1, 1, 0] ∧
+        contributionMargin ![1, 1, 1, 0] fieldSale fieldCost = 25) ∧
+      (SplitPlan fieldNeed fieldLimit ![1, 1 / 2, 1, 3 / 4] ∧
+        contributionMargin ![1, 1 / 2, 1, 3 / 4] fieldSale fieldCost = 51 / 2) ∧
+      (∀ activity, SplitPlan fieldNeed fieldLimit activity →
+        contributionMargin activity fieldSale fieldCost ≤ 51 / 2) ∧
+      ∀ activity, WholePlan fieldNeed fieldLimit activity →
+        contributionMargin activity fieldSale fieldCost ≤ 25 := by
+  have hbound : ∀ activity, SplitPlan fieldNeed fieldLimit activity →
+      contributionMargin activity fieldSale fieldCost ≤ 51 / 2 := fun activity h => by
+    refine (margin_le_shadowBound fieldNeed fieldLimit fieldSale fieldCost h
+      (price := fun _ => 1 / 2) fun _ => by norm_num).trans_eq ?_
+    norm_num [shadowBound, priceBound, fieldNeed, fieldLimit, fieldSale, fieldCost,
+      Fin.sum_univ_succ]
+  refine ⟨⟨⟨⟨fun c => ?_, fun r => ?_⟩, fun c => ?_⟩, ?_⟩,
+    ⟨⟨⟨fun c => ?_, fun r => ?_⟩, fun c => ?_⟩, ?_⟩, hbound, fun activity h => ?_⟩
+  · fin_cases c <;> norm_num
+  · fin_cases r <;> norm_num [remainingResource, inputRequirement, fieldNeed, fieldLimit,
+      Fin.sum_univ_succ]
+  · fin_cases c <;> norm_num
+  · norm_num [contributionMargin, fieldSale, fieldCost, Fin.sum_univ_succ]
+  · fin_cases c <;> norm_num
+  · fin_cases r <;> norm_num [remainingResource, inputRequirement, fieldNeed, fieldLimit,
+      Fin.sum_univ_succ]
+  · fin_cases c <;> norm_num
+  · norm_num [contributionMargin, fieldSale, fieldCost, Fin.sum_univ_succ]
+  · have hb := hbound activity h.splitPlan
+    have hsum : contributionMargin activity fieldSale fieldCost
+        = 13 * activity 0 + 5 * activity 1 + 7 * activity 2 + 4 * activity 3 := by
+      rw [contributionMargin, Fin.sum_univ_four]
+      norm_num [fieldSale, fieldCost]
+    rw [hsum] at hb ⊢
+    rcases h.2 0 with h0 | h0 <;> rcases h.2 1 with h1 | h1 <;>
+      rcases h.2 2 with h2 | h2 <;> rcases h.2 3 with h3 | h3 <;>
+      rw [h0, h1, h2, h3] at hb ⊢ <;> linarith
 
 end
 
