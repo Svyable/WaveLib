@@ -1,0 +1,43 @@
+name: Fleet trial
+on:
+  push:
+    branches: [scratch/mathfinlib-convex-decay]
+    paths: [fleet/**, .github/workflows/fleet.yml]
+permissions:
+  contents: read
+concurrency:
+  group: scratch-fleet
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, path: ci}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {repository: Svyable/CancerLib, ref: c597ac4bdcd3571aa11a8af407846fb403346dfe, persist-credentials: false, path: lib}
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            lib/mathlib/.lake
+            ~/.elan
+          key: cancerlib-mathlib-4.36.0
+      - name: Toolchain and Mathlib cache
+        run: |
+          [ -x "$HOME/.elan/bin/lake" ] || curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          cd lib/mathlib
+          [ '${{ steps.cache.outputs.cache-hit }}' = true ] || for i in 1 2 3; do lake exe cache get && break; sleep 20; done
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {repository: Svyable/EnergyLib, ref: 4b651a507b5b992be491202cd303475025bd1dc2, persist-credentials: false, path: el}
+      - name: Compile
+        run: |
+          mkdir -p lib/mathlib/CancerLib/Trials; cp ci/trials/*.lean lib/mathlib/CancerLib/Trials/
+          cd lib/mathlib
+          echo "== donor"; time lake build CancerLib.Trials.TwoStageDesigns 2>&1 | grep -v '^✔\|Replayed' | tail -5
+          L=$PWD/.lake/build/lib/lean; mkdir -p $L/EnergyLib/Foundations
+          lake env lean -R ../../el -DautoImplicit=false -o $L/EnergyLib/Foundations/Reliability.olean ../../el/EnergyLib/Foundations/Reliability.lean
+          echo "== fleet"; time lake env lean -R ../../ci/fleet -DautoImplicit=false -DwarningAsError=true ../../ci/fleet/FleetOutage.lean
