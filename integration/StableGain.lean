@@ -165,15 +165,16 @@ theorem joint_witness (hl : t l = 0) (hr : t r = 1) (hg : 0 < gap t x l r m)
   let p := fun i => if good s i then trace t x l r m (a i) else trace t x l r m (d - a i)
   let q := fun i => if good b i then trace t x l r m (d - a i) else p i
   refine ⟨p, q, ⟨s, fun i hi => ?_⟩, ⟨b, fun i hi => ?_⟩, ?_⟩
-  · simp only [p, if_pos hi]
+  · simp only [p, ite_eq_left hi]
     exact trace_fits hmax le_rfl (by rw [sub_zero, abs_of_nonneg (ha i)]; exact ha' i)
-  · simp only [q, if_pos hi]
+  · simp only [q, ite_eq_left hi]
     exact trace_fits hmax hd (abs_le.mpr
       ⟨by linarith only [ha' i], by linarith only [ha i, hu i]⟩)
   · unfold cost charge
     refine sum_congr rfl fun i _ => ?_
     by_cases hs : good s i <;> by_cases hb : good b i <;>
       simp [both, q, p, hs, hb, trace_score hl hr hg]
+    left
     rcases le_total (d / 2) (u i) with h | h
     · rw [show a i = d / 2 from min_eq_left h, max_eq_left (by linarith : d - 2 * u i ≤ 0),
         show d - d / 2 - d / 2 = 0 by ring, abs_zero]
