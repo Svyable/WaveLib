@@ -1,0 +1,40 @@
+name: Compile nonconvex
+on:
+  push:
+    branches: [scratch/mathfinlib-convex-decay]
+    paths: [nc/**, .github/workflows/nonconvex.yml]
+permissions:
+  contents: read
+concurrency:
+  group: scratch-nonconvex
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, path: ci}
+      - id: ref
+        run: |
+          echo "sha=$(cat ci/nc/REF)" >> "$GITHUB_OUTPUT"
+          echo "repo=$(cat ci/REPO)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: ${{ steps.ref.outputs.repo }}
+          ref: ${{ steps.ref.outputs.sha }}
+          persist-credentials: false
+          path: lib
+      - name: Toolchain and Mathlib cache
+        run: |
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          cp -r ci/nc/overlay/. lib/
+          cd lib
+          for i in 1 2 3; do lake exe cache get && break; sleep 20; done
+      - name: Build
+        run: |
+          cd lib
+          lake build $(cat ../ci/nc/FILES) 2>&1 | tee ../build.log | tail -400
+          ! grep -E "^(warning|error):" ../build.log | grep -E 'NearExp|Oscill|Nonconvex'
