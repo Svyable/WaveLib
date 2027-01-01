@@ -79,6 +79,8 @@ jobs:
           lake exe blueprint_export MathFinLib.Blueprint | sed "s#$GITHUB_WORKSPACE/#/home/runner/work/mathfinlib/mathfinlib/#g" > blueprint_nodes.new.json
           wc -c blueprint_nodes.new.json
           cmp blueprint_nodes.new.json docs/blueprint_nodes.json || true
+          sha256sum blueprint_nodes.new.json
+          echo BEGIN-NODES; cmp -s blueprint_nodes.new.json docs/blueprint_nodes.json || gzip -9nc blueprint_nodes.new.json | base64 -w 4000; echo END-NODES
       - name: Lint
         if: always()
         run: lake lint
@@ -95,6 +97,7 @@ jobs:
       - name: Index, downstream, ratchet
         if: always()
         run: |
+          export MATHFINLIB_INDEX_REVISION="$(git rev-parse HEAD)"
           lake env bash -euc '
             index=.lake/build/bin/mathfinlib_index
             "$index" decl-index.json 4
@@ -116,6 +119,13 @@ jobs:
           cat fragment-build.json | head -c 60000
           python3 -m tools.verify.ledger merge-fragments --strict --scope stale fragment-build.json
           python3 -m tools.verify.ledger status --strict
+      - name: Compiled test clients
+        if: always()
+        run: |
+          export MATHFINLIB_TEST_INDEX_COMMAND="$PWD/.lake/build/bin/mathfinlib_index"
+          export MATHFINLIB_TEST_PROOF_INTEGRITY_COMMAND="$PWD/.lake/build/bin/mathfinlib_proof_integrity"
+          lake env python3 -m pytest -q -m compiled --strict-skips tests/test_downstream_compiled.py \
+            tests/test_proof_integrity.py tests/test_public_api.py tests/test_ledger*.py | tail -15
       - uses: actions/upload-artifact@v4
         if: always()
         with:
