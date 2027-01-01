@@ -26,9 +26,9 @@ assumed known. The times found there are close together and not equally spaced.
 
 If moreover `R` has a continuous derivative that is negative after lag zero, the times need not be
 chosen: over a window of length `T`, every sampling rate that is high enough makes the only best
-unit-gain FIR average have a negative tap (`exists_forall_ge_best_filter_neg`). So a smoothing
-filter restricted to nonnegative taps is then never the best one. Only the sign of a tap is proved,
-not its size, and the theorem gives no bound for the rate.
+unit-gain FIR average have a negative tap, and a rate of the order of `R 0 + σ2` is high enough
+(`exists_rate_best_filter_neg`). So a smoothing filter restricted to nonnegative taps is then never
+the best one. Only the sign of a tap is proved, not its size, and the constant is not computed.
 -/
 @[expose] public noncomputable section
 namespace WaveLib.SmoothNoise
@@ -121,20 +121,20 @@ theorem exists_times_best_average_neg {R : ℝ → ℝ} (hR : MathFinLib.FlatDec
 
 /-- **Sampling smooth noise fast enough makes the best FIR average subtract a reading.** Let the
 noise correlation `R` be strictly positive definite and nonnegative on `[0, T]`, with a continuous
-derivative `R'` that is zero at lag zero and negative on `(0, T]`. For every variance `σ2 ≥ 0` of
-the independent reading error there is an `N₀` such that for every `N ≥ N₀`, with readings at the
-times `k T / N`, `k = 0, …, N`, one unit-gain tap vector `y` has a negative entry, hence budget above
-one, and is the only unit-gain average of least mean squared error, for every noise with this
-covariance and every level `c`. -/
-theorem exists_forall_ge_best_filter_neg {R R' : ℝ → ℝ} {T : ℝ}
+derivative `R'` that is zero at lag zero and negative on `(0, T]`. There is a `κ > 0` such that, for
+every variance `σ2 ≥ 0` of the independent reading error and every `N ≥ (R 0 + σ2) / κ`, with
+readings at the times `k T / N`, `k = 0, …, N`, one unit-gain tap vector `y` has a negative entry,
+hence budget above one, and is the only unit-gain average of least mean squared error, for every
+noise with this covariance and every level `c`. So the number of readings where this starts grows at most linearly
+in the error variance. -/
+theorem exists_rate_best_filter_neg {R R' : ℝ → ℝ} {T : ℝ}
     (hR : MathFinLib.FlatDecay.PosDefKernel R) (hT : 0 < T)
     (h0 : ∀ s ∈ Set.Icc 0 T, 0 ≤ R s)
     (hd : ∀ s ∈ Set.Icc 0 T, HasDerivWithinAt R (R' s) (Set.Icc 0 T) s)
     (hR' : ContinuousOn R' (Set.Icc 0 T)) (hflat : R' 0 = 0)
-    (hneg : ∀ s ∈ Set.Ioc 0 T, R' s < 0)
-    {σ2 : ℝ} (hσ : 0 ≤ σ2) :
-    ∃ N₀ : ℕ, ∀ N ≥ N₀, ∃ y : Fin (N + 1) → ℝ, (∃ i, y i < 0) ∧
-      tapDCGain y = 1 ∧ 1 < tapBudget y ∧
+    (hneg : ∀ s ∈ Set.Ioc 0 T, R' s < 0) :
+    ∃ κ, 0 < κ ∧ ∀ (σ2 : ℝ) (N : ℕ), 0 ≤ σ2 → 0 < N → (R 0 + σ2) / κ ≤ N →
+      ∃ y : Fin (N + 1) → ℝ, (∃ i, y i < 0) ∧ tapDCGain y = 1 ∧ 1 < tapBudget y ∧
       ∀ (Ω : Type*) [MeasurableSpace Ω] (μ : Measure Ω) (w : Fin (N + 1) → Ω → ℝ),
         (∀ i, MemLp (w i) 2 μ) →
         (∀ i j, ∫ ω, w i ω * w j ω ∂μ =
@@ -142,11 +142,22 @@ theorem exists_forall_ge_best_filter_neg {R R' : ℝ → ℝ} {T : ℝ}
         ∀ (c : ℝ) (h : Fin (N + 1) → ℝ), (tapDCGain h = 1 ∧
           IsMinOn (fun z : Fin (N + 1) → ℝ ↦ ∫ ω, (∑ i, z i * (c + w i ω) - c) ^ 2 ∂μ)
             {z | tapDCGain z = 1} h) ↔ h = y := by
-  obtain ⟨δ, hδ, H⟩ := MathFinLib.FlatDecay.exists_mesh_forall_neg_weight_isMinOn_iff
-    hR hT h0 hd hR' hflat hneg hσ
-  obtain ⟨N₀, hN₀⟩ := MathFinLib.FlatDecay.exists_forall_ge_equidistant hT hδ
-  refine ⟨N₀, fun N hN ↦ ?_⟩
-  obtain ⟨y, ⟨i, hi⟩, h1, hmin⟩ := H _ _ (hN₀ N hN).1 (hN₀ N hN).2.1 (hN₀ N hN).2.2
+  obtain ⟨κ, hκ, H⟩ := MathFinLib.FlatDecay.exists_rate_forall_neg_weight_isMinOn_iff
+    hR hT h0 hd hR' hflat hneg
+  have hR0 : 0 < R 0 := by
+    have h1 := hR 1 (fun _ ↦ 0) (Function.injective_of_subsingleton _) 1 one_ne_zero
+    simpa using h1
+  refine ⟨κ / T, by positivity, fun σ2 N hσ hN hle ↦ ?_⟩
+  have hN0 : (0 : ℝ) < N := Nat.cast_pos.2 hN
+  obtain ⟨ht, htm, hnet⟩ := MathFinLib.FlatDecay.equidistant_net hT hN
+  have hmesh : T / N ≤ κ / (R 0 + σ2) := by
+    rw [div_le_div_iff₀ hN0 (by positivity)]
+    have h1 := (div_le_iff₀ (by positivity)).1 hle
+    have h2 := mul_le_mul_of_nonneg_left h1 hT.le
+    have h3 : T * (N * (κ / T)) = κ * N := by field_simp
+    linarith
+  obtain ⟨y, ⟨i, hi⟩, h1, hmin⟩ := H σ2 hσ _ _ ht htm
+    fun s hs ↦ (hnet s hs).imp fun _ h ↦ h.trans hmesh
   exact ⟨y, ⟨i, hi⟩, h1, one_lt_tapBudget h1 hi,
     fun Ω _ μ w hw hc c h ↦ isMinOn_mean_sq_iff hmin hw hc c h⟩
 
