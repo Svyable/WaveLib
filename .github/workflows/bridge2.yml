@@ -1,0 +1,38 @@
+name: Bridge trial
+on:
+  push:
+    branches: [scratch/mathfinlib-convex-decay]
+    paths: [Bridge2.lean, .github/workflows/bridge2.yml]
+permissions:
+  contents: read
+concurrency:
+  group: scratch-bridge2
+  cancel-in-progress: true
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: {OUT: .lake/build/lib/lean}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, path: ci}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {repository: Svyable/WaveLib, ref: 7e523fcc32e0611240b0b4254a35632048f48127, persist-credentials: false, path: wl}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {repository: Svyable/mathfinlib, ref: 0ef759c6a76d3834e63a58325be62cf27251284f, persist-credentials: false, path: mfl}
+      - run: |
+          set -euxo pipefail
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          cd wl
+          lake update
+          lake exe cache get
+          lake build +WaveLib.Seed.FIR
+          D=MathFinLib/Probability/Analysis
+          mkdir -p $D integration "$OUT/$D" "$OUT/integration"
+          cp ../mfl/MathFinLib/Init.lean MathFinLib/; cp ../mfl/$D/ConvexDecayKernel.lean ../ci/overlay/$D/FlatDecay*.lean $D/
+          cp ../ci/Bridge2.lean integration/SmoothNoise.lean
+          for f in MathFinLib/Init $D/ConvexDecayKernel $D/FlatDecayKernel $D/FlatDecayFineGrid integration/SmoothNoise; do
+            echo "== $f"
+            lake env lean -DautoImplicit=false -DwarningAsError=true -o "$OUT/$f.olean" $f.lean
+          done
