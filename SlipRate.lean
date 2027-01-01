@@ -238,7 +238,6 @@ theorem RecoversWithin.mul_sub_le {D : (ℕ → AddCircle P) → ℝ} (h : Recov
     exact (norm_coe_sub_coe_le _ _).trans
       (abs_le.mpr ⟨by linarith [hnear k], by linarith [hnear k]⟩)
   have := h.sub_le hx hx' hy hy'
-  simp only at this
   linarith
 
 /-- The difference of two signals with the same readings stays near the multiples of the period. -/
@@ -335,7 +334,6 @@ theorem bestError_mem_Icc (hP : 0 < P) (hS : 0 ≤ S) (hε : 0 ≤ ε)
       rw [CircleDeg1Lift.translationNumber_pow, translationNumber_slipMap hw hq'] at h₂
       have h₃ : (x n - x' n) / P - (x 0 - x' 0) / P
           ≤ n * (⌊q * (2 * S / P)⌋ / q : ℝ) + 1 := by
-        simp only at h₁
         linarith
       rw [← sub_div, div_le_iff₀ hP] at h₃
       have h₄ : 2 * (n * (P * ⌊q * (2 * S / P)⌋ / (2 * q) : ℝ) + P / 2)
@@ -344,7 +342,6 @@ theorem bestError_mem_Icc (hP : 0 < P) (hS : 0 ≤ S) (hε : 0 ≤ ε)
       linarith
     · have h₁ : |x (k + 1) - x k| ≤ S := hx k
       have h₂ : |x' (k + 1) - x' k| ≤ S := hx' k
-      simp only
       rw [← add_div]
       exact (div_le_div_iff_of_pos_right hP).mpr
         (by linarith [(abs_le.mp h₁).2, (abs_le.mp h₂).1])
