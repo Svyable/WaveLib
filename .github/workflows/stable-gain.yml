@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: 0BSD
+name: Stable gain
+on:
+  pull_request:
+    paths: ['integration/StableGain.lean', 'WaveLib/**', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/stable-gain.yml']
+  push:
+    branches: [main]
+    paths: ['integration/StableGain.lean', 'WaveLib/**', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/stable-gain.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MEL: 31a91fc29c959a0a59e892f3e6045fa899cb3ecb
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Svyable/matheconlib
+          ref: ${{ env.MEL }}
+          persist-credentials: false
+          path: vendor/mel
+          sparse-checkout: |
+            MathEconLib/Econometrics/Identification.lean
+            MathEconLib/Econometrics/Identification/DirectedEstimator.lean
+            MathEconLib/Econometrics/Identification/ContaminatedAdjustment.lean
+            lean-toolchain
+          sparse-checkout-cone-mode: false
+      - name: Verify the exact WaveLib and MathEconLib inputs
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$(git -C vendor/mel rev-parse HEAD)" = "$MEL"
+          test "$(git hash-object vendor/mel/MathEconLib/Econometrics/Identification.lean)" = "a2684c8badb39067f368398e1dba7fa4fecdf9e4"
+          test "$(git hash-object vendor/mel/MathEconLib/Econometrics/Identification/DirectedEstimator.lean)" = "92e4663d64eb409af688a84bc1b51439e38d531a"
+          test "$(git hash-object vendor/mel/MathEconLib/Econometrics/Identification/ContaminatedAdjustment.lean)" = "c03087245552ef68065e59a2b2dbeeee4bdbd10d"
+          cmp lean-toolchain vendor/mel/lean-toolchain
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile the native measurement and identification modules, then the bridge
+        run: |
+          set -euxo pipefail
+          lake update
+          lake exe cache get
+          lake build +WaveLib.Seed.DriftRecovery
+          mkdir -p MathEconLib/Econometrics/Identification .lake/build/lib/lean/{MathEconLib/Econometrics/Identification,integration}
+          for src in MathEconLib/Econometrics/Identification.lean \
+            MathEconLib/Econometrics/Identification/DirectedEstimator.lean \
+            MathEconLib/Econometrics/Identification/ContaminatedAdjustment.lean; do
+            cp "vendor/mel/$src" "$src"
+            lake env lean -DautoImplicit=false -o ".lake/build/lib/lean/${src%.lean}.olean" "$src"
+          done
+          lake env lean -DautoImplicit=false -DwarningAsError=true -o .lake/build/lib/lean/integration/StableGain.olean integration/StableGain.lean
+      - name: Check every adapter declaration and replay all imports from scratch
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re, subprocess
+          src = open("integration/StableGain.lean").read()
+          assert not re.search(r"\b(sorry|admit|native_decide|axiom)\b", src)
+          names = ["WaveLib.StableGain."+x for x in re.findall(r"^(?:theorem|def|lemma) (\w+)",src,re.M)]
+          assert len(names) == len(set(names)) == 13
+          names += ["MathEconLib.Identification.exists_contaminated_estimator_iff",
+                    "WaveLib.Metrics.Drift.recover_guarantees"]
+          with open("/tmp/BridgeAudit.lean","w") as f:
+              print("import integration.StableGain",file=f)
+              for name in names:
+                  print("#print axioms",name,file=f)
+          log = subprocess.check_output(["lake","env","lean","-DwarningAsError=true","/tmp/BridgeAudit.lean"],text=True)
+          print(log)
+          rows = re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)", log)
+          assert {n for n,a in rows} == set(names)
+          for n,a in rows:
+              assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
+          PY
+          lake env leanchecker --verbose integration.StableGain
+          lake env leanchecker --verbose --fresh integration.StableGain
