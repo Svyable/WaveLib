@@ -134,13 +134,12 @@ theorem isMinOn_gameCost_iff (ht : StrictMono t) (hn : 0 < n) (hΓ : (propagator
     have hv2 : ∑ i, v i = V := by
       simp only [hv, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, sum_sub_distrib, ← mul_sum]
       rw [div_mul_cancel₀ _ hS.ne', add_sub_cancel_right]
-    refine ⟨_, ?_⟩
-    swap
-    · rwa [show y = v from ?_]
+    have hyv : y = v := by
       by_contra hne
       have h1 := hpos _ (sub_ne_zero.2 hne)
       have h2 := isMinOn_iff.1 hmin v hv2
       linarith [hgap hv1 (hy.trans hv2.symm)]
+    exact ⟨_, by rw [hyv]; exact hv1⟩
   · rintro ⟨ν, hν⟩
     refine isMinOn_iff.2 fun u hu ↦ ?_
     have h1 : 0 ≤ (u - y) ⬝ᵥ (impactGameMatrix G θ 1 t *ᵥ (u - y)) := by

@@ -39,9 +39,9 @@ example is not one.
 
 ## What is not proved
 
-That the fractions describe the Nash equilibrium of the game is taken from Schied and Zhang. The
-question is not settled in general: no condition on the kernel is given that is both necessary and
-sufficient. For `1 < c < 2` and for risk-averse traders the second kernel is not treated.
+The question is not settled in general: no condition on the kernel is given that is both necessary
+and sufficient. For `1 < c < 2` and for risk-averse traders the second kernel is not treated. That
+the fractions are the orders of the Nash equilibrium is proved in `MarketImpactGame`.
 
 ## References
 
