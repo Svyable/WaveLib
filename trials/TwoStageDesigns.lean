@@ -39,66 +39,100 @@ theorem cast_equalTwo (f : ℕ → ℕ → ℕ) (n₁ n₂ : ℕ) {w₁ u₁ w�
   rw [equalTwo, cast_evalBlock hw₁ hu₁, ← runMean_mul_left x₁ (t₂ ^ n₂)]
   simp only [cast_evalBlock hw₂ hu₂]
 
-/-- If the finite check passes at the value for equal chances, then no unequal chances with stage
-averages of at most `a / d` do worse than everyone having chance `a / d`. -/
-theorem meanScore_le_equal {b : ι → Bool} {f : ℕ → ℕ → ℕ} {n₁ n₂ a d : ℕ}
-    (hf : ∀ i i' j j', i ≤ i' → j ≤ j' → f i j ≤ f i' j') (hd : 0 < d) (had : a ≤ d)
-    (h : worstTwo f n₁ n₂ (n₁ * a) (n₂ * a) d (equalTwo f n₁ n₂ (d - a) a (d - a) a)
-      (d ^ (n₁ + n₂)) = true)
-    (hn₁ : #{i | b i = false} = n₁) (hn₂ : #{i | b i = true} = n₂) {p : ι → ℝ}
-    (hp : ∀ i, p i ∈ Set.Icc 0 1) (h₁ : ∑ i with b i = false, p i ≤ n₁ * (a / d))
-    (h₂ : ∑ i with b i = true, p i ≤ n₂ * (a / d)) :
-    meanScore p (stageScore b f) ≤ meanScore (fun _ ↦ (a / d : ℝ)) (stageScore b f) := by
+/-- **When equal chances are the worst case.** If the finite check passes at the value for equal
+chances, then no unequal chances with block averages of at most `a₁ / d` and `a₂ / d` do worse than
+giving everyone in the block that chance. -/
+theorem meanScore_le_equal {b : ι → Bool} {f : ℕ → ℕ → ℕ} {n₁ n₂ a₁ a₂ d : ℕ}
+    (hf : ∀ i i' j j', i ≤ i' → j ≤ j' → f i j ≤ f i' j') (hd : 0 < d) (had₁ : a₁ ≤ d)
+    (had₂ : a₂ ≤ d)
+    (h : worstTwo f n₁ n₂ (n₁ * a₁) (n₂ * a₂) d (equalTwo f n₁ n₂ (d - a₁) a₁ (d - a₂) a₂)
+      (d ^ n₁ * d ^ n₂) = true)
+    (hn₁ : #{i | b i = false} = n₁) (hn₂ : #{i | b i = true} = n₂) {p q : ι → ℝ}
+    (hq₁ : ∀ i, b i = false → q i = a₁ / d) (hq₂ : ∀ i, b i = true → q i = a₂ / d)
+    (hp : ∀ i, p i ∈ Set.Icc 0 1) (h₁ : ∑ i with b i = false, p i ≤ n₁ * (a₁ / d))
+    (h₂ : ∑ i with b i = true, p i ≤ n₂ * (a₂ / d)) :
+    meanScore p (stageScore b f) ≤ meanScore q (stageScore b f) := by
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
-  refine (meanScore_le_of_worstTwo_of_le hf hd (Nat.pow_pos hd) h hn₁ hn₂
-    (Nat.mul_le_mul_left _ had) (Nat.mul_le_mul_left _ had) hp (h₁.trans_eq ?_)
+  refine (meanScore_le_of_worstTwo_of_le hf hd (Nat.mul_pos (Nat.pow_pos hd) (Nat.pow_pos hd)) h
+    hn₁ hn₂ (Nat.mul_le_mul_left _ had₁) (Nat.mul_le_mul_left _ had₂) hp (h₁.trans_eq ?_)
     (h₂.trans_eq ?_)).trans_eq ?_
   · push_cast; ring
   · push_cast; ring
-  · have hu : (a : ℝ) = d * (a / d) := by field_simp
-    have hw : ((d - a : ℕ) : ℝ) = d * (1 - a / d) := by
-      rw [Nat.cast_sub had]
+  · have hu (a : ℕ) : (a : ℝ) = d * (a / d) := by field_simp
+    have hw {a : ℕ} (ha : a ≤ d) : ((d - a : ℕ) : ℝ) = d * (1 - a / d) := by
+      rw [Nat.cast_sub ha]
       field_simp
-    rw [meanScore_stageScore_const f (x := a / d) (y := a / d) (fun _ _ ↦ rfl) fun _ _ ↦ rfl,
-      cast_equalTwo f n₁ n₂ hw hu hw hu, hn₁, hn₂, Nat.cast_pow, pow_add, ← mul_assoc]
+    rw [meanScore_stageScore_const f hq₁ hq₂, cast_equalTwo f n₁ n₂ (hw had₁) (hu a₁) (hw had₂)
+      (hu a₂), hn₁, hn₂, Nat.cast_mul, Nat.cast_pow, Nat.cast_pow, ← mul_assoc]
     exact mul_div_cancel_left₀ _ (by positivity)
+
+/-- Reading a strict upper bound off a weighted value. -/
+theorem lt_div_of_weight {E K₁ K₂ R v c : ℝ} (h₁ : 0 < K₁) (h₂ : 0 < K₂) (hc : 0 < c)
+    (h : E = K₁ * (K₂ * R)) (h' : E * c < v * (K₁ * K₂)) : R < v / c := by
+  rw [lt_div_iff₀ hc]
+  refine lt_of_mul_lt_mul_left ?_ (mul_pos h₁ h₂).le
+  rw [h] at h'
+  linarith
+
+/-- Reading a strict lower bound off a weighted value. -/
+theorem div_lt_of_weight {E K₁ K₂ R v c : ℝ} (h₁ : 0 < K₁) (h₂ : 0 < K₂) (hc : 0 < c)
+    (h : E = K₁ * (K₂ * R)) (h' : v * (K₁ * K₂) < E * c) : v / c < R := by
+  rw [div_lt_iff₀ hc]
+  refine lt_of_mul_lt_mul_left ?_ (mul_pos h₁ h₂).le
+  rw [h] at h'
+  linarith
 
 section Designs
 
 variable {b : ι → Bool} {p : ι → ℝ}
 
 set_option maxRecDepth 100000 in
+private theorem check_9_17 : worstTwo (callsActive 0 2) 9 8 (9 * 1) (8 * 1) 20
+    (equalTwo (callsActive 0 2) 9 8 (20 - 1) 1 (20 - 1) 1) (20 ^ 9 * 20 ^ 8) = true := by
+  decide +kernel
+
 /-- Design `0/9 2/17` at `p₀ = 1/20`. -/
 theorem meanScore_le_equal_9_17 (hn₁ : #{i | b i = false} = 9) (hn₂ : #{i | b i = true} = 8)
     (hp : ∀ i, p i ∈ Set.Icc 0 1) (h₁ : ∑ i with b i = false, p i ≤ 9 * (1 / 20))
     (h₂ : ∑ i with b i = true, p i ≤ 8 * (1 / 20)) :
     meanScore p (stageScore b (callsActive 0 2)) ≤
       meanScore (fun _ ↦ (1 / 20 : ℝ)) (stageScore b (callsActive 0 2)) := by
-  have := meanScore_le_equal (a := 1) (d := 20) (callsActive_mono 0 2) (by norm_num) (by norm_num)
-    (by decide +kernel) hn₁ hn₂ hp (by exact_mod_cast h₁) (by exact_mod_cast h₂)
-  exact_mod_cast this
+  have := meanScore_le_equal (a₁ := 1) (a₂ := 1) (d := 20) (q := fun _ ↦ 1 / 20)
+    (callsActive_mono 0 2) (by norm_num) (by norm_num) (by norm_num) check_9_17 hn₁ hn₂
+    (by simp) (by simp) hp (by push_cast; exact h₁) (by push_cast; exact h₂)
+  exact this
 
 set_option maxRecDepth 100000 in
+private theorem check_10_29 : worstTwo (callsActive 1 5) 10 19 (10 * 1) (19 * 1) 10
+    (equalTwo (callsActive 1 5) 10 19 (10 - 1) 1 (10 - 1) 1) (10 ^ 10 * 10 ^ 19) = true := by
+  decide +kernel
+
 /-- Design `1/10 5/29` at `p₀ = 1/10`. -/
 theorem meanScore_le_equal_10_29 (hn₁ : #{i | b i = false} = 10) (hn₂ : #{i | b i = true} = 19)
     (hp : ∀ i, p i ∈ Set.Icc 0 1) (h₁ : ∑ i with b i = false, p i ≤ 10 * (1 / 10))
     (h₂ : ∑ i with b i = true, p i ≤ 19 * (1 / 10)) :
     meanScore p (stageScore b (callsActive 1 5)) ≤
       meanScore (fun _ ↦ (1 / 10 : ℝ)) (stageScore b (callsActive 1 5)) := by
-  have := meanScore_le_equal (a := 1) (d := 10) (callsActive_mono 1 5) (by norm_num) (by norm_num)
-    (by decide +kernel) hn₁ hn₂ hp (by exact_mod_cast h₁) (by exact_mod_cast h₂)
-  exact_mod_cast this
+  have := meanScore_le_equal (a₁ := 1) (a₂ := 1) (d := 10) (q := fun _ ↦ 1 / 10)
+    (callsActive_mono 1 5) (by norm_num) (by norm_num) (by norm_num) check_10_29 hn₁ hn₂
+    (by simp) (by simp) hp (by push_cast; exact h₁) (by push_cast; exact h₂)
+  exact this
 
 set_option maxRecDepth 100000 in
+private theorem check_13_43 : worstTwo (callsActive 3 12) 13 30 (13 * 1) (30 * 1) 5
+    (equalTwo (callsActive 3 12) 13 30 (5 - 1) 1 (5 - 1) 1) (5 ^ 13 * 5 ^ 30) = true := by
+  decide +kernel
+
 /-- Design `3/13 12/43` at `p₀ = 1/5`. -/
 theorem meanScore_le_equal_13_43 (hn₁ : #{i | b i = false} = 13) (hn₂ : #{i | b i = true} = 30)
     (hp : ∀ i, p i ∈ Set.Icc 0 1) (h₁ : ∑ i with b i = false, p i ≤ 13 * (1 / 5))
     (h₂ : ∑ i with b i = true, p i ≤ 30 * (1 / 5)) :
     meanScore p (stageScore b (callsActive 3 12)) ≤
       meanScore (fun _ ↦ (1 / 5 : ℝ)) (stageScore b (callsActive 3 12)) := by
-  have := meanScore_le_equal (a := 1) (d := 5) (callsActive_mono 3 12) (by norm_num) (by norm_num)
-    (by decide +kernel) hn₁ hn₂ hp (by exact_mod_cast h₁) (by exact_mod_cast h₂)
-  exact_mod_cast this
+  have := meanScore_le_equal (a₁ := 1) (a₂ := 1) (d := 5) (q := fun _ ↦ 1 / 5)
+    (callsActive_mono 3 12) (by norm_num) (by norm_num) (by norm_num) check_13_43 hn₁ hn₂
+    (by simp) (by simp) hp (by push_cast; exact h₁) (by push_cast; exact h₂)
+  exact this
 
 /-- Under equal chances `1/5` the design `3/13 12/43` keeps its 5% level. -/
 theorem meanScore_equal_lt_13_43 (hn₁ : #{i | b i = false} = 13)
@@ -109,13 +143,10 @@ theorem meanScore_equal_lt_13_43 (hn₁ : #{i | b i = false} = 13)
     (by norm_num)
   have h2 : equalTwo (callsActive 3 12) 13 30 4 1 4 1 * 20 < 5 ^ 13 * 5 ^ 30 := by decide +kernel
   generalize equalTwo (callsActive 3 12) 13 30 4 1 4 1 = E at h1 h2
-  have h3 : (E : ℝ) * 20 < 5 ^ 13 * 5 ^ 30 := by exact_mod_cast h2
+  have h3 : (E : ℝ) * 20 < 1 * (5 ^ 13 * 5 ^ 30) := by rw [one_mul]; exact_mod_cast h2
   rw [meanScore_stageScore_const _ (x := 1 / 5) (y := 1 / 5) (fun _ _ ↦ rfl) fun _ _ ↦ rfl, hn₁,
     hn₂]
-  rw [h1] at h3
-  have h4 : (0 : ℝ) < 5 ^ 13 * 5 ^ 30 := by positivity
-  refine lt_of_mul_lt_mul_left ?_ h4.le
-  linarith
+  exact lt_div_of_weight (by positivity) (by positivity) (by norm_num) h1 h3
 
 /-- For independent patients the design `3/13 12/43` calls a drug active with probability below
 5%, however the response chances differ between patients, as long as their average within each
@@ -130,22 +161,17 @@ theorem measureReal_callsActive_lt {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
   classical
   have h := measureReal_successes hA hind fun s : Finset ι ↦
     3 < tally b s false ∧ 12 < tally b s false + tally b s true
-  have h' : meanScore (fun i ↦ μ.real (A i)) (stageScore b (callsActive 3 12)) =
-      μ.real {ω | 3 < tally b {i | ω ∈ A i} false ∧
-        12 < tally b {i | ω ∈ A i} false + tally b {i | ω ∈ A i} true} := by
-    rw [h]
-    congr 1
+  refine lt_of_eq_of_lt (Eq.trans ?_ (h.trans ?_)) ((meanScore_le_equal_13_43 hn₁ hn₂
+    (fun i ↦ ⟨measureReal_nonneg, measureReal_le_one⟩) h₁ h₂).trans_lt
+      (meanScore_equal_lt_13_43 hn₁ hn₂))
+  · congr 1
+    ext ω
+    simp only [tally, Set.mem_ofPred_eq, filter_filter]
+    convert Iff.rfl
+  · congr 1
     ext s
     simp only [stageScore, callsActive]
     split_ifs <;> simp
-  refine lt_of_eq_of_lt ?_ ((meanScore_le_equal_13_43 hn₁ hn₂
-    (fun i ↦ ⟨measureReal_nonneg, measureReal_le_one⟩) h₁ h₂).trans_lt
-      (meanScore_equal_lt_13_43 hn₁ hn₂))
-  rw [h']
-  congr 1
-  ext ω
-  simp only [tally, Set.mem_ofPred_eq, filter_filter]
-  convert Iff.rfl
 
 end Designs
 
@@ -175,10 +201,7 @@ theorem exists_drift_above : ∃ p : Fin 43 → ℝ, (∀ i, p i ∈ Set.Icc 0 1
     change _ < meanScore _ (stageScore b _)
     rw [meanScore_stageScore_const _ (x := 3 / 10) (y := 47 / 300) (fun i hi ↦ by simp [hi])
       fun i hi ↦ by simp [hi], hn₁, hn₂]
-    rw [h1] at h3
-    have h4 : (0 : ℝ) < 10 ^ 13 * 300 ^ 30 := by positivity
-    refine lt_of_mul_lt_mul_left ?_ h4.le
-    linarith
+    exact div_lt_of_weight (by positivity) (by positivity) (by norm_num) h1 h3
 
 /-! ### Random order restores it -/
 

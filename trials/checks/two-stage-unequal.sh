@@ -44,7 +44,7 @@ for module in ("UnequalChances", "TwoStageWorstCase", "TwoStageDesigns"):
     src = pathlib.Path(f"CancerLib/Trials/{module}.lean").read_text()
     assert not re.search(r"\b(sorry|admit|native_decide|unsafe|implemented_by|axiom)\b", src)
     names += re.findall(r"^(?:@\[simp\] )?(?:noncomputable )?(?:theorem|def) ([\w.]+)", src, re.M)
-assert len(names) == len(set(names)) == 63, (len(names), names)
+assert len(names) == len(set(names)) == 65, (len(names), names)
 names = ["CancerLib.Trials." + n for n in names]
 audit = folder / "TrialsAudit.lean"
 audit.write_text("import CancerLib.Trials.TwoStageDesigns\n" + "".join(f"#print axioms {n}\n" for n in names))
