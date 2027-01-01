@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-// A second audit for seed extensions, including declarations outside the task map.
+// A second audit for seed extensions and certified ATC source outside the task map.
 import {execFileSync} from "node:child_process";
 import {mkdtemp, readFile, readdir, rm, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
@@ -7,10 +7,11 @@ import {join} from "node:path";
 import assert from "node:assert/strict";
 import {discover} from "../docs/generate-catalog.mjs";
 
-const sources = (await readdir("WaveLib/Seed")).filter(x => x.endsWith(".lean")).sort();
+const sources = (await readdir("WaveLib/Seed")).filter(x => x.endsWith(".lean")).sort()
+  .map(f => "WaveLib/Seed/" + f);
+sources.push("WaveLib/ATC/JetCancellation.lean");
 const names = new Set();
-for (const f of sources) {
-  const path = "WaveLib/Seed/" + f;
+for (const path of sources) {
   const source = await readFile(path, "utf8");
   for (const d of discover(path, source)) {
     assert(!names.has(d.name), "Duplicate declaration " + d.name);
@@ -36,7 +37,7 @@ try {
     verified.add(name);
   }
   assert.deepEqual(verified, names);
-  console.log("Verified", names.size, "named declarations in", sources.length, "seed modules");
+  console.log("Verified", names.size, "named declarations in", sources.length, "audited source modules");
 } finally {
   await rm(dir, {recursive:true,force:true});
 }

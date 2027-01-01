@@ -4983,6 +4983,203 @@
         "replay": "Focused warning-fatal source and fixture with fresh leanchecker of WaveLib.Seed.CosetProbes and tests.CosetProbesAudit, exit 0"
       },
       "sourceUrl": "https://github.com/Svyable/WaveLib/blob/2c605737f5ae43a417962bfdd75e35913ea766f1/WaveLib/Seed/CosetProbes.lean"
+    },
+    {
+      "module": "WaveLib.ATC.JetCancellation",
+      "source": "WaveLib/ATC/JetCancellation.lean",
+      "sourceBlob": "77591f0b285bf551e2482d0406056936d2ff7f93",
+      "proofCommit": "7a961929d70f0dd07bc47204f26c447034ba0611",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a",
+        "WaveLib/Seed/FIR.lean": "55ca8b8da6392a1cad4bbfe3131a600314204c21",
+        "WaveLib/Seed/Metrics.lean": "f8cfd4939b754a71d2305fccc2ed383339dd0a26",
+        "WaveLib/Seed/Sampling.lean": "a5dabf653538bb269b4cbe9ae49945f17087a6bc"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 18259,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/53158658760/job/164613951669",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "mixed",
+        "names": [
+          "WaveLib.ATC.JetCancellation.coefficientJet",
+          "WaveLib.ATC.JetCancellation.eval_derivative_eq_jet",
+          "WaveLib.ATC.JetCancellation.zero_all_jets",
+          "WaveLib.ATC.JetCancellation.pow_dvd_iff_derivatives",
+          "WaveLib.ATC.JetCancellation.pow_dvd_iff_coefficientJet",
+          "WaveLib.ATC.JetCancellation.eq_zero_of_high_jets",
+          "WaveLib.ATC.JetCancellation.tapPolynomial",
+          "WaveLib.ATC.JetCancellation.tapJet",
+          "WaveLib.ATC.JetCancellation.tap_derivative_eq_jet",
+          "WaveLib.ATC.JetCancellation.tap_pow_dvd_iff",
+          "WaveLib.ATC.JetCancellation.zeroth_jet_eq_dc",
+          "WaveLib.ATC.JetCancellation.first_jet_eq_weighted",
+          "WaveLib.ATC.JetCancellation.tap_first_factor_iff_dc",
+          "WaveLib.ATC.JetCancellation.zero_taps_all_orders",
+          "WaveLib.ATC.JetCancellation.first_difference_not_second_order"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.ATC.JetCancellation.coefficientJet": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.ATC.JetCancellation.eval_derivative_eq_jet": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.ATC.JetCancellation.zero_all_jets": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.ATC.JetCancellation.pow_dvd_iff_derivatives": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.ATC.JetCancellation.pow_dvd_iff_coefficientJet": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.ATC.JetCancellation.eq_zero_of_high_jets": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.ATC.JetCancellation.tapPolynomial": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.ATC.JetCancellation.tapJet": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.ATC.JetCancellation.tap_derivative_eq_jet": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.ATC.JetCancellation.tap_pow_dvd_iff": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.ATC.JetCancellation.zeroth_jet_eq_dc": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.ATC.JetCancellation.first_jet_eq_weighted": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.ATC.JetCancellation.tap_first_factor_iff_dc": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.ATC.JetCancellation.zero_taps_all_orders": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.ATC.JetCancellation.first_difference_not_second_order": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "replay": "Exact source leanchecker --fresh exit 0 in job 164566442592 before its separately launched fixture replay timed out; fixture fresh replay exit 0 in subsequent exact job 164613951669.",
+        "sourceReplayRun": "https://github.com/Svyable/WaveLib/actions/runs/53143527636/job/164566442592",
+        "fixture": {
+          "module": "WaveLib.ATC.JetCancellationTest",
+          "source": "WaveLib/ATC/JetCancellationTest.lean",
+          "sourceBlob": "246a8bd283e9d52e23454f087dd25348f02282d2",
+          "auditCommandNames": [
+            "_private._stdin.0.WaveLib.ATC.JetCancellationTest.second_difference_exact",
+            "_private._stdin.0.WaveLib.ATC.JetCancellationTest.empty_tap_boundary",
+            "_private._stdin.0.WaveLib.ATC.JetCancellationTest.order_zero_boundary",
+            "_private._stdin.0.WaveLib.ATC.JetCancellationTest.rational_high_jet_boundary"
+          ],
+          "axiomsByName": {
+            "_private._stdin.0.WaveLib.ATC.JetCancellationTest.second_difference_exact": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "_private._stdin.0.WaveLib.ATC.JetCancellationTest.empty_tap_boundary": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "_private._stdin.0.WaveLib.ATC.JetCancellationTest.order_zero_boundary": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "_private._stdin.0.WaveLib.ATC.JetCancellationTest.rational_high_jet_boundary": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "replay": "fresh leanchecker exit 0",
+          "run": "https://github.com/Svyable/WaveLib/actions/runs/53158658760/job/164613951669",
+          "verificationCommit": "2f512b80a92328c65ee11f43242a14e1548bf2cd"
+        }
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/7a961929d70f0dd07bc47204f26c447034ba0611/WaveLib/ATC/JetCancellation.lean"
     }
   ]
 }
