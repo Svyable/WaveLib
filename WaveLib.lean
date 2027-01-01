@@ -52,3 +52,5 @@ public import WaveLib.Seed.BinaryDesign
 public import WaveLib.Seed.ConflictAnchors
 public import WaveLib.Seed.CosetProbes
 public import WaveLib.Seed.RedundantDrift
+
+public import WaveLib.ATC.JetCancellation
