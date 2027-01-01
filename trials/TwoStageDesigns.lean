@@ -36,7 +36,7 @@ theorem cast_equalTwo (f : ℕ → ℕ → ℕ) (n₁ n₂ : ℕ) {w₁ u₁ w�
     (hw₂ : (w₂ : ℝ) = t₂ * (1 - x₂)) (hu₂ : (u₂ : ℝ) = t₂ * x₂) :
     (equalTwo f n₁ n₂ w₁ u₁ w₂ u₂ : ℝ) = t₁ ^ n₁ * (t₂ ^ n₂ *
       runMean x₁ n₁ (fun i ↦ runMean x₂ n₂ (fun j ↦ (f i j : ℝ)) 0) 0) := by
-  rw [equalTwo, cast_evalBlock hw₁ hu₁, ← runMean_mul_left]
+  rw [equalTwo, cast_evalBlock hw₁ hu₁, ← runMean_mul_left x₁ (t₂ ^ n₂)]
   simp only [cast_evalBlock hw₂ hu₂]
 
 /-- If the finite check passes at the value for equal chances, then no unequal chances with stage
@@ -108,12 +108,14 @@ theorem meanScore_equal_lt_13_43 (hn₁ : #{i | b i = false} = 13)
     (t₁ := 5) (x₁ := 1 / 5) (t₂ := 5) (x₂ := 1 / 5) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num)
   have h2 : equalTwo (callsActive 3 12) 13 30 4 1 4 1 * 20 < 5 ^ 13 * 5 ^ 30 := by decide +kernel
-  have h3 := (Nat.cast_lt (α := ℝ)).2 h2
+  generalize equalTwo (callsActive 3 12) 13 30 4 1 4 1 = E at h1 h2
+  have h3 : (E : ℝ) * 20 < 5 ^ 13 * 5 ^ 30 := by exact_mod_cast h2
   rw [meanScore_stageScore_const _ (x := 1 / 5) (y := 1 / 5) (fun _ _ ↦ rfl) fun _ _ ↦ rfl, hn₁,
     hn₂]
-  push_cast at h3
   rw [h1] at h3
-  nlinarith
+  have h4 : (0 : ℝ) < 5 ^ 13 * 5 ^ 30 := by positivity
+  refine lt_of_mul_lt_mul_left ?_ h4.le
+  linarith
 
 /-- For independent patients the design `3/13 12/43` calls a drug active with probability below
 5%, however the response chances differ between patients, as long as their average within each
@@ -128,16 +130,18 @@ theorem measureReal_callsActive_lt {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
   classical
   have h := measureReal_successes hA hind fun s : Finset ι ↦
     3 < tally b s false ∧ 12 < tally b s false + tally b s true
-  have h' : (fun s : Finset ι ↦ if 3 < tally b s false ∧ 12 < tally b s false + tally b s true
-      then (1 : ℝ) else 0) = stageScore b (callsActive 3 12) := by
+  have h' : meanScore (fun i ↦ μ.real (A i)) (stageScore b (callsActive 3 12)) =
+      μ.real {ω | 3 < tally b {i | ω ∈ A i} false ∧
+        12 < tally b {i | ω ∈ A i} false + tally b {i | ω ∈ A i} true} := by
+    rw [h]
+    congr 1
     ext s
     simp only [stageScore, callsActive]
     split_ifs <;> simp
-  rw [h'] at h
   refine lt_of_eq_of_lt ?_ ((meanScore_le_equal_13_43 hn₁ hn₂
     (fun i ↦ ⟨measureReal_nonneg, measureReal_le_one⟩) h₁ h₂).trans_lt
       (meanScore_equal_lt_13_43 hn₁ hn₂))
-  rw [← h]
+  rw [h']
   congr 1
   ext ω
   simp only [tally, Set.mem_ofPred_eq, filter_filter]
@@ -157,7 +161,7 @@ theorem exists_drift_above : ∃ p : Fin 43 → ℝ, (∀ i, p i ∈ Set.Icc 0 1
   refine ⟨fun i ↦ if b i then 47 / 300 else 3 / 10, fun i ↦ ?_, ?_, ?_⟩
   · dsimp only
     split_ifs <;> constructor <;> norm_num
-  · have h : ({i | ¬b i = true} : Finset (Fin 43)) = {i | b i = false} := by
+  · have h : (univ.filter fun i ↦ ¬b i = true) = univ.filter fun i ↦ b i = false := by
       ext i; simp
     rw [sum_ite, sum_const, sum_const, h, hn₁, hn₂]
     norm_num
@@ -166,11 +170,11 @@ theorem exists_drift_above : ∃ p : Fin 43 → ℝ, (∀ i, p i ∈ Set.Icc 0 1
       (by norm_num) (by norm_num)
     have h2 : 67 * (10 ^ 13 * 300 ^ 30) < equalTwo (callsActive 3 12) 13 30 7 3 253 47 * 1000 := by
       decide +kernel
-    have h3 := (Nat.cast_lt (α := ℝ)).2 h2
+    generalize equalTwo (callsActive 3 12) 13 30 7 3 253 47 = E at h1 h2
+    have h3 : (67 : ℝ) * (10 ^ 13 * 300 ^ 30) < E * 1000 := by exact_mod_cast h2
     change _ < meanScore _ (stageScore b _)
     rw [meanScore_stageScore_const _ (x := 3 / 10) (y := 47 / 300) (fun i hi ↦ by simp [hi])
       fun i hi ↦ by simp [hi], hn₁, hn₂]
-    push_cast at h3
     rw [h1] at h3
     have h4 : (0 : ℝ) < 10 ^ 13 * 300 ^ 30 := by positivity
     refine lt_of_mul_lt_mul_left ?_ h4.le

@@ -39,3 +39,7 @@ jobs:
             echo "== $f"
             time lake build CancerLib.Trials.$f 2>&1 | grep -v '^✔\|Replayed' | head -c 30000; [ "${PIPESTATUS[0]}" = 0 ] || s=1
           done; exit $s
+      - name: Controls
+        run: |
+          mkdir -p lib/mathlib/checks; cp ci/trials/checks/* lib/mathlib/checks/
+          cd lib/mathlib; time lake env bash checks/two-stage-unequal.sh controls

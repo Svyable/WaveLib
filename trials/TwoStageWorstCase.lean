@@ -81,6 +81,25 @@ def pass (w u : ℕ) (l : List ℕ) : List ℕ := List.zipWith (fun x y ↦ w * 
 def evalBlock (w u m : ℕ) (f : ℕ → ℕ) : ℕ :=
   ((pass w u)^[m] ((List.range (m + 1)).map f)).headD 0
 
+/-- `k x`, with `x` evaluated first, so that the kernel computes it once. -/
+def withValue (x : ℕ) (k : ℕ → Bool) : Bool :=
+  match x with
+  | 0 => k 0
+  | n + 1 => k (n + 1)
+
+/-- `k l`, with the entries of `l` evaluated first. -/
+def withValues : List ℕ → (List ℕ → Bool) → Bool
+  | [], k => k []
+  | x :: l, k => withValue x fun y ↦ withValues l fun l' ↦ k (y :: l')
+
+theorem withValue_eq (x : ℕ) (k : ℕ → Bool) : withValue x k = k x := by
+  cases x <;> rfl
+
+theorem withValues_eq (l : List ℕ) (k : List ℕ → Bool) : withValues l k = k l := by
+  induction l generalizing k with
+  | nil => rfl
+  | cons x l ih => rw [withValues, withValue_eq, ih]
+
 /-- `o` sure successes and `m` equal trials can have `s / d` expected successes. -/
 def feasible (s d o m : ℕ) : Bool := decide (o * d ≤ s ∧ s ≤ (o + m) * d)
 
@@ -90,8 +109,8 @@ patients. -/
 def worstTwo (f : ℕ → ℕ → ℕ) (n₁ n₂ s₁ s₂ d V D : ℕ) : Bool :=
   (List.range (n₂ + 1)).all fun o₂ ↦ (List.range (n₂ - o₂ + 1)).all fun m₂ ↦
     !feasible s₂ d o₂ m₂ ||
-      ([(List.range (n₁ + 1)).map fun k ↦
-        evalBlock ((o₂ + m₂) * d - s₂) (s₂ - o₂ * d) m₂ fun j ↦ f k (o₂ + j)].all fun L ↦
+      (withValues ((List.range (n₁ + 1)).map fun k ↦
+        evalBlock ((o₂ + m₂) * d - s₂) (s₂ - o₂ * d) m₂ fun j ↦ f k (o₂ + j)) fun L ↦
       (List.range (n₁ + 1)).all fun o₁ ↦ (List.range (n₁ - o₁ + 1)).all fun m₁ ↦
         !feasible s₁ d o₁ m₁ ||
           decide (evalBlock ((o₁ + m₁) * d - s₁) (s₁ - o₁ * d) m₁ (fun j ↦ L.getD (o₁ + j) 0) * D
@@ -186,8 +205,8 @@ private theorem le_of_worstTwo {f : ℕ → ℕ → ℕ} {n₁ n₂ s₁ s₂ d 
       ring
   obtain ⟨a1, a2, a3, a4⟩ := key hx₁ hs₁
   obtain ⟨b1, b2, b3, b4⟩ := key hx₂ hs₂
-  simp only [worstTwo, List.all_eq_true, List.mem_range, List.mem_singleton, Bool.or_eq_true,
-    Bool.not_eq_true', forall_eq, decide_eq_true_eq] at h
+  simp only [worstTwo, List.all_eq_true, List.mem_range, withValues_eq, Bool.or_eq_true,
+    Bool.not_eq_true', decide_eq_true_eq] at h
   have h4 := (h o₂ (by omega) m₂ (by omega)).resolve_left (by simp [feasible, b1, b2])
   have h5 := (h4 o₁ (by omega) m₁ (by omega)).resolve_left (by simp [feasible, a1, a2])
   have h6 : (evalBlock ((o₁ + m₁) * d - s₁) (s₁ - o₁ * d) m₁ (fun j ↦
