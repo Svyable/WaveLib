@@ -17,13 +17,20 @@ jobs:
         with: {persist-credentials: false, path: ci}
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with: {repository: Svyable/CancerLib, ref: c597ac4bdcd3571aa11a8af407846fb403346dfe, persist-credentials: false, path: lib}
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            lib/mathlib/.lake
+            ~/.elan
+          key: cancerlib-mathlib-4.36.0
       - name: Toolchain and Mathlib cache
         run: |
-          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          [ -x "$HOME/.elan/bin/lake" ] || curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           export PATH="$HOME/.elan/bin:$PATH"
           cd lib/mathlib
-          for i in 1 2 3; do lake exe cache get && break; sleep 20; done
+          [ '${{ steps.cache.outputs.cache-hit }}' = true ] || for i in 1 2 3; do lake exe cache get && break; sleep 20; done
       - name: Compile
         run: |
           mkdir -p lib/mathlib/CancerLib/Trials; cp ci/trials/*.lean lib/mathlib/CancerLib/Trials/

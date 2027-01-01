@@ -179,46 +179,37 @@ theorem update_mem_sameSums [DecidableEq κ] {b : ι → κ} {p q : ι → ℝ} 
     · rw [ite_eq_right (by simp [hc]), ite_eq_right (by simp [← hb, hc])]
       ring
 
-/-- **The worst case has one common chance per block.** With the sum of chances in each block
-given, no choice of unequal chances gives a larger expected score than some choice where each
-block only uses `0`, `1` and one common value. -/
-theorem exists_equal_inside [DecidableEq κ] {b : ι → κ} {g : Finset ι → ℝ}
-    (hg : BlockSymmetric b g) {p : ι → ℝ} (hp : ∀ i, p i ∈ Set.Icc 0 1) :
-    ∃ q : ι → ℝ, (∀ i, q i ∈ Set.Icc 0 1) ∧
-      (∀ c, ∑ i with b i = c, q i = ∑ i with b i = c, p i) ∧
-      meanScore p g ≤ meanScore q g ∧
-      ∀ i j, b i = b j → q i ∈ Set.Ioo 0 1 → q j ∈ Set.Ioo 0 1 → q i = q j := by
-  have hK := isCompact_sameSums b p
-  have hF := continuous_meanScore g
-  obtain ⟨q₀, hq₀, hmax⟩ := hK.exists_isMaxOn ⟨p, hp, fun _ ↦ rfl⟩ hF.continuousOn
-  obtain ⟨q, ⟨hqK, hq⟩, hmin⟩ := (hK.inter_right (isClosed_le continuous_const hF)).exists_isMinOn
-    (f := fun q : ι → ℝ ↦ ∑ i, q i ^ 2) (s := sameSums b p ∩ {q | meanScore q₀ g ≤ meanScore q g})
-    ⟨q₀, hq₀, le_rfl⟩ (continuous_finsetSum _ fun i _ ↦ (continuous_apply i).pow 2).continuousOn
-  refine ⟨q, hqK.1, hqK.2, (hmax ⟨hp, fun _ ↦ rfl⟩).trans hq, fun i j hb hi hj ↦ ?_⟩
-  by_contra hne
+/-- Two different chances strictly between `0` and `1` in one block can be moved together or apart
+so that the expected score rises, or stays while the sum of squares falls. -/
+private theorem exists_better [DecidableEq κ] {b : ι → κ} {g : Finset ι → ℝ}
+    (hg : BlockSymmetric b g) {p q : ι → ℝ} (hq : q ∈ sameSums b p) {i j : ι} (hb : b i = b j)
+    (hi : q i ∈ Set.Ioo 0 1) (hj : q j ∈ Set.Ioo 0 1) (hne : q i ≠ q j) :
+    ∃ q' ∈ sameSums b p, meanScore q g < meanScore q' g ∨
+      meanScore q g ≤ meanScore q' g ∧ ∑ k, q' k ^ 2 < ∑ k, q k ^ 2 := by
   have hij : i ≠ j := fun h ↦ hne (by rw [h])
   obtain ⟨A, B, C, hABC⟩ := exists_meanScore_pair hg q hij hb
   have hqq := hABC q fun _ _ _ ↦ rfl
-  have hmove (x y : ℝ) (hx : x ∈ Set.Icc 0 1) (hy : y ∈ Set.Icc 0 1) (hxy : x + y = q i + q j) :
-      update (update q i x) j y ∈ sameSums b p ∧
-        meanScore (update (update q i x) j y) g = A + B * (q i + q j) + C * (x * y) := by
-    refine ⟨update_mem_sameSums hqK hij hb hx hy hxy, ?_⟩
+  have hmove (x y : ℝ) (hxy : x + y = q i + q j) :
+      meanScore (update (update q i x) j y) g = A + B * (q i + q j) + C * (x * y) := by
     rw [hABC _ fun k h1 h2 ↦ by simp [h1, h2]]
     simp only [update_self, update_of_ne hij, hxy]
   have hpos : 0 < (q i - q j) ^ 2 := by
     have h := sub_ne_zero.2 hne
     positivity
   rcases le_or_gt 0 C with hC | hC
-  · obtain ⟨h1, h2⟩ := hmove ((q i + q j) / 2) ((q i + q j) / 2)
+  · refine ⟨_, update_mem_sameSums hq hij hb (x := (q i + q j) / 2) (y := (q i + q j) / 2)
       ⟨by linarith [hi.1, hj.1], by linarith [hi.2, hj.2]⟩
-      ⟨by linarith [hi.1, hj.1], by linarith [hi.2, hj.2]⟩ (by ring)
-    have h3 : meanScore q g ≤ A + B * (q i + q j) + C * ((q i + q j) / 2 * ((q i + q j) / 2)) := by
-      rw [hqq]
-      nlinarith [mul_nonneg hC hpos.le]
-    have h4 := hmin ⟨h1, (hq.trans h3).trans h2.ge⟩
-    simp only [Set.mem_setOf_eq] at h4
-    rw [sum_update_two (fun x ↦ x ^ 2) _ q hij, ite_eq_left (mem_univ i), ite_eq_left (mem_univ j)] at h4
-    nlinarith
+      ⟨by linarith [hi.1, hj.1], by linarith [hi.2, hj.2]⟩ (by ring), Or.inr ⟨?_, ?_⟩⟩
+    · rw [hmove _ _ (by ring), hqq]
+      have h := mul_nonneg hC hpos.le
+      have h' : C * ((q i + q j) / 2 * ((q i + q j) / 2)) =
+          C * (q i * q j) + C * (q i - q j) ^ 2 / 4 := by ring
+      linarith
+    · rw [sum_update_two (fun x ↦ x ^ 2) _ q hij, ite_eq_left (mem_univ i),
+        ite_eq_left (mem_univ j)]
+      have h : ((q i + q j) / 2) ^ 2 + ((q i + q j) / 2) ^ 2 =
+          q i ^ 2 + q j ^ 2 - (q i - q j) ^ 2 / 2 := by ring
+      linarith
   · obtain ⟨t, ht⟩ : ∃ t, t = min (min (q i) (q j)) (min (1 - q i) (1 - q j)) := ⟨_, rfl⟩
     have ht0 : 0 < t := by
       rw [ht]
@@ -232,16 +223,39 @@ theorem exists_equal_inside [DecidableEq κ] {b : ι → κ} {g : Finset ι → 
       exact mul_le_of_le_one_right ht0.le
         (abs_le.2 ⟨by linarith [hi.1, hj.2], by linarith [hi.2, hj.1]⟩)
     obtain ⟨h6, h7⟩ := abs_le.1 h5
-    obtain ⟨h8, h9⟩ := hmove (q i + t * (q i - q j)) (q j - t * (q i - q j))
-      ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩ (by ring)
-    have h10 : meanScore (update (update q i (q i + t * (q i - q j))) j
-        (q j - t * (q i - q j))) g ≤ meanScore q₀ g := hmax h8
-    have h11 : 0 < t * (q i - q j) ^ 2 + t ^ 2 * (q i - q j) ^ 2 :=
-      add_pos (mul_pos ht0 hpos) (mul_pos (pow_pos ht0 2) hpos)
-    have h12 : meanScore q₀ g ≤ meanScore q g := hq
-    rw [h9] at h10
-    rw [hqq] at h12
-    nlinarith [mul_pos_of_neg_of_neg hC (neg_lt_zero.2 h11)]
+    refine ⟨_, update_mem_sameSums hq hij hb (x := q i + t * (q i - q j))
+      (y := q j - t * (q i - q j)) ⟨by linarith, by linarith⟩ ⟨by linarith, by linarith⟩ (by ring),
+      Or.inl ?_⟩
+    rw [hmove _ _ (by ring), hqq]
+    have h8 : C * ((q i + t * (q i - q j)) * (q j - t * (q i - q j))) =
+        C * (q i * q j) + -C * (t * (q i - q j) ^ 2 + t ^ 2 * (q i - q j) ^ 2) := by ring
+    have h9 : 0 < -C * (t * (q i - q j) ^ 2 + t ^ 2 * (q i - q j) ^ 2) :=
+      mul_pos (neg_pos.2 hC) (add_pos (mul_pos ht0 hpos) (mul_pos (pow_pos ht0 2) hpos))
+    linarith
+
+/-- **The worst case has one common chance per block.** With the sum of chances in each block
+given, no choice of unequal chances gives a larger expected score than some choice where each
+block only uses `0`, `1` and one common value. -/
+theorem exists_equal_inside [DecidableEq κ] {b : ι → κ} {g : Finset ι → ℝ}
+    (hg : BlockSymmetric b g) {p : ι → ℝ} (hp : ∀ i, p i ∈ Set.Icc 0 1) :
+    ∃ q : ι → ℝ, (∀ i, q i ∈ Set.Icc 0 1) ∧
+      (∀ c, ∑ i with b i = c, q i = ∑ i with b i = c, p i) ∧
+      meanScore p g ≤ meanScore q g ∧
+      ∀ i j, b i = b j → q i ∈ Set.Ioo 0 1 → q j ∈ Set.Ioo 0 1 → q i = q j := by
+  have hpK : p ∈ sameSums b p := ⟨hp, fun _ ↦ rfl⟩
+  have hF := continuous_meanScore g
+  obtain ⟨q₀, hq₀, hmax⟩ := (isCompact_sameSums b p).exists_isMaxOn ⟨p, hpK⟩ hF.continuousOn
+  have hsq : Continuous fun q : ι → ℝ ↦ ∑ i, q i ^ 2 :=
+    continuous_finsetSum _ fun i _ ↦ (continuous_apply i).pow 2
+  obtain ⟨q, ⟨hqK, hq⟩, hmin⟩ := ((isCompact_sameSums b p).inter_right
+    (isClosed_le continuous_const hF)).exists_isMinOn ⟨q₀, hq₀, le_refl (meanScore q₀ g)⟩
+    hsq.continuousOn
+  have hq' : meanScore q₀ g ≤ meanScore q g := hq
+  refine ⟨q, hqK.1, hqK.2, le_trans (hmax hpK) hq', fun i j hb hi hj ↦ ?_⟩
+  by_contra hne
+  obtain ⟨q', hq'K, h | ⟨h1, h2⟩⟩ := exists_better hg hqK hb hi hj hne
+  · exact absurd (hmax hq'K) (not_le.2 (hq'.trans_lt h))
+  · exact absurd (hmin ⟨hq'K, hq'.trans h1⟩) (not_le.2 h2)
 
 /-! ### Scores of success counts -/
 
@@ -306,12 +320,14 @@ theorem countMean_union {c : κ} {x : ℝ} {E T : Finset ι} (hE : ∀ i ∈ E, 
     obtain ⟨hiT, hET⟩ := disjoint_insert_left.1 hd
     have hE' : ∀ j ∈ E, b j = c ∧ p j = x := fun j hj ↦ hE j (mem_insert_of_mem hj)
     obtain ⟨hbi, hpi⟩ := hE i (mem_insert_self i E)
+    have h1 : runMean x #E (fun j ↦ countMean b h p T (k + Pi.single c 1 + Pi.single c j)) 0 =
+        runMean x #E (fun j ↦ countMean b h p T (k + Pi.single c j)) (0 + 1) := by
+      have h2 := runMean_shift x #E (fun j ↦ countMean b h p T (k + Pi.single c j)) 1 0
+      rw [show (0 : ℕ) + 1 = 1 + 0 from rfl, ← h2]
+      refine congrArg (fun F ↦ runMean x #E F 0) (funext fun j ↦ ?_)
+      rw [add_assoc, ← Pi.single_add]
     rw [insert_union, countMean_insert (by simp [hi, hiT]), ih hE' hET, ih hE' hET, hbi, hpi,
-      card_insert_of_notMem hi, runMean]
-    congr 2
-    refine Eq.trans ?_ (runMean_shift x #E (fun j ↦ countMean b h p T (k + Pi.single c j)) 1 0)
-    refine congrArg (fun F ↦ runMean x #E F 0) (funext fun j ↦ ?_)
-    rw [add_assoc, ← Pi.single_add]
+      card_insert_of_notMem hi, runMean, h1]
 
 theorem runMean_zero (m : ℕ) (f : ℕ → ℝ) (j : ℕ) : runMean 0 m f j = f j := by
   induction m with
