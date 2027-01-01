@@ -1,0 +1,40 @@
+name: Shared well trial
+on:
+  push:
+    branches: [scratch/mathfinlib-convex-decay]
+    paths: [well/**, .github/workflows/well.yml]
+permissions:
+  contents: read
+concurrency:
+  group: scratch-well
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, path: ci}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {repository: Svyable/mathfinlib, ref: 3620e3043fc598931bceac674b1c4a65f24718b3, persist-credentials: false, path: lib}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {repository: Svyable/AgriLib, ref: main, persist-credentials: false, path: agri}
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            lib/.lake/build
+          key: mathfinlib-3620e30-well
+      - name: Toolchain and Mathlib cache
+        run: |
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          cd lib
+          for i in 1 2 3; do lake exe cache get && break; sleep 20; done
+      - name: Build the donor
+        run: cd lib && lake build MathFinLib.Markets.Execution.CriticalTransactionCostNonconvex MathFinLib.Markets.Execution.MarketImpactGame MathFinLib.Markets.Execution.ObizhaevaWang 2>&1 | tail -30
+      - name: Bridge
+        run: |
+          cd lib; o=$PWD/../out; mkdir -p $o/AgriLib
+          lake env bash -c "export LEAN_PATH=$o:\$LEAN_PATH; lean -R ../agri -DautoImplicit=false -o $o/AgriLib/WaterIrrigation.olean ../agri/AgriLib/WaterIrrigation.lean && lean -R ../ci/well -DautoImplicit=false -DwarningAsError=true -o $o/SharedWell.olean ../ci/well/SharedWell.lean"
