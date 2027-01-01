@@ -7,7 +7,8 @@ module
 
 public import MathFinLib.Probability.Analysis.ConvexDecayKernel
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv

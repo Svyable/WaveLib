@@ -313,7 +313,7 @@ for every number of traders with equal positions. -/
 theorem exists_equilibriumFractions_gaussian_neg {ρ : ℝ} (hρ : 0 < ρ) (hc : 0 < c) (hθ : 0 ≤ θ) :
     ∃ (n : ℕ) (t : Fin n → ℝ), StrictMono t ∧ (∀ i, 0 ≤ t i) ∧
       ∃ i, equilibriumFractions (fun s ↦ Real.exp (-ρ * s ^ 2)) θ c t i < 0 :=
-   exists_equilibriumFractions_neg ((posDefKernel_iff_posDef _).1 (posDefKernel_gaussian hρ))
+  exists_equilibriumFractions_neg ((posDefKernel_iff_posDef _).1 (posDefKernel_gaussian hρ))
     (fun s _ ↦ (Real.exp_pos _).le) (antitoneOn_gaussian hρ) (exists_gaussian_ne hρ)
     (hasDerivWithinAt_gaussian ρ) hc hθ
 
