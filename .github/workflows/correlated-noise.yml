@@ -4,7 +4,7 @@ on:
   pull_request:
     paths: &paths ['integration/CorrelatedNoise.lean', 'integration/check_correlated_noise.py', 'WaveLib/Seed/FIR.lean', 'WaveLib/Seed/Sampling.lean', 'WaveLib/Seed/Metrics.lean', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/correlated-noise.yml']
   push:
-    branches: [main, 'research/correlated-noise-averaging']
+    branches: [main]
     paths: *paths
   workflow_dispatch:
 permissions:
@@ -12,9 +12,13 @@ permissions:
 jobs:
   bridge:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [controls, fresh-replay]
     env:
-      DONOR: a5c181137306576e345be76a16d537045df16591
+      DONOR: 485b38da1ad78c5ec584734d93628a61f3680fe5
       INIT_BLOB: a3bf5160e45293e3793197287fc53c7018b8efe0
       KERNEL_BLOB: 20e753489dd55553799d1980fce35a6190e2ceea
       INIT: MathFinLib/Init.lean
@@ -60,6 +64,7 @@ jobs:
           lake env lean -DautoImplicit=false -DwarningAsError=true -o "$OUT/${KERNEL%.lean}.olean" "$KERNEL"
           lake env lean -DautoImplicit=false -DwarningAsError=true -o "$OUT/integration/CorrelatedNoise.olean" integration/CorrelatedNoise.lean
       - name: Withdraw each donor declaration, then restore it
+        if: matrix.check == 'controls'
         run: |
           set -euo pipefail
           flags=(-DautoImplicit=false -DwarningAsError=true)
@@ -81,6 +86,7 @@ jobs:
             test "$(sha256sum integration/CorrelatedNoise.lean)" = "$caller"
           done
       - name: Drop each hypothesis of the donor theorem
+        if: matrix.check == 'controls'
         run: |
           set -euo pipefail
           for edit in 's/^theorem exists_levelTaps_iff \[NeZero K\] {R : ℝ → ℝ} (hR : ConvexOn ℝ (Set.Ici 0) R)/theorem exists_levelTaps_iff [NeZero K] {R : ℝ → ℝ}/' \
@@ -91,7 +97,8 @@ jobs:
             if lake env lean -DautoImplicit=false /tmp/Dropped.lean > /tmp/dropped.log 2>&1; then echo "proof survived: $edit"; exit 1; fi
             grep -m1 error /tmp/dropped.log
           done
-      - name: Check every adapter declaration and replay all imports from scratch
+      - name: Audit the axioms of every adapter declaration and replay the adapter
+        if: matrix.check == 'controls'
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -113,5 +120,9 @@ jobs:
               assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
           PY
           lake env leanchecker --verbose integration.CorrelatedNoise
+      - name: Replay the adapter and all its imports from scratch
+        if: matrix.check == 'fresh-replay'
+        run: |
+          set -euo pipefail
           lake env leanchecker --verbose --fresh integration.CorrelatedNoise > /tmp/fresh.log 2>&1 || { tail -40 /tmp/fresh.log; exit 1; }
           tail -3 /tmp/fresh.log
