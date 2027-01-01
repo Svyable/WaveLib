@@ -142,7 +142,8 @@ theorem exponential_iff {q : ℝ} (hq : q < 1) (he : 0 ≤ ε) :
   let u := fun i : Fin 3 ↦ (i.val : ℝ) / 2
   let z := fun i : Fin 3 ↦ WaveLib.Waveforms.exponentialDecay 1 q i.val
   have hm : gap u z 0 2 1 = (1 - q) ^ 2 / 2 := by
-    norm_num [gap, u, z, WaveLib.Waveforms.exponentialDecay] <;> ring
+    norm_num [gap, u, z, WaveLib.Waveforms.exponentialDecay]
+    ring
   have hp : 0 < gap u z 0 2 1 := by
     rw [hm]
     exact div_pos (pow_pos (sub_pos.mpr hq) _) (by norm_num)
