@@ -48,6 +48,7 @@ jobs:
           done
           if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/RailChannel.lean WaveLib/InternalRails.lean WaveLib/Chain.lean WaveLib/Windows.lean WaveLib/WindowDP.lean WaveLib/MinimalWindows.lean WaveLib/OnlineWindows.lean WaveLib/AdaptiveWindows.lean WaveLib/AnytimeWindows.lean WaveLib/Seed/*.lean; then exit 1; fi
           node scripts/check-slew.mjs
+          bash scripts/audit-clock.sh
       - name: Cross-check research examples and execute generated compiler tests
         run: |
           set -euo pipefail
