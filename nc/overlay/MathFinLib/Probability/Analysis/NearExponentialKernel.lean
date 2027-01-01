@@ -55,7 +55,7 @@ theorem ahead_last (hi : n ≤ i + 1) : ahead ρ T X n i = 0 := by
 
 /-- Moving from date `i` to date `i + 1` changes the weighted past by little more than the
 discount. -/
-private theorem past_step (hlam : 0 ≤ lam) (hg₀ : g 0 = 1)
+private theorem past_step (hg₀ : g 0 = 1)
     (hg : ∀ s h, 0 ≤ s → 0 ≤ h → |g (s + h) - g s| ≤ lam * (1 - Real.exp (-ρ * h)))
     (hT : ∀ j k, j ≤ k → k < n → T j ≤ T k) (hX : ∀ j < n, 0 ≤ X j) (hi : i + 1 < n) :
     |∑ j ∈ range (i + 1), Real.exp (-ρ * (T (i + 1) - T j)) * g (T (i + 1) - T j) * X j -
@@ -210,7 +210,7 @@ private theorem step_bounds (hlam : 0 ≤ lam) (hlam1 : lam < 1) (hg₀ : g 0 = 
     |(p + E - q ^ 2) * X (i + 1) + (1 - q ^ 2) * ahead ρ T X n (i + 1) - q * E * X i - (1 - q)| ≤
       (1 - q) * ε := by
   have hq0 : 0 < q := hq ▸ Real.exp_pos _
-  have h1 := past_step hlam hg₀ hg hT hX hi
+  have h1 := past_step hg₀ hg hT hX hi
   have h2 := future_step hlam hg₀ hg hT hX hi hq hq1
   rw [← hq] at h1
   have h3 := hrow i (by omega)
@@ -375,7 +375,8 @@ theorem pos_of_forall_nonneg_pos {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
     have h2 := hM y hy
     have h3 : 0 < ∑ i, y i ^ 2 := by
       obtain ⟨j, hj⟩ := Function.ne_iff.1 hy
-      exact sum_pos' (fun j _ ↦ sq_nonneg _) ⟨j, mem_univ j, (sq_nonneg _).lt_of_ne' (pow_ne_zero 2 hj)⟩
+      exact sum_pos' (fun j _ ↦ sq_nonneg _)
+        ⟨j, mem_univ j, (sq_nonneg _).lt_of_ne' (pow_ne_zero 2 hj)⟩
     rw [h1]
     rcases hs.1.eq_or_lt with h0 | h0
     · rw [← h0]
@@ -403,8 +404,8 @@ theorem pos_of_forall_nonneg_pos {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
     obtain ⟨j, -, hj⟩ := exists_mem_eq_inf' hne fun j ↦ y s j
     have h2 : (M + ((1 - s) / s) • 1) *ᵥ (s • y s) = 1 := by
       rw [← hsol s hs, mulVec_smul, ← smul_mulVec, smul_add, smul_smul, mul_div_cancel₀ _ hspos.ne']
-    have h3 := H _ (div_nonneg (by linarith [hs.2]) hspos.le) _ h2
-      (fun j ↦ mul_nonneg hspos.le (h1 j)) j
+    have h3 := H _ (div_nonneg (by linarith [hs.2]) hspos.le) (s • y s) h2
+      (fun j ↦ by simpa using mul_nonneg hspos.le (h1 j)) j
     have h4 : y s j = 0 := hj.symm.trans hs0
     rw [Pi.smul_apply, h4, smul_zero] at h3
     exact lt_irrefl _ h3
@@ -436,8 +437,8 @@ private theorem rows_of_mulVec (hG : ∀ s, 0 ≤ s → G s = Real.exp (-ρ * s)
     refine sum_congr rfl fun j _ ↦ ?_
     have h3 : T i = t ⟨i, hi⟩ := hT ⟨i, hi⟩
     simp only [f, hT, hX, h3, Fin.ext_iff, Fin.lt_def]
-  rw [← h2, range_eq_Ico, ← sum_Ico_consecutive _ (Nat.zero_le i) hi.le,
-    sum_eq_sum_Ico_succ_bot hi, ← range_eq_Ico]
+  have h3 : ∑ j ∈ range n, f j = ∑ j ∈ range i, f j + (f i + ∑ j ∈ Ico (i + 1) n, f j) := by
+    rw [← sum_range_add_sum_Ico _ hi.le, sum_eq_sum_Ico_succ_bot hi]
   have h4 : ∑ j ∈ range i, f j =
       p * ∑ j ∈ range i, Real.exp (-ρ * (T i - T j)) * g (T i - T j) * X j := by
     rw [mul_sum]
@@ -461,7 +462,7 @@ private theorem rows_of_mulVec (hG : ∀ s, 0 ≤ s → G s = Real.exp (-ρ * s)
     have h8 : j ≠ i := by omega
     simp only [f, h7, h8, ite_false, abs_sub_comm (T i), abs_of_nonneg h5, hG _ h5, one_mul]
   have h9 : f i = (p + E) * X i := by simp [f]
-  rw [h4, h6, h9]
+  rw [← h2, h3, h4, h6, h9]
   ring
 
 /-- **Positive solutions without convexity.** -/
@@ -477,7 +478,9 @@ theorem weightedMatrix_pos (hΓ : PosDefKernel G) (hρ : 0 < ρ) (hp : 1 < p) (h
     (mul_le_mul_of_nonneg_right (by linarith) ha.le).trans hD
   refine pos_of_forall_nonneg_pos (fun y hy ↦ sum_mul_weightedMatrix_mulVec_pos_of_quadForm_pos
     (hΓ n t ht.injective) (by linarith) hhalf hy) (fun e he y hy hy0 ↦ ?_) hx i
-  rw [← weightedMatrix_add_diag] at hy
+  replace hy : weightedMatrix G p 1 (D + e) t *ᵥ y = 1 := by
+    rw [weightedMatrix_add_diag]
+    exact hy
   let T : ℕ → ℝ := fun j ↦ if h : j < n then t ⟨j, h⟩ else 0
   let X : ℕ → ℝ := fun j ↦ if h : j < n then G 0 * y ⟨j, h⟩ else 0
   have hT (j : Fin n) : T j = t j := by simp [T]
