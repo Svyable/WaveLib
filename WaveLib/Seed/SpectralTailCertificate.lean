@@ -95,8 +95,8 @@ theorem twoBinSpectrum_power (z r : Fin N) {t : ℝ}
   · simp only [twoBinSpectrum, hz, ite_true]
     exact ofReal_sqrt_power (sub_nonneg.mpr ht')
   · by_cases hr : k = r
-    · simp only [twoBinSpectrum, hz, hr, ite_false, ite_true]
-      exact ofReal_sqrt_power ht
+    · subst k
+      simp [twoBinSpectrum, hz, ofReal_sqrt_power ht]
     · simp [twoBinSpectrum, hz, hr, binEnergy]
 
 /-- Exact native weighted energy, not a new probability carrier. -/
@@ -160,7 +160,7 @@ theorem exists_spectralTailMass_sharp {R : ℕ} (hR : 0 < R) (hRN : R < N)
     ∃ x : Fin N → ℂ, (∑ k, binEnergy (dftBin x k)) = 1 ∧
       spectralCentroid 1 (dftBin x) ≤ M ∧
       spectralTailMass R (dftBin x) = min 1 (M / (R : ℝ)) := by
-  letI : NeZero N := ⟨by omega⟩
+  let _ : NeZero N := ⟨by omega⟩
   let z : Fin N := ⟨0, hR.trans hRN⟩
   let r : Fin N := ⟨R, hRN⟩
   have hzr : z ≠ r := by
@@ -183,8 +183,10 @@ theorem exists_spectralTailMass_sharp {R : ℕ} (hR : 0 < R) (hRN : R < N)
   · rw [hx]
     exact twoBinSpectrum_total z r hzr ht ht'
   · rw [hx, twoBinSpectrum_centroid z r hzr ht ht']
-    change (0 : ℝ) * (1-t) + (R : ℝ) * t ≤ M
-    simpa only [zero_mul, zero_add] using htM
+    have hz0 : z.val = 0 := rfl
+    have hrR : r.val = R := rfl
+    rw [hz0, hrR, Nat.cast_zero, zero_mul, zero_add]
+    exact htM
   · rw [hx]
     exact twoBinSpectrum_tail z r hzr hR (le_refl R) ht ht'
 
@@ -197,7 +199,7 @@ theorem exists_equal_power_opposite_tails {R : ℕ} (hR : 0 < R) (hRN : R < N) :
       (∑ k, binEnergy (dftBin y k)) = 1 ∧
       (∑ i, binEnergy (x i)) = (∑ i, binEnergy (y i)) ∧
       spectralTailMass R (dftBin x) = 0 ∧ spectralTailMass R (dftBin y) = 1 := by
-  letI : NeZero N := ⟨by omega⟩
+  let _ : NeZero N := ⟨by omega⟩
   obtain ⟨x, hx, _, hxt⟩ := exists_spectralTailMass_sharp hR hRN (M := 0) le_rfl
   have hr : 0 < (R : ℝ) := by exact_mod_cast hR
   obtain ⟨y, hy, _, hyt⟩ := exists_spectralTailMass_sharp hR hRN (M := (R : ℝ)) hr.le
@@ -217,7 +219,7 @@ theorem spectralTailMass_four_bin_fixture :
       spectralCentroid 1 (dftBin x) ≤ 1 ∧ spectralTailMass 3 (dftBin x) = 1/3 := by
   obtain ⟨x, hE, hM, ht⟩ := exists_spectralTailMass_sharp (N := 4) (R := 3)
     (by decide) (by decide) (M := 1) (by norm_num)
-  have hmin : min (1 : ℝ) (1 / (3 : ℝ)) = 1/3 := min_eq_right (by norm_num)
+  have hmin : min (1 : ℝ) (1 / ((3 : ℕ) : ℝ)) = 1/3 := min_eq_right (by norm_num)
   rw [hmin] at ht
   exact ⟨x, hE, hM, ht⟩
 

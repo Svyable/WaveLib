@@ -13,20 +13,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 48f6872a1a03dd30ddeed7e27f8d7e4405bfeddd
-          fetch-depth: 2
+          ref: 90dac67f4ecc23c74562cadc6706643ccaaa7148
+          fetch-depth: 3
           persist-credentials: false
       - name: Install pinned toolchain
         run: |
           set -euxo pipefail
-          test "$(git rev-parse HEAD)" = "48f6872a1a03dd30ddeed7e27f8d7e4405bfeddd"
+          test "$(git rev-parse HEAD)" = "90dac67f4ecc23c74562cadc6706643ccaaa7148"
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Exact source and pinned dependency closure
         run: |
           set -euxo pipefail
-          test "$(git rev-parse HEAD)" = "48f6872a1a03dd30ddeed7e27f8d7e4405bfeddd"
-          test "$(git rev-parse HEAD^)" = "3c900bca06da48c8c94e3fd8a14390486ce4b81d"
+          test "$(git rev-parse HEAD)" = "90dac67f4ecc23c74562cadc6706643ccaaa7148"
+          test "$(git rev-parse HEAD^)" = "48f6872a1a03dd30ddeed7e27f8d7e4405bfeddd"
+          test "$(git rev-parse HEAD^^)" = "3c900bca06da48c8c94e3fd8a14390486ce4b81d"
           test "$(git hash-object lean-toolchain)" = "00f848359b1cdaf7c12cd6b7acc5b4364752e154"
           test "$(git hash-object lakefile.toml)" = "5233d15dbc9643805cde86542ecf46607089641a"
           test "$(git hash-object docs/receipts.json)" = "db54cf6559e25d359ba8bc65b3f2d23a1d119c9b"
@@ -35,9 +36,9 @@ jobs:
           test "$(git hash-object WaveLib/Seed/Spectrum.lean)" = "73936da88c4964fb23eb4bcaeb0ad47d30e9a422"
           test "$(git hash-object WaveLib/Seed/Frequency.lean)" = "80089defc927a3dd9d448a3639c2208720a8ef8b"
           test "$(git hash-object WaveLib/Seed/Metrics.lean)" = "f8cfd4939b754a71d2305fccc2ed383339dd0a26"
-          test "$(git hash-object WaveLib/Seed/SpectralTailCertificate.lean)" = "3489768f3787cf05415444857a3245c6f3be76cf"
+          test "$(git hash-object WaveLib/Seed/SpectralTailCertificate.lean)" = "58cbfeb8074f3a376b6ddfa237c919772a3bdc8b"
           if grep -Enw 'sorry|admit|native_decide|sorryAx|axiom' WaveLib/Seed/SpectralTailCertificate.lean; then exit 1; fi
-          git diff --check HEAD^ HEAD
+          git diff --check 3c900bca06da48c8c94e3fd8a14390486ce4b81d HEAD
           lake update
           python3 - <<'PY'
           import json
@@ -94,7 +95,7 @@ jobs:
         run: |
           set -euxo pipefail
           timeout 30m lake env leanchecker --fresh --verbose WaveLib.Seed.SpectralTailCertificate
-          test "$(git rev-parse HEAD)" = "48f6872a1a03dd30ddeed7e27f8d7e4405bfeddd"
+          test "$(git rev-parse HEAD)" = "90dac67f4ecc23c74562cadc6706643ccaaa7148"
           test "$(git hash-object lean-toolchain)" = "00f848359b1cdaf7c12cd6b7acc5b4364752e154"
           test "$(git hash-object lakefile.toml)" = "5233d15dbc9643805cde86542ecf46607089641a"
           test "$(git hash-object docs/receipts.json)" = "db54cf6559e25d359ba8bc65b3f2d23a1d119c9b"
@@ -103,5 +104,5 @@ jobs:
           test "$(git hash-object WaveLib/Seed/Spectrum.lean)" = "73936da88c4964fb23eb4bcaeb0ad47d30e9a422"
           test "$(git hash-object WaveLib/Seed/Frequency.lean)" = "80089defc927a3dd9d448a3639c2208720a8ef8b"
           test "$(git hash-object WaveLib/Seed/Metrics.lean)" = "f8cfd4939b754a71d2305fccc2ed383339dd0a26"
-          test "$(git hash-object WaveLib/Seed/SpectralTailCertificate.lean)" = "3489768f3787cf05415444857a3245c6f3be76cf"
+          test "$(git hash-object WaveLib/Seed/SpectralTailCertificate.lean)" = "58cbfeb8074f3a376b6ddfa237c919772a3bdc8b"
           git diff --exit-code
