@@ -1,3 +1,4 @@
+import Mathlib.Logic.Function.Iterate
 import Mathlib.Data.Nat.Basic
 namespace KT
 def pass (w u : ℕ) (l : List ℕ) : List ℕ := List.zipWith (fun x y ↦ w * x + u * y) l l.tail
@@ -17,7 +18,6 @@ def rej (r₁ r k₁ k₂ : ℕ) : ℕ := if r₁ < k₁ ∧ r < k₁ + k₂ the
 set_option maxRecDepth 100000
 #eval worstTwo (rej 1 5) 10 19 10 19 10 1 20
 #eval worstTwo (rej 3 12) 13 30 13 30 5 1 20
-count_heartbeats in
 theorem a : evalBlock 9 1 10 (fun j ↦ rej 1 5 j 4) ≤ 10 ^ 10 := by decide +kernel
 set_option maxHeartbeats 0 in
 theorem b : worstTwo (rej 1 5) 10 19 10 19 10 1 20 = true := by decide +kernel

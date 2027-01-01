@@ -44,9 +44,9 @@ theorem meanOn_insert (p : ι → ℝ) {T : Finset ι} {i : ι} (hi : i ∉ T) (
   rw [meanOn, sum_powerset_insert hi, meanOn, meanOn, mul_sum, mul_sum]
   congr 1 <;> refine sum_congr rfl fun s hs ↦ ?_
   · have his : i ∉ s := fun h ↦ hi (mem_powerset.1 hs h)
-    rw [prod_insert hi, if_neg his]
+    rw [prod_insert hi, ite_eq_right his]
     ring
-  · rw [prod_insert hi, if_pos (mem_insert_self i s), mul_assoc]
+  · rw [prod_insert hi, ite_eq_left (mem_insert_self i s), mul_assoc]
     congr 2
     refine prod_congr rfl fun j hj ↦ ?_
     have hji : j ≠ i := fun h ↦ hi (h ▸ hj)
@@ -144,6 +144,41 @@ theorem continuous_meanScore (g : Finset ι → ℝ) : Continuous fun p : ι →
   · exact continuous_apply i
   · exact continuous_const.sub (continuous_apply i)
 
+/-- All choices of chances with the same sum in every block as `p`. -/
+def sameSums [DecidableEq κ] (b : ι → κ) (p : ι → ℝ) : Set (ι → ℝ) :=
+  {q | (∀ i, q i ∈ Set.Icc 0 1) ∧ ∀ c, ∑ i with b i = c, q i = ∑ i with b i = c, p i}
+
+omit [DecidableEq ι] in
+theorem isCompact_sameSums [DecidableEq κ] (b : ι → κ) (p : ι → ℝ) :
+    IsCompact (sameSums b p) := by
+  have h1 : IsCompact (Set.univ.pi fun _ : ι ↦ Set.Icc (0 : ℝ) 1) :=
+    isCompact_univ_pi fun _ ↦ isCompact_Icc
+  refine h1.of_isClosed_subset ?_ fun q hq i _ ↦ hq.1 i
+  refine IsClosed.and ?_ ?_
+  · simp only [Set.ofPred_forall]
+    exact isClosed_iInter fun i ↦ isClosed_Icc.preimage (continuous_apply i)
+  · simp only [Set.ofPred_forall]
+    exact isClosed_iInter fun c ↦ isClosed_eq
+      (continuous_finsetSum _ fun i _ ↦ continuous_apply i) continuous_const
+
+/-- Changing two chances of one block without changing their sum stays in `sameSums`. -/
+theorem update_mem_sameSums [DecidableEq κ] {b : ι → κ} {p q : ι → ℝ} (hq : q ∈ sameSums b p)
+    {i j : ι} (hij : i ≠ j) (hb : b i = b j) {x y : ℝ} (hx : x ∈ Set.Icc 0 1)
+    (hy : y ∈ Set.Icc 0 1) (hxy : x + y = q i + q j) :
+    update (update q i x) j y ∈ sameSums b p := by
+  refine ⟨fun k ↦ ?_, fun c ↦ ?_⟩
+  · by_cases h1 : k = j
+    · subst h1; simpa using hy
+    · by_cases h2 : k = i
+      · subst h2; simpa [h1] using hx
+      · simpa [h1, h2] using hq.1 k
+  · rw [← hq.2 c, sum_update_two (fun x ↦ x) _ q hij]
+    by_cases hc : b i = c
+    · rw [ite_eq_left (by simp [hc]), ite_eq_left (by simp [← hb, hc])]
+      linarith
+    · rw [ite_eq_right (by simp [hc]), ite_eq_right (by simp [← hb, hc])]
+      ring
+
 /-- **The worst case has one common chance per block.** With the sum of chances in each block
 given, no choice of unequal chances gives a larger expected score than some choice where each
 block only uses `0`, `1` and one common value. -/
@@ -153,22 +188,11 @@ theorem exists_equal_inside [DecidableEq κ] {b : ι → κ} {g : Finset ι → 
       (∀ c, ∑ i with b i = c, q i = ∑ i with b i = c, p i) ∧
       meanScore p g ≤ meanScore q g ∧
       ∀ i j, b i = b j → q i ∈ Set.Ioo 0 1 → q j ∈ Set.Ioo 0 1 → q i = q j := by
-  let K : Set (ι → ℝ) := {q | (∀ i, q i ∈ Set.Icc 0 1) ∧
-    ∀ c, ∑ i with b i = c, q i = ∑ i with b i = c, p i}
-  have hK : IsCompact K := by
-    have h1 : IsCompact (Set.univ.pi fun _ : ι ↦ Set.Icc (0 : ℝ) 1) :=
-      isCompact_univ_pi fun _ ↦ isCompact_Icc
-    refine h1.of_isClosed_subset ?_ fun q hq i _ ↦ hq.1 i
-    refine IsClosed.and ?_ ?_
-    · simp only [Set.setOf_forall]
-      exact isClosed_iInter fun i ↦ isClosed_Icc.preimage (continuous_apply i)
-    · simp only [Set.setOf_forall]
-      exact isClosed_iInter fun c ↦ isClosed_eq
-        (continuous_finsetSum _ fun i _ ↦ continuous_apply i) continuous_const
+  have hK := isCompact_sameSums b p
   have hF := continuous_meanScore g
   obtain ⟨q₀, hq₀, hmax⟩ := hK.exists_isMaxOn ⟨p, hp, fun _ ↦ rfl⟩ hF.continuousOn
   obtain ⟨q, ⟨hqK, hq⟩, hmin⟩ := (hK.inter_right (isClosed_le continuous_const hF)).exists_isMinOn
-    (f := fun q : ι → ℝ ↦ ∑ i, q i ^ 2) (s := K ∩ {q | meanScore q₀ g ≤ meanScore q g})
+    (f := fun q : ι → ℝ ↦ ∑ i, q i ^ 2) (s := sameSums b p ∩ {q | meanScore q₀ g ≤ meanScore q g})
     ⟨q₀, hq₀, le_rfl⟩ (continuous_finsetSum _ fun i _ ↦ (continuous_apply i).pow 2).continuousOn
   refine ⟨q, hqK.1, hqK.2, (hmax ⟨hp, fun _ ↦ rfl⟩).trans hq, fun i j hb hi hj ↦ ?_⟩
   by_contra hne
@@ -176,22 +200,11 @@ theorem exists_equal_inside [DecidableEq κ] {b : ι → κ} {g : Finset ι → 
   obtain ⟨A, B, C, hABC⟩ := exists_meanScore_pair hg q hij hb
   have hqq := hABC q fun _ _ _ ↦ rfl
   have hmove (x y : ℝ) (hx : x ∈ Set.Icc 0 1) (hy : y ∈ Set.Icc 0 1) (hxy : x + y = q i + q j) :
-      update (update q i x) j y ∈ K ∧
+      update (update q i x) j y ∈ sameSums b p ∧
         meanScore (update (update q i x) j y) g = A + B * (q i + q j) + C * (x * y) := by
-    refine ⟨⟨fun k ↦ ?_, fun c ↦ ?_⟩, ?_⟩
-    · by_cases h1 : k = j
-      · subst h1; simpa using hy
-      · by_cases h2 : k = i
-        · subst h2; simpa [h1] using hx
-        · simpa [h1, h2] using hqK.1 k
-    · rw [← hqK.2 c, sum_update_two (fun x ↦ x) _ q hij]
-      by_cases hc : b i = c
-      · rw [if_pos (by simp [hc]), if_pos (by simp [← hb, hc])]
-        linarith
-      · rw [if_neg (by simp [hc]), if_neg (by simp [← hb, hc])]
-        ring
-    · rw [hABC _ fun k h1 h2 ↦ by simp [h1, h2]]
-      simp only [update_self, update_of_ne hij, hxy]
+    refine ⟨update_mem_sameSums hqK hij hb hx hy hxy, ?_⟩
+    rw [hABC _ fun k h1 h2 ↦ by simp [h1, h2]]
+    simp only [update_self, update_of_ne hij, hxy]
   have hpos : 0 < (q i - q j) ^ 2 := by
     have h := sub_ne_zero.2 hne
     positivity
@@ -204,7 +217,7 @@ theorem exists_equal_inside [DecidableEq κ] {b : ι → κ} {g : Finset ι → 
       nlinarith [mul_nonneg hC hpos.le]
     have h4 := hmin ⟨h1, (hq.trans h3).trans h2.ge⟩
     simp only [Set.mem_setOf_eq] at h4
-    rw [sum_update_two (fun x ↦ x ^ 2) _ q hij, if_pos (mem_univ i), if_pos (mem_univ j)] at h4
+    rw [sum_update_two (fun x ↦ x ^ 2) _ q hij, ite_eq_left (mem_univ i), ite_eq_left (mem_univ j)] at h4
     nlinarith
   · obtain ⟨t, ht⟩ : ∃ t, t = min (min (q i) (q j)) (min (1 - q i) (1 - q j)) := ⟨_, rfl⟩
     have ht0 : 0 < t := by
@@ -262,8 +275,8 @@ theorem tally_insert {i : ι} {s : Finset ι} (hi : i ∉ s) :
   rw [Pi.add_apply, tally, tally, filter_insert]
   by_cases hc : b i = c
   · subst hc
-    rw [if_pos rfl, card_insert_of_notMem (by simp [hi]), Pi.single_eq_same, add_comm]
-  · rw [if_neg hc, Pi.single_eq_of_ne (Ne.symm hc), zero_add]
+    rw [ite_eq_left rfl, card_insert_of_notMem (by simp [hi]), Pi.single_eq_same, add_comm]
+  · rw [ite_eq_right hc, Pi.single_eq_of_ne (Ne.symm hc), zero_add]
 
 theorem blockSymmetric_tally (b : ι → κ) (h : (κ → ℕ) → ℝ) :
     BlockSymmetric b fun s ↦ h (tally b s) := by
@@ -294,9 +307,10 @@ theorem countMean_union {c : κ} {x : ℝ} {E T : Finset ι} (hE : ∀ i ∈ E, 
     have hE' : ∀ j ∈ E, b j = c ∧ p j = x := fun j hj ↦ hE j (mem_insert_of_mem hj)
     obtain ⟨hbi, hpi⟩ := hE i (mem_insert_self i E)
     rw [insert_union, countMean_insert (by simp [hi, hiT]), ih hE' hET, ih hE' hET, hbi, hpi,
-      card_insert_of_notMem hi, runMean, zero_add, ← add_zero 1, ← runMean_shift, add_zero]
-    congr 3
-    ext j
+      card_insert_of_notMem hi, runMean]
+    congr 2
+    refine Eq.trans ?_ (runMean_shift x #E (fun j ↦ countMean b h p T (k + Pi.single c j)) 1 0)
+    refine congrArg (fun F ↦ runMean x #E F 0) (funext fun j ↦ ?_)
     rw [add_assoc, ← Pi.single_add]
 
 theorem runMean_zero (m : ℕ) (f : ℕ → ℝ) (j : ℕ) : runMean 0 m f j = f j := by
