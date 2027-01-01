@@ -6,6 +6,7 @@ Authors: Sven Hardy Benson
 module
 
 public import WaveLib
+import WaveLib.Seed.RobustDriftRegression
 
 /-! Small exact smoke tests; the 100 broader contributor proof tasks remain open. -/
 
