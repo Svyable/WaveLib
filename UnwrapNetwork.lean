@@ -6,6 +6,7 @@ Authors: Sven Hardy Benson
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Combinatorics.SimpleGraph.Prod
 public import WaveLib.Sampling.Unwrap
 
@@ -24,15 +25,19 @@ Call an edge *reliable* if `2 * s e + 4 * ε < P`. Only reliable edges matter:
   even one that uses all readings and all the other edges together.
 * `exists_recover_all_iff_preconnected`: hence, for `8 * ε < P`, all differences can be recovered
   within `2 * ε` exactly when the reliable edges connect the network.
+* `exists_recover_readAt_iff`: if only some vertices are read, the same holds with the distances
+  between them as step bounds. This says how far apart sensors may be.
 * `reliable_boxProd_preconnected`: in an image, reliable rows and one reliable column are enough.
 
 Unwrapping along a spanning tree of good edges is a standard method: N. H. Ching, D. Rosenfeld and
 M. Braun, *Two-dimensional phase unwrapping using a minimum spanning tree algorithm*, IEEE Trans.
 Image Process. 1 (1992). The step condition without noise is K. Itoh's (1982). The statements here
-say that in the worst case nothing is gained by using more than such a tree.
+say that a difference such a tree of reliable edges misses is missed, in the worst case, by every
+method.
 
 The bounds are deterministic. Nothing is said about random noise, about how to find the bounds `s`,
-or about the exact error between parts that no reliable edge joins.
+or about the exact error between parts that no reliable edge joins. There, using several paths
+together can beat every single path: `integration/check_network_unwrapping.py` has an example.
 -/
 
 @[expose] public section
@@ -225,7 +230,7 @@ theorem half_sub_le_of_not_reachable (hs : ∀ e, 0 ≤ s e) (hε : 0 ≤ ε)
     have hcross : ¬(reliable G s P ε).Adj a b → |α - β| ≤ s s(a, b) := fun hn => by
       have : P ≤ 2 * s s(a, b) + 4 * ε := not_lt.mp fun hlt => hn ⟨hab, hlt⟩
       linarith
-    by_cases ha : a ∈ S <;> by_cases hb : b ∈ S <;> simp only [ha, hb, if_true, if_false]
+    by_cases ha : a ∈ S <;> by_cases hb : b ∈ S <;> simp only [ha, hb, ite_true, ite_false]
     · simpa using hs _
     · exact hcross fun hadj => hb (hadj.symm.reachable.trans ha)
     · rw [abs_sub_comm]
@@ -237,7 +242,7 @@ theorem half_sub_le_of_not_reachable (hs : ∀ e, 0 ≤ s e) (hε : 0 ≤ ε)
     (fun a => ?_) (fun a => ?_)
   · have hv : v ∈ S := Reachable.refl v
     have hu : u ∉ S := h
-    simp only [hv, hu, if_true, if_false] at h₁
+    simp only [hv, hu, ite_true, ite_false] at h₁
     linarith
   · refine (norm_coe_sub_coe_le _ _).trans ?_
     split_ifs
@@ -280,6 +285,86 @@ theorem exists_recover_all_iff_preconnected (hP : 0 < P) (hs : ∀ e, 0 ≤ s e)
   have h₂ := abs_le.mp (hz v)
   simp only [unwrapAlong_coe hz']
   exact abs_le.mpr ⟨by linarith, by linarith⟩
+
+/-! ### Readings at some of the vertices -/
+
+theorem stepDist_le (hs : ∀ e, 0 ≤ s e) (w : G.Walk u v) :
+    stepDist G s u v ≤ (w.edges.map s).sum := ciInf_le (bddBelow_walkSum hs) w
+
+theorem stepDist_comm (G : SimpleGraph V) (s : Sym2 V → ℝ) (u v : V) :
+    stepDist G s u v = stepDist G s v u :=
+  Equiv.iInf_congr ⟨Walk.reverse, Walk.reverse, Walk.reverse_reverse, Walk.reverse_reverse⟩
+    fun w => by simp [Walk.edges_reverse]
+
+/-- With one bound for all edges, the distance is the number of edges times that bound. -/
+theorem stepDist_const {L : ℝ} (hL : 0 ≤ L) (h : G.Reachable u v) :
+    stepDist G (fun _ => L) u v = G.dist u v * L := by
+  have hsum : ∀ w : G.Walk u v, (w.edges.map fun _ => L).sum = w.length * L := fun w => by simp
+  have : Nonempty (G.Walk u v) := h
+  obtain ⟨w, hw⟩ := h.exists_walk_length_eq_dist
+  refine le_antisymm ?_ (le_ciInf fun w' => ?_)
+  · rw [← hw, ← hsum w]
+    exact stepDist_le (fun _ => hL) w
+  · rw [hsum]
+    exact mul_le_mul_of_nonneg_right (by exact_mod_cast dist_le w') hL
+
+/-- A signal on a set of vertices extends to the whole network as soon as it changes by at most the
+distance between any two of them (McShane's extension). -/
+theorem exists_extension (hs : ∀ e, 0 ≤ s e) (hG : G.Preconnected) {M : Set V} {x : M → ℝ}
+    (hx : ∀ a b : M, |x a - x b| ≤ stepDist G s a b) :
+    ∃ z : V → ℝ, StepsWithin G s z ∧ ∀ a : M, z a = x a := by
+  obtain hM | ⟨⟨a₀⟩⟩ := isEmpty_or_nonempty M
+  · exact ⟨fun _ => 0, fun a b _ => by simpa using hs _, fun a => hM.elim a⟩
+  have : Nonempty M := ⟨a₀⟩
+  have hbdd : ∀ v, BddBelow (Set.range fun a : M => x a + stepDist G s a v) := fun v =>
+    ⟨x a₀ - stepDist G s a₀ v, by
+      rintro _ ⟨a, rfl⟩
+      have h₁ := abs_le.mp (hx a₀ a)
+      have h₂ := abs_le.mp ((stepsWithin_stepDist hs (a : V)).abs_sub_le (hG a₀ v))
+      change _ ≤ x a + stepDist G s a v
+      rw [stepDist_comm G s a v]
+      linarith⟩
+  have hle : ∀ p q, G.Adj p q → (⨅ a : M, x a + stepDist G s a p) - s s(p, q) ≤
+      ⨅ a : M, x a + stepDist G s a q := fun p q h => le_ciInf fun a => by
+    have h₁ := ciInf_le (hbdd p) a
+    have h₂ := stepDist_le_add hs h (a : V)
+    rw [stepDist_comm G s p, stepDist_comm G s q] at h₂
+    linarith
+  refine ⟨fun v => ⨅ a : M, x a + stepDist G s a v, fun p q h => ?_, fun a => ?_⟩
+  · have h₁ := hle p q h
+    have h₂ := hle q p h.symm
+    rw [Sym2.eq_swap] at h₂
+    exact abs_le.mpr ⟨by linarith, by linarith⟩
+  · refine le_antisymm ((ciInf_le (hbdd a) a).trans_eq (by simp [stepDist_self hs]))
+      (le_ciInf fun b => ?_)
+    have := abs_le.mp (hx a b)
+    rw [stepDist_comm G s b a]
+    linarith
+
+/-- The distance, as a step bound for every pair of vertices in `M`. -/
+def distOn (G : SimpleGraph V) (s : Sym2 V → ℝ) (M : Set V) : Sym2 M → ℝ :=
+  Sym2.lift ⟨fun a b => stepDist G s a b, fun a b => stepDist_comm G s a b⟩
+
+/-- **Where readings are needed.** Let only the vertices in `M` be read. Their differences can be
+recovered within `2 * ε` exactly when `M` is connected by pairs at distance less than
+`P / 2 - 2 * ε`, whether or not a vertex in between is read. -/
+theorem exists_recover_readAt_iff (hP : 0 < P) (hs : ∀ e, 0 ≤ s e) (hε : 0 ≤ ε) (h : 8 * ε < P)
+    (hG : G.Preconnected) (M : Set V) :
+    (∃ X : (M → AddCircle P) → M → ℝ, ∀ x y, StepsWithin G s x →
+      ReadsWithin P (fun a : M => x a) y ε →
+        ∀ u v : M, |X y u - X y v - (x u - x v)| ≤ 2 * ε) ↔
+      (reliable ⊤ (distOn G s M) P ε).Preconnected := by
+  have hs' : ∀ e, 0 ≤ distOn G s M e := Sym2.ind fun a b => stepDist_nonneg hs (a : V) b
+  rw [← exists_recover_all_iff_preconnected hP hs' hε h]
+  refine exists_congr fun X => ⟨fun H u v x y hx hy => ?_, fun H x y hx hy u v =>
+    H u v (fun a => x a) y (fun a b _ => hx.abs_sub_le (hG a b)) hy⟩
+  obtain ⟨z, hz, hzx⟩ := exists_extension (x := x) hs hG fun a b => by
+    by_cases hab : a = b
+    · subst hab
+      simpa using stepDist_nonneg hs (a : V) a
+    · exact hx a b hab
+  obtain rfl : (fun a : M => z a) = x := funext hzx
+  exact H z y hz hy u v
 
 /-! ### Images -/
 

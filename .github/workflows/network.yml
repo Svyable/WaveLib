@@ -2,7 +2,7 @@ name: Network trial
 on:
   push:
     branches: [scratch/mathfinlib-convex-decay]
-    paths: [Unwrap.lean, UnwrapNetwork.lean, .github/workflows/network.yml]
+    paths: [Unwrap.lean, UnwrapNetwork.lean, PhasorPlacement.lean, .github/workflows/network.yml]
 permissions:
   contents: read
 concurrency:
@@ -18,14 +18,24 @@ jobs:
         with: {persist-credentials: false, path: ci}
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with: {repository: Svyable/WaveLib, ref: 0608a929fd1f4e612264b97d69e891b50c1b5153, persist-credentials: false, path: wl}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {repository: Svyable/EnergyLib, ref: main, persist-credentials: false, path: el}
       - run: |
           set -euxo pipefail
           curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           export PATH="$HOME/.elan/bin:$PATH"
-          cd wl
+          cp ci/Unwrap.lean ci/UnwrapNetwork.lean wl/WaveLib/Sampling/
+          cd el
           lake update
           lake exe cache get
-          cp ../ci/Unwrap.lean ../ci/UnwrapNetwork.lean WaveLib/Sampling/
-          lake build +WaveLib.Sampling.SlipRate +WaveLib.Sampling.ToneFrequency
-          lake env lean -DautoImplicit=false -DwarningAsError=true WaveLib/Sampling/Unwrap.lean
-          lake env lean -DautoImplicit=false -DwarningAsError=true WaveLib/Sampling/UnwrapNetwork.lean
+          lake build EnergyLib.Foundations.Transmission
+          cat > /tmp/go.sh <<'S'
+          set -euxo pipefail
+          out=/tmp/out; mkdir -p $out/WaveLib/Seed $out/WaveLib/Sampling
+          export LEAN_PATH="$out:$LEAN_PATH"
+          for m in Seed/Sampling Sampling/Slew Sampling/Unwrap Sampling/UnwrapNetwork; do
+            lean -R ../wl -DautoImplicit=false -DwarningAsError=true -o $out/WaveLib/$m.olean ../wl/WaveLib/$m.lean
+          done
+          lean -R ../ci -DautoImplicit=false -DwarningAsError=true -o $out/PhasorPlacement.olean ../ci/PhasorPlacement.lean
+          S
+          lake env bash /tmp/go.sh
