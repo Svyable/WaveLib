@@ -1,0 +1,2943 @@
+{
+  "schemaVersion": 1,
+  "library": "WaveLib",
+  "cohort": "original-native-molecules",
+  "sourceRevision": "04fcbd6f9b7675c4abf537b453a7a9e771b7eb74",
+  "coverage": {
+    "proposed": 100,
+    "verified": 0
+  },
+  "scope": "Mechanism-driven mathematical proposals using existing WaveLib contracts. Not mathematical novelty, priority claims, verified results, active ownership assignments, or paper-inspired transfer targets.",
+  "exclusions": {
+    "seedTasks": "W001–W100 unchanged",
+    "paperInspired": "ATC-W001–100 separate; coordinated with paper-port lane, recheck exact statement overlap before proof. ATC-W029 general convolution may share the special exact-bin leakage dependency MOL-W028; ATC-W069 generic projector may support MOL-W041. Count a proved theorem once.",
+    "activePullRequests": [
+      4,
+      31,
+      35,
+      40,
+      41,
+      42
+    ],
+    "heldResearch": [
+      "odd replicate design",
+      "CPMG arbitrary pulse timing and global jitter",
+      "periodic noisy mean",
+      "geometric clock",
+      "expanding detector"
+    ]
+  },
+  "acceptance": "Confirm live scope/owner and actual native declaration signatures/units; pin source and dependencies, prove exact math and dropped-premise control in Lean with warning-fatal focused build, named standard-only axiom audits and independent fresh kernel replay. Distinguish witness, universal upper, equality/attainment, and practical illustration; no eligibility count until actual evidence. Review full theorem-text duplicates across both cohorts; use shared dependency rather than double count. Mechanisms may be revised or retired.",
+  "molecules": [
+    {
+      "id": "MOL-W001",
+      "family": "Clipping, energy and headroom",
+      "title": "Rail-error exact finite budget",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/ClipRound.lean",
+          "blobSha": "1b190dc3fad73ffee907a1d7f398df342de46ba1",
+          "declaration": "loss_exact",
+          "observedHeader": "theorem loss_exact (hL : 0 ≤ L) (x : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/ClipRound.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "sampleEnergy_scale",
+          "observedHeader": "theorem sampleEnergy_scale (x : Fin N → ℝ) (a : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "For L≥0 and finite x, clipping error energy is Σ(max(|x_i|−L,0))²; affine output scaling g multiplies by g²; equality for each sample, not only envelope.",
+      "falsifier": "x=(0,3),L=1,g=2: error energy 16, not 4.",
+      "consumer": {
+        "path": "docs/clip/index.html",
+        "description": "Proposed extension to the existing clip desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W002",
+      "family": "Clipping, energy and headroom",
+      "title": "Rounding energy at a saturated rail",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/ClipRound.lean",
+          "blobSha": "1b190dc3fad73ffee907a1d7f398df342de46ba1",
+          "declaration": "clipped_error_le",
+          "observedHeader": "theorem clipped_error_le (hs : 0 < s) (hL : 0 ≤ L) (x : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/ClipRound.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "peakWithin.energy_le",
+          "observedHeader": "theorem peakWithin.energy_le {x : Fin N → ℝ} {B : ℝ} (h : peakWithin x B) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "For s>0,L≥0, input |x_i|≤L, native clip-before-nearest-grid error energy ≤N(s/2)². Attaining midpoint inside rail if present; output grid may slightly exceed rail.",
+      "falsifier": "A rail narrower than s/2 can remove midpoint attainment.",
+      "consumer": {
+        "path": "docs/clip/index.html",
+        "description": "Proposed extension to the existing clip desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W003",
+      "family": "Clipping, energy and headroom",
+      "title": "Mean-bias calibration after clipping",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/ClipRound.lean",
+          "blobSha": "1b190dc3fad73ffee907a1d7f398df342de46ba1",
+          "declaration": "loss_exact",
+          "observedHeader": "theorem loss_exact (hL : 0 ≤ L) (x : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/ClipRound.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "centeredEnergy_decomp",
+          "observedHeader": "theorem centeredEnergy_decomp (x : Fin N → ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "For finite real x, clipping residual r has E(r)=centeredEnergy(r)+N·mean(r)²; exact criterion for zero mean bias is Σr_i=0, not merely equal number of clipped samples.",
+      "falsifier": "x=(3,−2),L=1: opposite clipping events but nonzero bias.",
+      "consumer": {
+        "path": "docs/clip/index.html",
+        "description": "Proposed extension to the existing clip desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W004",
+      "family": "Clipping, energy and headroom",
+      "title": "Residual peak from energy and rail",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "peakWithin_ceilingPeak",
+          "observedHeader": "theorem peakWithin_ceilingPeak (x : Fin N → ℝ) : peakWithin x (ceilingPeak x) :=",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        },
+        {
+          "path": "WaveLib/ClipRound.lean",
+          "blobSha": "1b190dc3fad73ffee907a1d7f398df342de46ba1",
+          "declaration": "loss_exact",
+          "observedHeader": "theorem loss_exact (hL : 0 ≤ L) (x : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/ClipRound.lean"
+        }
+      ],
+      "claimAndAssumptions": "If sampleEnergy(x)≤E≥0, each clip residual magnitude ≤max(√E−L,0); one nonzero sample attains, N>0,L≥0.",
+      "falsifier": "N=2, x=(√E,0) defeats √(E/N) peak claim.",
+      "consumer": {
+        "path": "docs/headroom/index.html",
+        "description": "Proposed extension to the existing headroom desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W005",
+      "family": "Clipping, energy and headroom",
+      "title": "Noise-aware gain inversion under quantizer",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/RailChannel.lean",
+          "blobSha": "faf59bb3c180040773e5bb34d162edd8f259e170",
+          "declaration": "clippedChannel_safe_iff",
+          "observedHeader": "theorem clippedChannel_safe_iff (g B : ℝ) (hs : 0 < s) (hL : 0 ≤ L) (hM : 0 ≤ M) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/RailChannel.lean"
+        },
+        {
+          "path": "WaveLib/Headroom.lean",
+          "blobSha": "431cb69ca0437dbff84b70a81b958c0e2d4b6d93",
+          "declaration": "noiseBudget_gain_iff",
+          "observedHeader": "theorem noiseBudget_gain_iff (g L M : ℝ) {B : ℝ} (hB : 0 < B) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Headroom.lean"
+        }
+      ],
+      "claimAndAssumptions": "For nonnegative clipped peak Q, additive noise M and rail A, all outputs safe iff M≤A and |g|Q≤A−M; if Q=0 gain unconstrained. Consume exact clippedChannel witness.",
+      "falsifier": "M>A defeats every gain, even g=0.",
+      "consumer": {
+        "path": "docs/headroom/index.html",
+        "description": "Proposed extension to the existing headroom desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W006",
+      "family": "Clipping, energy and headroom",
+      "title": "Shared-input cancellation through independent noise",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Multipath.lean",
+          "blobSha": "1c13965d1dbe616db37fb69e76cb1305259fa713",
+          "declaration": "multipath_cancel",
+          "observedHeader": "theorem multipath_cancel (a : ℝ) (d : ℕ) (x : ℕ → ℝ) (n : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Multipath.lean"
+        },
+        {
+          "path": "WaveLib/Headroom.lean",
+          "blobSha": "431cb69ca0437dbff84b70a81b958c0e2d4b6d93",
+          "declaration": "additiveChannel_attains",
+          "observedHeader": "theorem additiveChannel_attains (g : ℝ) {B M : ℝ} (hB : 0 ≤ B) (hM : 0 ≤ M) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Headroom.lean"
+        }
+      ],
+      "claimAndAssumptions": "For paired equal-lag taps a,−a plus independent |noise|≤M, exact worst output M at every tick, independent source envelope; noise is not canceled by path grouping.",
+      "falsifier": "Residual noise M>0 defeats zero-output claim.",
+      "consumer": {
+        "path": "docs/echo/index.html",
+        "description": "Proposed extension to the existing echo desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W007",
+      "family": "Clipping, energy and headroom",
+      "title": "Clip-before-gain versus gain-before-clip",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/ClipRound.lean",
+          "blobSha": "1b190dc3fad73ffee907a1d7f398df342de46ba1",
+          "declaration": "clip_fixed",
+          "observedHeader": "theorem clip_fixed (hx : |x| ≤ L) : saturatingClip L x = x := by",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/ClipRound.lean"
+        },
+        {
+          "path": "WaveLib/Headroom.lean",
+          "blobSha": "431cb69ca0437dbff84b70a81b958c0e2d4b6d93",
+          "declaration": "additiveChannel_peak",
+          "observedHeader": "theorem additiveChannel_peak {x noise : ℕ → ℝ} {B M : ℝ} (g : ℝ)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Headroom.lean"
+        }
+      ],
+      "claimAndAssumptions": "For nonnegative L,B and real g, prove clip_{|g|L}(gx)=g clip_L(x), then additive bounded noise peak |g|min(B,L)+M when input |x|≤B.",
+      "falsifier": "Using unchanged output rail L fails at g=2,x=L.",
+      "consumer": {
+        "path": "docs/rails/index.html",
+        "description": "Proposed extension to the existing rails desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W008",
+      "family": "Clipping, energy and headroom",
+      "title": "Bias-corrected rail loss",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/ClipRound.lean",
+          "blobSha": "1b190dc3fad73ffee907a1d7f398df342de46ba1",
+          "declaration": "loss_exact",
+          "observedHeader": "theorem loss_exact (hL : 0 ≤ L) (x : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/ClipRound.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "optimal_offset_iff",
+          "observedHeader": "theorem optimal_offset_iff (x : Fin N → ℝ) (c : ℝ) (h : 0 < N) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "Given finite nonempty x and clipped c, best constant correction to c in squared loss equals mean(x−c); exact residual energy is centeredEnergy(x−c).",
+      "falsifier": "x=(3,3),L=1: uncorrected error 8, corrected zero; correction may exceed physical rail.",
+      "consumer": {
+        "path": "docs/clip/index.html",
+        "description": "Proposed extension to the existing clip desk; no UI or runtime guarantee yet."
+      },
+      "priority": "first-cohort",
+      "proofObligation": "Define r_i=x_i−clip_L(x_i). Compare Σ(r_i−c)² against c=mean(r) using native offset_loss; prove translated reconstruction exact iff centeredEnergy r=0. Add c=2 for x=(3,3), L=1; explicitly separate software correction from requiring corrected values to remain inside rail."
+    },
+    {
+      "id": "MOL-W009",
+      "family": "Clipping, energy and headroom",
+      "title": "Quantized finite alphabet output moments",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Windows.lean",
+          "blobSha": "51d4b9c51db92a25dbc50b5fe8b98c3d395b5c82",
+          "declaration": "window_iff",
+          "observedHeader": "theorem window_iff (hs : 0 < s) (hl : 0 ≤ L) (P : (Fin n → ℝ) → Prop) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Windows.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "peakWithin.energy_eq_iff",
+          "observedHeader": "theorem peakWithin.energy_eq_iff {x : Fin N → ℝ} {B : ℝ} (h : peakWithin x B) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "For s>0,L≥0,N>0, independent quantized samples attain exact maximum sampleEnergy=N·Q² where Q=max |code value|; equality iff every sample has magnitude Q.",
+      "falsifier": "If a shared input constraint fixes all samples except one, independent attainment fails.",
+      "consumer": {
+        "path": "docs/windows/index.html",
+        "description": "Proposed extension to the existing windows desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W010",
+      "family": "Clipping, energy and headroom",
+      "title": "Gain sign and clipping residual parity",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/ClipRound.lean",
+          "blobSha": "1b190dc3fad73ffee907a1d7f398df342de46ba1",
+          "declaration": "clip_idempotent",
+          "observedHeader": "theorem clip_idempotent (hL : 0 ≤ L) (x : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/ClipRound.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "sampleL1_add_le",
+          "observedHeader": "theorem sampleL1_add_le (x y : Fin N → ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "For L≥0 define r=x−clip_L(x); r(−x)=−r(x), and sampleL1(r(x)+r(y))≤sampleL1(r(x))+sampleL1(r(y)); opposite inputs attain exact cancellation.",
+      "falsifier": "Replacing r(x+y) by r(x)+r(y) fails x=y=.75L.",
+      "consumer": {
+        "path": "docs/clip/index.html",
+        "description": "Proposed extension to the existing clip desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W011",
+      "family": "Sampling, multirate and finite slew",
+      "title": "Sharp FIR timing transfer",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/FIR/Slew.lean",
+          "blobSha": "328ec6ccdd0d2063e2370107f88dda0a2b4e9fc5",
+          "declaration": "tapOutput_slew_bound",
+          "observedHeader": "theorem tapOutput_slew_bound {K : ℕ} (h : Fin K → ℝ) {x : ℕ → ℝ} {B S : ℝ}",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/FIR/Slew.lean"
+        },
+        {
+          "path": "WaveLib/Sampling/Slew.lean",
+          "blobSha": "ffaa542397b695e147377c1b1377e77faa8f2283",
+          "declaration": "linearHold_clock_bound",
+          "observedHeader": "theorem linearHold_clock_bound {x : ℕ → ℝ} {T S α β : ℝ} (ht : 0 < T)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Sampling/Slew.lean"
+        }
+      ],
+      "claimAndAssumptions": "For bounded-slew sequence S per tick and common time offset Δ at sampling period T>0, FIR evaluated on linear holds differs by ≤tapBudget(h)·S|Δ|/T at settled indices (all lags valid). One tap and ramp attain.",
+      "falsifier": "Independent per-tap clock offsets no longer cancel even for zero DC.",
+      "consumer": {
+        "path": "docs/chain/index.html",
+        "description": "Proposed extension to the existing chain desk; no UI or runtime guarantee yet."
+      },
+      "priority": "first-cohort",
+      "proofObligation": "Define H_x at fractional time using native linearHold and restrict to valid settled lag indices. Show H_{x}(j+α)−H_x(j+β) bound across clock intervals via linearHold_global_difference, then sum |h_j| times S|Δ|/T. For one nonzero tap and unbounded ramp equality; finite rail needs a sufficiently long local ramp."
+    },
+    {
+      "id": "MOL-W012",
+      "family": "Sampling, multirate and finite slew",
+      "title": "Decimated slew certificate",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Sampling/Slew.lean",
+          "blobSha": "ffaa542397b695e147377c1b1377e77faa8f2283",
+          "declaration": "abs_sub_steps",
+          "observedHeader": "theorem abs_sub_steps {x : ℕ → ℝ} {S : ℝ} (hx : SlewWithin x S)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Sampling/Slew.lean"
+        },
+        {
+          "path": "WaveLib/Seed/Multirate.lean",
+          "blobSha": "34e0ab32b99f1824bc5392a713873c6c579ba172",
+          "declaration": "decimate_comp",
+          "observedHeader": "theorem decimate_comp (a b p q : ℕ) (x : ℕ → ℝ) (n : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Multirate.lean"
+        }
+      ],
+      "claimAndAssumptions": "For d≥1, SlewWithin x S implies consecutive decimated samples differ ≤dS at fixed phase; ramp sharp. Composition d1,d2 multiplies bound exactly.",
+      "falsifier": "x_n=nS,d=3 violates unchanged S bound.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W013",
+      "family": "Sampling, multirate and finite slew",
+      "title": "Phase offset recovery from slew",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/Multirate.lean",
+          "blobSha": "34e0ab32b99f1824bc5392a713873c6c579ba172",
+          "declaration": "phaseDecoder_bound",
+          "observedHeader": "theorem phaseDecoder_bound (hd : 0 < d) {keep : Fin d → Bool} {B ε : ℝ}",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Multirate.lean"
+        },
+        {
+          "path": "WaveLib/Sampling/Slew.lean",
+          "blobSha": "ffaa542397b695e147377c1b1377e77faa8f2283",
+          "declaration": "abs_sub_steps",
+          "observedHeader": "theorem abs_sub_steps {x : ℕ → ℝ} {S : ℝ} (hx : SlewWithin x S)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Sampling/Slew.lean"
+        }
+      ],
+      "claimAndAssumptions": "For retained phase sample within d−1 ticks of an omitted sample, reconstruct omitted via nearest retained sample, error ≤ε+S·distance, capped by B if zero decoder preferred; use fixed known phase positions.",
+      "falsifier": "No retained phase leaves only B guarantee; arbitrary jump defeats distance term.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W014",
+      "family": "Sampling, multirate and finite slew",
+      "title": "Bracket interpolation from two noisy phase endpoints",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Sampling/Slew.lean",
+          "blobSha": "ffaa542397b695e147377c1b1377e77faa8f2283",
+          "declaration": "linearHold_global_difference",
+          "observedHeader": "theorem linearHold_global_difference {x : ℕ → ℝ} {S α β : ℝ} (hs : SlewWithin x S)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Sampling/Slew.lean"
+        },
+        {
+          "path": "WaveLib/Seed/Multirate.lean",
+          "blobSha": "34e0ab32b99f1824bc5392a713873c6c579ba172",
+          "declaration": "phase_minimax_iff",
+          "observedHeader": "theorem phase_minimax_iff (hd : 0 < d) (keep : Fin d → Bool) {B ε : ℝ}",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Multirate.lean"
+        }
+      ],
+      "claimAndAssumptions": "For scalar values at n between observed a≤n≤b with errors ≤ε and slew S, feasible interval is intersection [y_a±(ε+S(n−a))] and [y_b±(ε+S(b−n))] and [−B,B]; midpoint radius half width, attain via ramps when endpoints jointly feasible.",
+      "falsifier": "Inconsistent endpoints produce empty interval rather than zero radius.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W015",
+      "family": "Sampling, multirate and finite slew",
+      "title": "Zero-stuff slew inflation",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/Multirate.lean",
+          "blobSha": "34e0ab32b99f1824bc5392a713873c6c579ba172",
+          "declaration": "decimate_zeroStuff",
+          "observedHeader": "theorem decimate_zeroStuff {d : ℕ} (hd : 0 < d) (x : ℕ → ℝ) (n : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Multirate.lean"
+        },
+        {
+          "path": "WaveLib/Sampling/Slew.lean",
+          "blobSha": "ffaa542397b695e147377c1b1377e77faa8f2283",
+          "declaration": "abs_sub_steps",
+          "observedHeader": "theorem abs_sub_steps {x : ℕ → ℝ} {S : ℝ} (hx : SlewWithin x S)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Sampling/Slew.lean"
+        }
+      ],
+      "claimAndAssumptions": "For d≥2, zero-stuffed x with |x|≤B has exact max step≤B regardless original slew; internal zeros separate adjacent retained samples; constant B attains.",
+      "falsifier": "Original constant signal has slew0 but inserted zeros create B jump.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W016",
+      "family": "Sampling, multirate and finite slew",
+      "title": "Delay startup boundary under slew",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/Multirate.lean",
+          "blobSha": "34e0ab32b99f1824bc5392a713873c6c579ba172",
+          "declaration": "delay_comp",
+          "observedHeader": "theorem delay_comp (a b : ℕ) (x : ℕ → ℝ) (n : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Multirate.lean"
+        },
+        {
+          "path": "WaveLib/FIR/Slew.lean",
+          "blobSha": "328ec6ccdd0d2063e2370107f88dda0a2b4e9fc5",
+          "declaration": "differenceRadius_nonneg",
+          "observedHeader": "theorem differenceRadius_nonneg {B S : ℝ} (hb : 0 ≤ B) (hs : 0 ≤ S)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/FIR/Slew.lean"
+        }
+      ],
+      "claimAndAssumptions": "For zero-padded delay d>0, |delay d x(n+1)−delay d x n|≤S after activation, ≤B at transition (and zero before); global bound max(B,S), startup control x0=B.",
+      "falsifier": "Using S only fails constant nonzero input.",
+      "consumer": {
+        "path": "docs/chain/index.html",
+        "description": "Proposed extension to the existing chain desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W017",
+      "family": "Sampling, multirate and finite slew",
+      "title": "Finite truncation versus decimation commute",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/Multirate.lean",
+          "blobSha": "34e0ab32b99f1824bc5392a713873c6c579ba172",
+          "declaration": "finiteSample_zeroExtend",
+          "observedHeader": "theorem finiteSample_zeroExtend {N : ℕ} (x : Fin N → ℝ) (i : Fin N) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Multirate.lean"
+        },
+        {
+          "path": "WaveLib/Seed/Multirate.lean",
+          "blobSha": "34e0ab32b99f1824bc5392a713873c6c579ba172",
+          "declaration": "decimate_comp",
+          "observedHeader": "theorem decimate_comp (a b p q : ℕ) (x : ℕ → ℝ) (n : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Multirate.lean"
+        }
+      ],
+      "claimAndAssumptions": "For d≥1 phase p, finite zero extension of restriction to N agrees with decimation restricted to indices d n+p<N, and vanishes afterward; exact retained length max(0,ceil((N−p)/d)).",
+      "falsifier": "N=5,d=2,p=1 retains two not three samples.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W018",
+      "family": "Sampling, multirate and finite slew",
+      "title": "Hold interpolation midpoint sharp uncertainty",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/Multirate.lean",
+          "blobSha": "34e0ab32b99f1824bc5392a713873c6c579ba172",
+          "declaration": "linearHold_bounds",
+          "observedHeader": "theorem linearHold_bounds (x : ℕ → ℝ) (n : ℕ) {α : ℝ} (h0 : 0 ≤ α) (h1 : α ≤ 1) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Multirate.lean"
+        },
+        {
+          "path": "WaveLib/Sampling/Slew.lean",
+          "blobSha": "ffaa542397b695e147377c1b1377e77faa8f2283",
+          "declaration": "linearHold_difference_bound",
+          "observedHeader": "theorem linearHold_difference_bound {x : ℕ → ℝ} {S : ℝ} (hx : SlewWithin x S)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Sampling/Slew.lean"
+        }
+      ],
+      "claimAndAssumptions": "For fixed endpoints noisy with individual errors ε0,ε1, fractional α∈[0,1], linear-hold uncertainty radius (1−α)ε0+α ε1, simultaneous signed endpoint errors attain.",
+      "falsifier": "Outside α∈[0,1], absolute interpolation coefficients are required.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W019",
+      "family": "Sampling, multirate and finite slew",
+      "title": "Telescoping ramp energy certificate",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/Multirate.lean",
+          "blobSha": "34e0ab32b99f1824bc5392a713873c6c579ba172",
+          "declaration": "difference_sum",
+          "observedHeader": "theorem difference_sum (x : ℕ → ℝ) (N : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Multirate.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "crossInner_sq_le",
+          "observedHeader": "theorem crossInner_sq_le (x y : Fin N → ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "N≥1: (x_N−x_0)²≤NΣ_{k<N}(x_{k+1}−x_k)², equality iff increments constant. Discrete integrated-noise energy controls endpoint drift.",
+      "falsifier": "Alternating increments with zero total show converse fails.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W020",
+      "family": "Sampling, multirate and finite slew",
+      "title": "Phase-subset energy minimax",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/Multirate.lean",
+          "blobSha": "34e0ab32b99f1824bc5392a713873c6c579ba172",
+          "declaration": "phase_minimax_iff",
+          "observedHeader": "theorem phase_minimax_iff (hd : 0 < d) (keep : Fin d → Bool) {B ε : ℝ}",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Multirate.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "peakWithin.energy_le",
+          "observedHeader": "theorem peakWithin.energy_le {x : Fin N → ℝ} {B : ℝ} (h : peakWithin x B) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "For finite prefix of length N with independent bound B and retained observation error ε, exact total squared minimax error Σ phaseRadius(n)² (independent coordinate boxes); construct joint opposite pulse vectors.",
+      "falsifier": "A single total noise-energy budget couples coordinates, so box sum may overstate sharp risk.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W021",
+      "family": "Spectral transforms and windows",
+      "title": "Window normalization exact noise factor",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/WindowBounds.lean",
+          "blobSha": "1f95e7e9185c8803501b738e1a0c6153063be0b6",
+          "declaration": "coherentGain_normalize",
+          "observedHeader": "theorem coherentGain_normalize {w : Fin N → ℝ} (hg : coherentGain w ≠ 0) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/WindowBounds.lean"
+        },
+        {
+          "path": "WaveLib/Seed/NativeFourier.lean",
+          "blobSha": "48b774666aa874b75db95590d79ffe3dd6bde775",
+          "declaration": "dftBin_energy",
+          "observedHeader": "theorem dftBin_energy (x : Fin N → ℂ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/NativeFourier.lean"
+        }
+      ],
+      "claimAndAssumptions": "For N>0, nonzero coherent gain g, real window w and noise x, DFT of normalized windowed x has energy NΣ|w_i x_i/g|²; exact worst under Σ|x|²≤E is N E max_i(w_i/g)².",
+      "falsifier": "Hann g=0 at N=2: normalization invalid.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "first-cohort",
+      "proofObligation": "At N>0 and g=coherentGain w≠0, extend real error to ℂ, apply dftBin_energy to (w/g)·e. Use finite max over |w_i/g|², derive exact sup by mass √E at maximizing index; E=0 gives zero. Explicit Hann N=2 rejects normalization."
+    },
+    {
+      "id": "MOL-W022",
+      "family": "Spectral transforms and windows",
+      "title": "DC removal via Parseval",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "centeredEnergy_decomp",
+          "observedHeader": "theorem centeredEnergy_decomp (x : Fin N → ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        },
+        {
+          "path": "WaveLib/Seed/NativeFourier.lean",
+          "blobSha": "48b774666aa874b75db95590d79ffe3dd6bde775",
+          "declaration": "dftBin_energy",
+          "observedHeader": "theorem dftBin_energy (x : Fin N → ℂ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/NativeFourier.lean"
+        }
+      ],
+      "claimAndAssumptions": "For real finite x,N>0, centeredEnergy x = (Σ_{k≠0}|DFT x(k)|²)/N, prove center changes only DC via root-of-unity orthogonality.",
+      "falsifier": "Constant nonzero trace has zero centered energy, not zero total energy.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W023",
+      "family": "Spectral transforms and windows",
+      "title": "Spectral loss from window mismatch",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/WindowBounds.lean",
+          "blobSha": "1f95e7e9185c8803501b738e1a0c6153063be0b6",
+          "declaration": "applyWindow_loss",
+          "observedHeader": "theorem applyWindow_loss (w x : Fin N → ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/WindowBounds.lean"
+        },
+        {
+          "path": "WaveLib/Seed/SpectralRecovery.lean",
+          "blobSha": "bfaadc4377473dd7001915879233c890466b31b6",
+          "declaration": "loss_parseval",
+          "observedHeader": "theorem loss_parseval [NeZero N] (x z : Fin N → ℂ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/SpectralRecovery.lean"
+        }
+      ],
+      "claimAndAssumptions": "For same finite real input x and two windows w,v,N>0, DFT loss Σ|DFT(wx)−DFT(vx)|²=NΣ((w−v)x)². Peak bound B gives sharp B²-weighted window distance.",
+      "falsifier": "If x supported only where w=v, same output despite unequal windows.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W024",
+      "family": "Spectral transforms and windows",
+      "title": "Sharp coefficient noise-to-time pointwise bound",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/SpectralRecovery.lean",
+          "blobSha": "bfaadc4377473dd7001915879233c890466b31b6",
+          "declaration": "decode_bin",
+          "observedHeader": "theorem decode_bin [NeZero N] (hx : Admissible A x) (hy : Observes E s x y)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/SpectralRecovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/NativeFourier.lean",
+          "blobSha": "48b774666aa874b75db95590d79ffe3dd6bde775",
+          "declaration": "idftBin_dftBin",
+          "observedHeader": "theorem idftBin_dftBin (x : Fin N → ℂ) (i : Fin N) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/NativeFourier.lean"
+        }
+      ],
+      "claimAndAssumptions": "If spectral errors bounded independently by radius r_k≥0 and N>0, inverse DFT peak error ≤Σr_k/N; choose phases aligned to chosen sample for attainment. Distinct from total L2 risk.",
+      "falsifier": "Energy-only error budget gives different √N scaling.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W025",
+      "family": "Spectral transforms and windows",
+      "title": "Spectral energy projection versus peak",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/SpectralRecovery.lean",
+          "blobSha": "bfaadc4377473dd7001915879233c890466b31b6",
+          "declaration": "projection_error",
+          "observedHeader": "theorem projection_error [NeZero N] (s : Finset (Fin N)) (x : Fin N → ℂ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/SpectralRecovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "peakWithin.energy_le",
+          "observedHeader": "theorem peakWithin.energy_le {x : Fin N → ℝ} {B : ℝ} (h : peakWithin x B) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "N>0, spectral omitted energy D implies every sample reconstruction error ≤√(D/N) by Parseval; show sharper ≤Σ omitted magnitudes/N when available.",
+      "falsifier": "One omitted tone spreads energy; bound need not attained for fixed support.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W026",
+      "family": "Spectral transforms and windows",
+      "title": "Noise amplification in windowed DFT bin",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/SpectralBounds.lean",
+          "blobSha": "0821879a61eb0a5835c4b6e8f763448b710e8d2e",
+          "declaration": "dftBin_linear",
+          "observedHeader": "theorem dftBin_linear (a b : ℂ) (x y : Fin N → ℂ) (k : Fin N) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/SpectralBounds.lean"
+        },
+        {
+          "path": "WaveLib/Seed/WindowBounds.lean",
+          "blobSha": "1f95e7e9185c8803501b738e1a0c6153063be0b6",
+          "declaration": "applyWindow_energy_le",
+          "observedHeader": "theorem applyWindow_energy_le {w : Fin N → ℝ} (hw : ∀ i, |w i| ≤ 1) (x : Fin N → ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/WindowBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "For real window w and finite complex noise e with Σ|e|²≤E, exact worst squared single-bin DFT error EΣw_i² by matched complex phase, N>0.",
+      "falsifier": "Replacing Σw_i² by coherentGain² loses signed-window cases.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W027",
+      "family": "Spectral transforms and windows",
+      "title": "Disjoint spectral bands add exact error",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/SpectralRecovery.lean",
+          "blobSha": "bfaadc4377473dd7001915879233c890466b31b6",
+          "declaration": "projection_split",
+          "observedHeader": "theorem projection_split [NeZero N] (s : Finset (Fin N)) (x z : Fin N → ℂ)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/SpectralRecovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/NativeFourier.lean",
+          "blobSha": "48b774666aa874b75db95590d79ffe3dd6bde775",
+          "declaration": "dftBin_energy",
+          "observedHeader": "theorem dftBin_energy (x : Fin N → ℂ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/NativeFourier.lean"
+        }
+      ],
+      "claimAndAssumptions": "For disjoint bin sets s,t, project(s∪t)x=project s x+project t x, time-domain inner product zero, squared losses add; prove DFT injectivity and Parseval.",
+      "falsifier": "Overlapping singleton bin double counts energy.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W028",
+      "family": "Spectral transforms and windows",
+      "title": "Windowed tone leakage identity",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/SpectralBounds.lean",
+          "blobSha": "0821879a61eb0a5835c4b6e8f763448b710e8d2e",
+          "declaration": "phasor_add",
+          "observedHeader": "theorem phasor_add (ω : ℝ) (a b : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/SpectralBounds.lean"
+        },
+        {
+          "path": "WaveLib/Seed/WindowBounds.lean",
+          "blobSha": "1f95e7e9185c8803501b738e1a0c6153063be0b6",
+          "declaration": "coherentGain_normalize",
+          "observedHeader": "theorem coherentGain_normalize {w : Fin N → ℝ} (hg : coherentGain w ≠ 0) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/WindowBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "At integer bin k0 of N>0, windowed exact tone A·e^{2πik0 n/N} has spectrum A·shift_k0(DFT w), and desired bin magnitude |A|N|coherentGain w|.",
+      "falsifier": "Off-grid tone cannot use cyclic-bin shift identity.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W029",
+      "family": "Spectral transforms and windows",
+      "title": "Spectral centroid stability with total energy floor",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/SpectralBounds.lean",
+          "blobSha": "0821879a61eb0a5835c4b6e8f763448b710e8d2e",
+          "declaration": "spectralCentroid_band",
+          "observedHeader": "theorem spectralCentroid_band (hE : 0 < ∑ k, binEnergy (X k))",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/SpectralBounds.lean"
+        },
+        {
+          "path": "WaveLib/Seed/SpectralRecovery.lean",
+          "blobSha": "bfaadc4377473dd7001915879233c890466b31b6",
+          "declaration": "loss_parseval",
+          "observedHeader": "theorem loss_parseval [NeZero N] (x z : Fin N → ℂ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/SpectralRecovery.lean"
+        }
+      ],
+      "claimAndAssumptions": "For spectra X,Y with total energy ≥η>0, nonnegative frequency grid max F, show centroid difference ≤F·Σ| |X|²−|Y|² |/η (via normalized mass difference), then bound by Cauchy using spectral error.",
+      "falsifier": "Near silence no positive η: arbitrarily small perturbation can jump centroid.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W030",
+      "family": "Spectral transforms and windows",
+      "title": "Windowed inverse identifiability",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/WindowBounds.lean",
+          "blobSha": "1f95e7e9185c8803501b738e1a0c6153063be0b6",
+          "declaration": "applyWindow_contraction_iff",
+          "observedHeader": "theorem applyWindow_contraction_iff (w : Fin N → ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/WindowBounds.lean"
+        },
+        {
+          "path": "WaveLib/Seed/NativeFourier.lean",
+          "blobSha": "48b774666aa874b75db95590d79ffe3dd6bde775",
+          "declaration": "dftBin_injective",
+          "observedHeader": "theorem dftBin_injective : Function.Injective (dftBin : (Fin N → ℂ) → Fin N → ℂ) := by",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/NativeFourier.lean"
+        }
+      ],
+      "claimAndAssumptions": "DFT(window·x) uniquely determines finite x iff all window entries nonzero; construct inverse via idft then division. Zero-window sample invisible.",
+      "falsifier": "Hann endpoint zero: two traces differing only there coincide.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W031",
+      "family": "Haar, sparse representations and measurement",
+      "title": "Weighted hard-threshold optimality",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/Haar.lean",
+          "blobSha": "f4bf539672b4bb95f81b6b927b1c9845d9beea2b",
+          "declaration": "compress_optimal",
+          "observedHeader": "theorem compress_optimal {τ : ℝ} (ht : 0 ≤ τ) (x y : Block n) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Haar.lean"
+        },
+        {
+          "path": "WaveLib/Seed/Haar.lean",
+          "blobSha": "f4bf539672b4bb95f81b6b927b1c9845d9beea2b",
+          "declaration": "parseval",
+          "observedHeader": "theorem parseval (x : Block n) : ∀ y : Block n,",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Haar.lean"
+        }
+      ],
+      "claimAndAssumptions": "In native Haar detail coordinates with depth weights 2^(−depth) on both squared error and per-detail charge c_j≥0, minimize weighted MSE plus weighted active charges independently; retain iff detail²>c_j with both choices at equality.",
+      "falsifier": "A common threshold fails unequal costs for equal-magnitude details.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W032",
+      "family": "Haar, sparse representations and measurement",
+      "title": "Haar best-k exact pruning",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/Haar.lean",
+          "blobSha": "f4bf539672b4bb95f81b6b927b1c9845d9beea2b",
+          "declaration": "energy_split",
+          "observedHeader": "theorem energy_split (x : Block n) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Haar.lean"
+        },
+        {
+          "path": "WaveLib/Seed/Haar.lean",
+          "blobSha": "f4bf539672b4bb95f81b6b927b1c9845d9beea2b",
+          "declaration": "compress_mse",
+          "observedHeader": "theorem compress_mse (τ : ℝ) (x : Block n) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Haar.lean"
+        }
+      ],
+      "claimAndAssumptions": "Under ≤k retained detail nodes, minimizing native Haar MSE with free mean keeps k largest depth-weighted squared details 2^(−depth)·detail² (ties arbitrary); prove swap certificate and reconstruct.",
+      "falsifier": "A deep detail of equal magnitude has smaller weighted energy; raw-magnitude ranking may select wrong nodes.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "first-cohort",
+      "proofObligation": "Enumerate detail nodes with depth and weight 2^(−depth), prove detailEnergy equals finite weighted sum. For k≤#nodes, exchange unselected larger weighted square with selected smaller one; reconstruction preserves mean. Return all optimal sets, including equal weighted scores and k=0/full."
+    },
+    {
+      "id": "MOL-W033",
+      "family": "Haar, sparse representations and measurement",
+      "title": "Haar omitted-detail energy floor",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/Haar.lean",
+          "blobSha": "f4bf539672b4bb95f81b6b927b1c9845d9beea2b",
+          "declaration": "parseval",
+          "observedHeader": "theorem parseval (x : Block n) : ∀ y : Block n,",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Haar.lean"
+        },
+        {
+          "path": "WaveLib/Seed/SparseRecovery.lean",
+          "blobSha": "42eda5009ad1c930a71a0f160b19bd40e258ec06",
+          "declaration": "measurement_lower_bound",
+          "observedHeader": "theorem measurement_lower_bound {A : (Fin N → ℝ) →ₗ[ℝ] (Fin M → ℝ)} (h : Recovers A s) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/SparseRecovery.lean"
+        }
+      ],
+      "claimAndAssumptions": "Treat Haar coefficients as invertible finite linear coordinates (prove dyadic linear equivalence): s-sparse detail+known mean measurements need at least min(2s,nDetails). Consumer Haar compressive recovery.",
+      "falsifier": "Unknown mean adds a separate unconstrained coordinate; cannot reuse bound blindly.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W034",
+      "family": "Haar, sparse representations and measurement",
+      "title": "Peak error from Haar coefficient perturbations",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/Haar.lean",
+          "blobSha": "f4bf539672b4bb95f81b6b927b1c9845d9beea2b",
+          "declaration": "realize",
+          "observedHeader": "theorem realize (a : ℝ) (d : Details n) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Haar.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "peakWithin.energy_le",
+          "observedHeader": "theorem peakWithin.energy_le {x : Fin N → ℝ} {B : ℝ} (h : peakWithin x B) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "For a dyadic path, reconstructed leaf error equals mean error plus signed sum of ancestors' detail errors (derive from synthesize recursion); exact pathwise L∞ radius under independent boxes.",
+      "falsifier": "Bound using all tree detail errors overcounts off-path coefficients.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W035",
+      "family": "Haar, sparse representations and measurement",
+      "title": "Haar two-phase mean invariant",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/Haar.lean",
+          "blobSha": "f4bf539672b4bb95f81b6b927b1c9845d9beea2b",
+          "declaration": "compress_mean",
+          "observedHeader": "theorem compress_mean (τ : ℝ) (x : Block n) : mean (compress τ x) = mean x :=",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Haar.lean"
+        },
+        {
+          "path": "WaveLib/Seed/Multirate.lean",
+          "blobSha": "34e0ab32b99f1824bc5392a713873c6c579ba172",
+          "declaration": "decimate_comp",
+          "observedHeader": "theorem decimate_comp (a b p q : ℕ) (x : ℕ → ℝ) (n : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Multirate.lean"
+        }
+      ],
+      "claimAndAssumptions": "For dyadic adjacent-pair mean/detail representation, even/odd decimation reassembles each pair as mean±detail; dropping all details preserves pair means, not merely global mean.",
+      "falsifier": "Pair (1,−1) loses every original sample when details dropped.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W036",
+      "family": "Haar, sparse representations and measurement",
+      "title": "Haar peak versus MSE countercertificate",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/Haar.lean",
+          "blobSha": "f4bf539672b4bb95f81b6b927b1c9845d9beea2b",
+          "declaration": "compress_bound",
+          "observedHeader": "theorem compress_bound (τ : ℝ) (x : Block n) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Haar.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "peakWithin.energy_le",
+          "observedHeader": "theorem peakWithin.energy_le {x : Fin N → ℝ} {B : ℝ} (h : peakWithin x B) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "For m levels, detail errors≤τ and unchanged mean, worst leaf error ≤mτ by path sum, while MSE bound from existing compress_bound. Construct all ancestors aligned attaining mτ if τ>0.",
+      "falsifier": "Using τ as final sample peak fails depth2.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W037",
+      "family": "Haar, sparse representations and measurement",
+      "title": "Sparse linear recovery with affine observation offset",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/SparseRecovery.lean",
+          "blobSha": "42eda5009ad1c930a71a0f160b19bd40e258ec06",
+          "declaration": "recovers_iff_kernel",
+          "observedHeader": "theorem recovers_iff_kernel (A : (Fin N → ℝ) →ₗ[ℝ] (Fin M → ℝ)) (s : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/SparseRecovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/AffineRecovery.lean",
+          "blobSha": "88f6729b62a7ae0718ff3d630a8dcd063af1ab23",
+          "declaration": "singular_iff",
+          "observedHeader": "theorem singular_iff (y : Fin N → ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/AffineRecovery.lean"
+        }
+      ],
+      "claimAndAssumptions": "For linear A and unknown constant baseline b, s-sparse recovery iff kernel of centered A contains no nonzero 2s-sparse vector; reconstruct x and separately b only if identifiable.",
+      "falsifier": "A identity still confuses constant offset with dense x when 2s≥N.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W038",
+      "family": "Haar, sparse representations and measurement",
+      "title": "Sparse recovery under quantized measurements",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/SparseRecovery.lean",
+          "blobSha": "42eda5009ad1c930a71a0f160b19bd40e258ec06",
+          "declaration": "stable_iff_noisy_diameter",
+          "observedHeader": "theorem stable_iff_noisy_diameter (A : (Fin N → ℝ) →ₗ[ℝ] (Fin M → ℝ)) (s : ℕ)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/SparseRecovery.lean"
+        },
+        {
+          "path": "WaveLib/ClipRound.lean",
+          "blobSha": "1b190dc3fad73ffee907a1d7f398df342de46ba1",
+          "declaration": "rounding_window",
+          "observedHeader": "theorem rounding_window (hs : 0 < s) (x : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/ClipRound.lean"
+        }
+      ],
+      "claimAndAssumptions": "For M measurements rounded to step s>0, each error≤s/2; any two s₀-sparse inputs consistent with readings satisfy sampleEnergy(x−y)≤K M s² by native Stable; explicit clipping excluded.",
+      "falsifier": "Saturation can produce arbitrarily large prequantization error.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W039",
+      "family": "Haar, sparse representations and measurement",
+      "title": "Sparse support weighted probes",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/SparseRecovery.lean",
+          "blobSha": "42eda5009ad1c930a71a0f160b19bd40e258ec06",
+          "declaration": "stable_iff_pairs",
+          "observedHeader": "theorem stable_iff_pairs (A : (Fin N → ℝ) →ₗ[ℝ] (Fin M → ℝ)) (s : ℕ) (K : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/SparseRecovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "sampleEnergy_scale",
+          "observedHeader": "theorem sampleEnergy_scale (x : Fin N → ℝ) (a : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "If each measurement row scaled by |g_i|≥gmin>0, stability constant becomes K/gmin²; common gain attains on a tight vector.",
+      "falsifier": "A zero gain can hide the only measured coordinate.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W040",
+      "family": "Haar, sparse representations and measurement",
+      "title": "Haar compression then sparse recovery loss split",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/Haar.lean",
+          "blobSha": "f4bf539672b4bb95f81b6b927b1c9845d9beea2b",
+          "declaration": "parseval",
+          "observedHeader": "theorem parseval (x : Block n) : ∀ y : Block n,",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Haar.lean"
+        },
+        {
+          "path": "WaveLib/Seed/SparseRecovery.lean",
+          "blobSha": "42eda5009ad1c930a71a0f160b19bd40e258ec06",
+          "declaration": "stable_iff_noisy_diameter",
+          "observedHeader": "theorem stable_iff_noisy_diameter (A : (Fin N → ℝ) →ₗ[ℝ] (Fin M → ℝ)) (s : ℕ)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/SparseRecovery.lean"
+        }
+      ],
+      "claimAndAssumptions": "For fixed k-sparse approximation in Haar coordinates and recovery error on retained support, exact MSE splits omitted energy and retained-coordinate error (both unchanged mean); use disjoint coefficient supports.",
+      "falsifier": "Recovered nonzero coefficient on discarded support creates cross term.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W041",
+      "family": "Calibration and affine inversion",
+      "title": "Affine residual projector certificate",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/AffineRecovery.lean",
+          "blobSha": "88f6729b62a7ae0718ff3d630a8dcd063af1ab23",
+          "declaration": "loss_identity",
+          "observedHeader": "theorem loss_identity (x y : Fin N → ℝ) (g b : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/AffineRecovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "centeredEnergy_decomp",
+          "observedHeader": "theorem centeredEnergy_decomp (x : Fin N → ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "For N>0 and nonconstant template y, residual operator R(x)=x−ĝy−b̂1 is linear, self-adjoint and idempotent under crossInner, with kernel span{1,y}. Derive from native loss identity and centered decomposition; exact residual energy best fit.",
+      "falsifier": "Constant y collapses span dimension to one; no two-parameter uniqueness.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W042",
+      "family": "Calibration and affine inversion",
+      "title": "Calibrated gain after common-mode perturbation",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/AffineRecovery.lean",
+          "blobSha": "88f6729b62a7ae0718ff3d630a8dcd063af1ab23",
+          "declaration": "gain_bound",
+          "observedHeader": "theorem gain_bound (y : Fin N → ℝ) (g b : ℝ) (e : Fin N → ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/AffineRecovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "signedMean_translate",
+          "observedHeader": "theorem signedMean_translate (x : Fin N → ℝ) (c : ℝ) (h : 0 < N) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "Adding arbitrary common offset to observations leaves inferred gain exactly unchanged for nonconstant y; subtract centered noise to tighten gain error by centeredEnergy(e) rather than total energy.",
+      "falsifier": "If observation error is assessed without centering, bias may dominate bound.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W043",
+      "family": "Calibration and affine inversion",
+      "title": "Affine gain recovery after clipping",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/AffineRecovery.lean",
+          "blobSha": "88f6729b62a7ae0718ff3d630a8dcd063af1ab23",
+          "declaration": "gain_radius",
+          "observedHeader": "theorem gain_radius (y : Fin N → ℝ) (hy : 0 < centeredEnergy y) (δ : ℝ) (hδ : 0 ≤ δ)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/AffineRecovery.lean"
+        },
+        {
+          "path": "WaveLib/ClipRound.lean",
+          "blobSha": "1b190dc3fad73ffee907a1d7f398df342de46ba1",
+          "declaration": "loss_exact",
+          "observedHeader": "theorem loss_exact (hL : 0 ≤ L) (x : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/ClipRound.lean"
+        }
+      ],
+      "claimAndAssumptions": "If observation z=gy+b+e clipped to c, effective error e−r(z) with r=z−clip(z); exact energy norm and triangle bound imply radius ≤(√E+√Σr²)/√centeredEnergy(y).",
+      "falsifier": "Ignoring clipped loss fails large g even with e=0.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W044",
+      "family": "Calibration and affine inversion",
+      "title": "Weighted replicate calibration",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/AffineRecovery.lean",
+          "blobSha": "88f6729b62a7ae0718ff3d630a8dcd063af1ab23",
+          "declaration": "energy_minimax_iff",
+          "observedHeader": "theorem energy_minimax_iff (y : Fin N → ℝ) (E r : ℝ) (hE : 0 ≤ E) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/AffineRecovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "centeredEnergy_decomp",
+          "observedHeader": "theorem centeredEnergy_decomp (x : Fin N → ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "For replicated measurements with positive integer multiplicities, unfold replication into finite trace; minimax gain radius √(E/Σ n_i(y_i−weightedMean)²). No claim optimal odd design (#held).",
+      "falsifier": "Unweighted mean incorrect with unequal counts.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W045",
+      "family": "Calibration and affine inversion",
+      "title": "Gain uncertainty after spectral removal",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/AffineRecovery.lean",
+          "blobSha": "88f6729b62a7ae0718ff3d630a8dcd063af1ab23",
+          "declaration": "gain_radius",
+          "observedHeader": "theorem gain_radius (y : Fin N → ℝ) (hy : 0 < centeredEnergy y) (δ : ℝ) (hδ : 0 ≤ δ)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/AffineRecovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/SpectralRecovery.lean",
+          "blobSha": "bfaadc4377473dd7001915879233c890466b31b6",
+          "declaration": "projection_split",
+          "observedHeader": "theorem projection_split [NeZero N] (s : Finset (Fin N)) (x z : Fin N → ℂ)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/SpectralRecovery.lean"
+        }
+      ],
+      "claimAndAssumptions": "Project observations and template to same real-compatible bin set excluding DC; minimax gain radius from projected template energy and projected noise budget, not original template energy.",
+      "falsifier": "Projection dropping sole tone destroys gain identifiability.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W046",
+      "family": "Calibration and affine inversion",
+      "title": "Exact two-block calibration aggregation",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/AffineRecovery.lean",
+          "blobSha": "88f6729b62a7ae0718ff3d630a8dcd063af1ab23",
+          "declaration": "gain_bound",
+          "observedHeader": "theorem gain_bound (y : Fin N → ℝ) (g b : ℝ) (e : Fin N → ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/AffineRecovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "sampleEnergy_sub_const",
+          "observedHeader": "theorem sampleEnergy_sub_const (x : Fin N → ℝ) (c : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "Join two finite template blocks; centeredEnergy union = within energies + n1 n2/(n1+n2)(mean1−mean2)² for both nonempty; derive gain radius for shared unknown intercept.",
+      "falsifier": "Two individually constant blocks at distinct means identify gain jointly.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W047",
+      "family": "Calibration and affine inversion",
+      "title": "Offset uncertainty at fixed gain",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/AffineRecovery.lean",
+          "blobSha": "88f6729b62a7ae0718ff3d630a8dcd063af1ab23",
+          "declaration": "offset",
+          "observedHeader": "def offset (x y : Fin N → ℝ) (g : ℝ) : ℝ := signedMean x - g * signedMean y",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/AffineRecovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "crossInner_sq_le",
+          "observedHeader": "theorem crossInner_sq_le (x y : Fin N → ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "With known gain and total observation error E, offset error ≤√(E/N) attained by constant error; jointly estimated gain changes via mean(y); use centered decomposition.",
+      "falsifier": "N=0 has no offset identification.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W048",
+      "family": "Calibration and affine inversion",
+      "title": "Two-output calibration reuse",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/AffineRecovery.lean",
+          "blobSha": "88f6729b62a7ae0718ff3d630a8dcd063af1ab23",
+          "declaration": "gain_radius",
+          "observedHeader": "theorem gain_radius (y : Fin N → ℝ) (hy : 0 < centeredEnergy y) (δ : ℝ) (hδ : 0 ≤ δ)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/AffineRecovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "sampleEnergy_scale",
+          "observedHeader": "theorem sampleEnergy_scale (x : Fin N → ℝ) (a : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "For two outputs with common template and separate energy budgets E1,E2, affine gain difference error ≤(√E1+√E2)/√centeredEnergy(y), opposite aligned noise attains.",
+      "falsifier": "Shared common-mode error across outputs can cancel; independence of error sets matters.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W049",
+      "family": "Calibration and affine inversion",
+      "title": "Template scaling and calibration uncertainty",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/AffineRecovery.lean",
+          "blobSha": "88f6729b62a7ae0718ff3d630a8dcd063af1ab23",
+          "declaration": "energy_minimax_iff",
+          "observedHeader": "theorem energy_minimax_iff (y : Fin N → ℝ) (E r : ℝ) (hE : 0 ≤ E) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/AffineRecovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "sampleEnergy_scale",
+          "observedHeader": "theorem sampleEnergy_scale (x : Fin N → ℝ) (a : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "For a≠0, replacing y by a y+c multiplies centeredEnergy by a² and gain radius by 1/|a| under same energy budget; intercept transforms accordingly.",
+      "falsifier": "a=0 destroys identifiability.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W050",
+      "family": "Calibration and affine inversion",
+      "title": "Gain and intercept uncertainty ellipse",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/AffineRecovery.lean",
+          "blobSha": "88f6729b62a7ae0718ff3d630a8dcd063af1ab23",
+          "declaration": "loss_split",
+          "observedHeader": "theorem loss_split (x y : Fin N → ℝ) (g b : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/AffineRecovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/AffineRecovery.lean",
+          "blobSha": "88f6729b62a7ae0718ff3d630a8dcd063af1ab23",
+          "declaration": "gain_penalty",
+          "observedHeader": "theorem gain_penalty (x y : Fin N → ℝ) (g : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/AffineRecovery.lean"
+        }
+      ],
+      "claimAndAssumptions": "With E-bounded errors and a feasible affine data trace, exact compatibility ellipse in (g,b) centered at LS fit: centeredEnergy(y)(g−ĝ)²+N(b−mean x+g mean y)²≤E−minLoss. Empty if RHS<0.",
+      "falsifier": "Independent rectangular error bars include incompatible corners.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "first-cohort",
+      "proofObligation": "Use native loss_identity at nonconstant y,N>0. Re-express offset x y g as mean(x)−g·mean(y); compatibility with observation equation and total squared error E iff residual loss ≤E. Derive joint ellipse and empty case; exhibit point obeying separate coordinate bounds yet failing ellipse."
+    },
+    {
+      "id": "MOL-W051",
+      "family": "Drift, timing and NMR recovery",
+      "title": "Drift invariance of calibrated template",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/DriftRecovery.lean",
+          "blobSha": "76833da47d21da263899cc02e1641b876f2508aa",
+          "declaration": "attainable_iff",
+          "observedHeader": "theorem attainable_iff (he : 0 ≤ ε) (hl : t l = 0) (hr : t r = 1)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/DriftRecovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/AffineRecovery.lean",
+          "blobSha": "88f6729b62a7ae0718ff3d630a8dcd063af1ab23",
+          "declaration": "singular_iff",
+          "observedHeader": "theorem singular_iff (y : Fin N → ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/AffineRecovery.lean"
+        }
+      ],
+      "claimAndAssumptions": "For normalized endpoint times 0,1 and native gap, adding any affine-in-time term to template x leaves all gaps unchanged and minimax drift radius unchanged; exact proof by cancellation.",
+      "falsifier": "Changing curvature rather than affine term changes gap.",
+      "consumer": {
+        "path": "docs/nmr/index.html",
+        "description": "Proposed extension to the existing nmr desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W052",
+      "family": "Drift, timing and NMR recovery",
+      "title": "Two-run differential drift",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/DriftRecovery.lean",
+          "blobSha": "76833da47d21da263899cc02e1641b876f2508aa",
+          "declaration": "reflection_iff",
+          "observedHeader": "theorem reflection_iff :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/DriftRecovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/AffineRecovery.lean",
+          "blobSha": "88f6729b62a7ae0718ff3d630a8dcd063af1ab23",
+          "declaration": "gain_radius",
+          "observedHeader": "theorem gain_radius (y : Fin N → ℝ) (hy : 0 < centeredEnergy y) (δ : ℝ) (hδ : 0 ≤ δ)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/AffineRecovery.lean"
+        }
+      ],
+      "claimAndAssumptions": "For readings of opposite known gains on same template with common affine drift and independent bounded errors, half-difference cancels drift and has coordinate error≤ε, so ordinary gain radius applies to nonconstant template.",
+      "falsifier": "If drift differs between runs cancellation fails.",
+      "consumer": {
+        "path": "docs/nmr/index.html",
+        "description": "Proposed extension to the existing nmr desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W053",
+      "family": "Drift, timing and NMR recovery",
+      "title": "Endpoint placement under quadratic template",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/DriftRecovery.lean",
+          "blobSha": "76833da47d21da263899cc02e1641b876f2508aa",
+          "declaration": "attainable_iff",
+          "observedHeader": "theorem attainable_iff (he : 0 ≤ ε) (hl : t l = 0) (hr : t r = 1)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/DriftRecovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/Multirate.lean",
+          "blobSha": "34e0ab32b99f1824bc5392a713873c6c579ba172",
+          "declaration": "linearHold_bounds",
+          "observedHeader": "theorem linearHold_bounds (x : ℕ → ℝ) (n : ℕ) {α : ℝ} (h0 : 0 ≤ α) (h1 : α ≤ 1) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Multirate.lean"
+        }
+      ],
+      "claimAndAssumptions": "For normalized t∈[0,1], x(t)=t², native chord gap t(1−t)≤1/4; available exact midpoint yields minimax gain radius 8ε under native nonnegative-gain and affine-drift assumptions.",
+      "falsifier": "No midpoint in grid: equality absent.",
+      "consumer": {
+        "path": "docs/nmr/index.html",
+        "description": "Proposed extension to the existing nmr desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W054",
+      "family": "Drift, timing and NMR recovery",
+      "title": "Drift template scale sensitivity",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/DriftRecovery.lean",
+          "blobSha": "76833da47d21da263899cc02e1641b876f2508aa",
+          "declaration": "radius_lower",
+          "observedHeader": "theorem radius_lower {d : ℝ} (hd : 0 ≤ d)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/DriftRecovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "sampleEnergy_scale",
+          "observedHeader": "theorem sampleEnergy_scale (x : Fin N → ℝ) (a : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "Scaling template by a>0 scales native gap by a, so attainable radius 2ε/(a·gapmax), equivalent parameter g transformed by 1/a.",
+      "falsifier": "a=0 yields affine-impossible case.",
+      "consumer": {
+        "path": "docs/nmr/index.html",
+        "description": "Proposed extension to the existing nmr desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W055",
+      "family": "Drift, timing and NMR recovery",
+      "title": "NMR repeated reading averaging, bounded errors",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/NMR/Recovery.lean",
+          "blobSha": "9cff7b37fac5153afdd7eab84f8862d460a7e6f0",
+          "declaration": "robust",
+          "observedHeader": "theorem robust (c D b₁ b₂ u v ε : ℝ) (h : b₂ < b₁)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/NMR/Recovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "optimal_offset_iff",
+          "observedHeader": "theorem optimal_offset_iff (x : Fin N → ℝ) (c : ℝ) (h : 0 < N) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "For repeated log-readings at each of two fixed distinct b values with independent bounded errors ±ε, average each level preserves same ℓ∞ worst radius 2ε/|Δb|; constant signed errors attain; no claimed 1/√replicates.",
+      "falsifier": "All replicates share same error, disproves deterministic averaging sqrt gain.",
+      "consumer": {
+        "path": "docs/nmr/index.html",
+        "description": "Proposed extension to the existing nmr desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W056",
+      "family": "Drift, timing and NMR recovery",
+      "title": "NMR asymmetric error bars",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/NMR/Recovery.lean",
+          "blobSha": "9cff7b37fac5153afdd7eab84f8862d460a7e6f0",
+          "declaration": "error_identity",
+          "observedHeader": "theorem error_identity (c D b₁ b₂ u v : ℝ) (h : b₂ < b₁) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/NMR/Recovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "sampleL1_add_le",
+          "observedHeader": "theorem sampleL1_add_le (x y : Fin N → ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "With |u|≤ε1,|v|≤ε2, gain difference estimate error exactly bounded by (ε1+ε2)/|Δb| and attained by opposing signs. Positive b separation required.",
+      "falsifier": "Δb=0 makes division totalized but no physical recovery.",
+      "consumer": {
+        "path": "docs/nmr/index.html",
+        "description": "Proposed extension to the existing nmr desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W057",
+      "family": "Drift, timing and NMR recovery",
+      "title": "Drift-safe pre-differencing",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/DriftRecovery.lean",
+          "blobSha": "76833da47d21da263899cc02e1641b876f2508aa",
+          "declaration": "affine_impossible",
+          "observedHeader": "theorem affine_impossible (he : 0 ≤ ε) (hz : ∀ i, gap t x l r i = 0) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/DriftRecovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/Multirate.lean",
+          "blobSha": "34e0ab32b99f1824bc5392a713873c6c579ba172",
+          "declaration": "difference_sum",
+          "observedHeader": "theorem difference_sum (x : ℕ → ℝ) (N : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Multirate.lean"
+        }
+      ],
+      "claimAndAssumptions": "For equally spaced time grid, second differences annihilate affine drift; native gap identifiability equivalent to existence of nonzero second difference of template. Prove exact affine iff all adjacent second differences zero.",
+      "falsifier": "First difference removes intercept but retains linear drift.",
+      "consumer": {
+        "path": "docs/nmr/index.html",
+        "description": "Proposed extension to the existing nmr desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W058",
+      "family": "Drift, timing and NMR recovery",
+      "title": "Three-reading slope under curvature drift limit",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/DriftRecovery.lean",
+          "blobSha": "76833da47d21da263899cc02e1641b876f2508aa",
+          "declaration": "recover_guarantees",
+          "observedHeader": "theorem recover_guarantees (hl : t l = 0) (hr : t r = 1)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/DriftRecovery.lean"
+        },
+        {
+          "path": "WaveLib/Sampling/Slew.lean",
+          "blobSha": "ffaa542397b695e147377c1b1377e77faa8f2283",
+          "declaration": "linearHold_global_difference",
+          "observedHeader": "theorem linearHold_global_difference {x : ℕ → ℝ} {S α β : ℝ} (hs : SlewWithin x S)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Sampling/Slew.lean"
+        }
+      ],
+      "claimAndAssumptions": "For endpoint time 0,1 and fixed middle t, if drift deviation from chord ≤D and measurement errors≤ε, gain estimator denominator gap yields error ≤(2ε+D)/|gap|; exact signed corner possible if drift model permits.",
+      "falsifier": "Assuming arbitrary Lipschitz drift is affine ignores chord deviation.",
+      "consumer": {
+        "path": "docs/nmr/index.html",
+        "description": "Proposed extension to the existing nmr desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W059",
+      "family": "Drift, timing and NMR recovery",
+      "title": "Log-ratio common calibration cancellation",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/NMR/Recovery.lean",
+          "blobSha": "9cff7b37fac5153afdd7eab84f8862d460a7e6f0",
+          "declaration": "recover",
+          "observedHeader": "theorem recover (c D b₁ b₂ : ℝ) (h : b₂ < b₁) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/NMR/Recovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/AffineRecovery.lean",
+          "blobSha": "88f6729b62a7ae0718ff3d630a8dcd063af1ab23",
+          "declaration": "offset",
+          "observedHeader": "def offset (x y : Fin N → ℝ) (g : ℝ) : ℝ := signedMean x - g * signedMean y",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/AffineRecovery.lean"
+        }
+      ],
+      "claimAndAssumptions": "Two log-amplitudes differing only by known b and common intercept recover D; translating both by any c leaves estimator unchanged, but independent offset drift alters by Δc/Δb.",
+      "falsifier": "Two different unknown amplitude calibrations defeat ratio recovery.",
+      "consumer": {
+        "path": "docs/nmr/index.html",
+        "description": "Proposed extension to the existing nmr desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W060",
+      "family": "Drift, timing and NMR recovery",
+      "title": "NMR two-level robust feasibility interval",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/NMR/Recovery.lean",
+          "blobSha": "9cff7b37fac5153afdd7eab84f8862d460a7e6f0",
+          "declaration": "error_identity",
+          "observedHeader": "theorem error_identity (c D b₁ b₂ u v : ℝ) (h : b₂ < b₁) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/NMR/Recovery.lean"
+        },
+        {
+          "path": "WaveLib/Seed/DriftRecovery.lean",
+          "blobSha": "76833da47d21da263899cc02e1641b876f2508aa",
+          "declaration": "radius_lower",
+          "observedHeader": "theorem radius_lower {d : ℝ} (hd : 0 ≤ d)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/DriftRecovery.lean"
+        }
+      ],
+      "claimAndAssumptions": "For fixed ordered b and bounded independent log errors, compatibility interval for D is estimate±(ε1+ε2)/Δb intersect D≥0, attained by explicit residuals and intercept. Positivity truncation can shrink radius.",
+      "falsifier": "Unconstrained interval has negative endpoint even when physical D≥0.",
+      "consumer": {
+        "path": "docs/nmr/index.html",
+        "description": "Proposed extension to the existing nmr desk; no UI or runtime guarantee yet."
+      },
+      "priority": "first-cohort",
+      "proofObligation": "Use native estimate identity for b1>b2, no assumed prior distribution. For given readings y1,y2, interval D∈[(y2−y1−ε1−ε2)/Δb,(y2−y1+ε1+ε2)/Δb]∩[0,∞). Derive exact suff via intersection of two intercept intervals, choose any common intercept; test ε_i=0 and empty interval."
+    },
+    {
+      "id": "MOL-W061",
+      "family": "Finite information and adaptive decisions",
+      "title": "Adaptive calibration with corrupted one-bit readings",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/BinaryDesign.lean",
+          "blobSha": "98ed72e1d4d8ce8aa0fddd13a0dc360deac92227",
+          "declaration": "splits_iff",
+          "observedHeader": "theorem splits_iff (test : Θ → Q → Bool) (target : Θ → Y) (k : ℕ) (live : Θ → Prop) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/BinaryDesign.lean"
+        },
+        {
+          "path": "WaveLib/Seed/DecisionCompression.lean",
+          "blobSha": "2eaf019aa86a65a8e40843e1a7cb1bb880ed77c5",
+          "declaration": "fixed_decoder_iff",
+          "observedHeader": "theorem fixed_decoder_iff [Nonempty Y] (live : Θ → Prop) (test : Θ → Q → Bool)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/DecisionCompression.lean"
+        }
+      ],
+      "claimAndAssumptions": "For finite live Θ, exact target and at most e adversarial bit flips among fixed queries, decoder exists iff every distinct-target pair has Hamming distance>2e. Use ambiguous-ball collision and allocation of flips.",
+      "falsifier": "Distance2e admits shared corrupted report.",
+      "consumer": {
+        "path": "docs/programs/index.html",
+        "description": "Proposed extension to the existing programs desk; no UI or runtime guarantee yet."
+      },
+      "priority": "first-cohort",
+      "proofObligation": "Finite queries s with binary observation vectors. Under ≤e corrupted bits, prove two Hamming balls intersect iff distance≤2e by partition of differing coordinates, then decoder iff all unequal-target state pairs separated by >2e. Finite construction; no stochastic flip assumption."
+    },
+    {
+      "id": "MOL-W062",
+      "family": "Finite information and adaptive decisions",
+      "title": "Costed adaptive support union",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/BinaryDesign.lean",
+          "blobSha": "98ed72e1d4d8ce8aa0fddd13a0dc360deac92227",
+          "declaration": "Plan.support_size",
+          "observedHeader": "theorem Plan.support_size [DecidableEq Q] (p : Plan Q Y) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/BinaryDesign.lean"
+        },
+        {
+          "path": "WaveLib/Seed/DecisionCompression.lean",
+          "blobSha": "2eaf019aa86a65a8e40843e1a7cb1bb880ed77c5",
+          "declaration": "covers_iff",
+          "observedHeader": "theorem covers_iff (live : Θ → Prop) (test : Θ → Q → Bool) (target : Θ → Y)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/DecisionCompression.lean"
+        }
+      ],
+      "claimAndAssumptions": "For nonnegative query costs, fixed simulation of adaptive tree uses sum of costs over distinct queried support, ≤ sum over all internal nodes (counting repeats); derive cost bound via recursive union.",
+      "falsifier": "Cost based on max path alone can miss exponentially many branch-specific tests.",
+      "consumer": {
+        "path": "docs/programs/index.html",
+        "description": "Proposed extension to the existing programs desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W063",
+      "family": "Finite information and adaptive decisions",
+      "title": "Adaptive path certificate under partial observability",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/ConflictAnchors.lean",
+          "blobSha": "5bed0dac20dc43ff4b4a7dae30077cce5045ce24",
+          "declaration": "Plan.path_congr",
+          "observedHeader": "theorem Plan.path_congr [DecidableEq Q] (p : Plan Q Y) (u v : Q → Bool)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/ConflictAnchors.lean"
+        },
+        {
+          "path": "WaveLib/Seed/DecisionCompression.lean",
+          "blobSha": "2eaf019aa86a65a8e40843e1a7cb1bb880ed77c5",
+          "declaration": "factor_iff",
+          "observedHeader": "theorem factor_iff [Nonempty Y] (live : Θ → Prop) (report : Θ → X) (target : Θ → Y) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/DecisionCompression.lean"
+        }
+      ],
+      "claimAndAssumptions": "For correct plan on live Θ, two states agreeing on all queries along realized path have equal target; per-state minimal identifying certificate ≤depth. Distinguish global fixed support.",
+      "falsifier": "Different branches can require disjoint query certificates.",
+      "consumer": {
+        "path": "docs/programs/index.html",
+        "description": "Proposed extension to the existing programs desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W064",
+      "family": "Finite information and adaptive decisions",
+      "title": "Two-target joint report alphabet",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/DecisionCompression.lean",
+          "blobSha": "2eaf019aa86a65a8e40843e1a7cb1bb880ed77c5",
+          "declaration": "alphabet_lower",
+          "observedHeader": "theorem alphabet_lower [Fintype Θ] [Fintype X] (report : Θ → X)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/DecisionCompression.lean"
+        },
+        {
+          "path": "WaveLib/Seed/DecisionCompression.lean",
+          "blobSha": "2eaf019aa86a65a8e40843e1a7cb1bb880ed77c5",
+          "declaration": "Refines.compose",
+          "observedHeader": "theorem Refines.compose {r : Θ → X} {s : Θ → Y} {u : Θ → A}",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/DecisionCompression.lean"
+        }
+      ],
+      "claimAndAssumptions": "A report sufficient for both target functions is sufficient for pair target; finite minimum alphabet cardinal equals number of distinct attainable pairs (construct image report).",
+      "falsifier": "Two binary targets can realize four pairs, not just two labels.",
+      "consumer": {
+        "path": "docs/programs/index.html",
+        "description": "Proposed extension to the existing programs desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W065",
+      "family": "Finite information and adaptive decisions",
+      "title": "Repeated-probe redundancy",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/ConflictAnchors.lean",
+          "blobSha": "5bed0dac20dc43ff4b4a7dae30077cce5045ce24",
+          "declaration": "Plan.path_congr",
+          "observedHeader": "theorem Plan.path_congr [DecidableEq Q] (p : Plan Q Y) (u v : Q → Bool)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/ConflictAnchors.lean"
+        },
+        {
+          "path": "WaveLib/Seed/BinaryDesign.lean",
+          "blobSha": "98ed72e1d4d8ce8aa0fddd13a0dc360deac92227",
+          "declaration": "Plan.run_congr",
+          "observedHeader": "theorem Plan.run_congr [DecidableEq Q] (p : Plan Q Y) (u v : Q → Bool)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/BinaryDesign.lean"
+        }
+      ],
+      "claimAndAssumptions": "In noiseless finite binary plan, delete query at a node if already asked on ancestor path, replace by forced child; same outputs on every state, depth not larger. Repeated probes can matter with noise.",
+      "falsifier": "If answers are time-varying, forced branch is invalid.",
+      "consumer": {
+        "path": "docs/programs/index.html",
+        "description": "Proposed extension to the existing programs desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W066",
+      "family": "Finite information and adaptive decisions",
+      "title": "Weighted conflict anchors",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/ConflictAnchors.lean",
+          "blobSha": "5bed0dac20dc43ff4b4a7dae30077cce5045ce24",
+          "declaration": "Anchors.fixed",
+          "observedHeader": "theorem Anchors.fixed {live : Θ → Prop} {test : Θ → Q → Bool} {target : Θ → Y}",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/ConflictAnchors.lean"
+        },
+        {
+          "path": "WaveLib/Seed/BinaryDesign.lean",
+          "blobSha": "98ed72e1d4d8ce8aa0fddd13a0dc360deac92227",
+          "declaration": "Plan.support",
+          "observedHeader": "def Plan.support [DecidableEq Q] : Plan Q Y → Finset Q",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/BinaryDesign.lean"
+        }
+      ],
+      "claimAndAssumptions": "For distinct mandatory anchor conflicts with disjoint distinguishing query sets, every fixed cover pays at least sum minimum nonnegative costs in each set; construct tight independent one-query conflicts.",
+      "falsifier": "Overlapping distinguishing query sets invalidate sum lower bound.",
+      "consumer": {
+        "path": "docs/programs/index.html",
+        "description": "Proposed extension to the existing programs desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W067",
+      "family": "Finite information and adaptive decisions",
+      "title": "Target coarsening cannot increase query budget",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/DecisionCompression.lean",
+          "blobSha": "2eaf019aa86a65a8e40843e1a7cb1bb880ed77c5",
+          "declaration": "Refines.compose",
+          "observedHeader": "theorem Refines.compose {r : Θ → X} {s : Θ → Y} {u : Θ → A}",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/DecisionCompression.lean"
+        },
+        {
+          "path": "WaveLib/Seed/BinaryDesign.lean",
+          "blobSha": "98ed72e1d4d8ce8aa0fddd13a0dc360deac92227",
+          "declaration": "splits_iff",
+          "observedHeader": "theorem splits_iff (test : Θ → Q → Bool) (target : Θ → Y) (k : ℕ) (live : Θ → Prop) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/BinaryDesign.lean"
+        }
+      ],
+      "claimAndAssumptions": "If target2=h∘target1 on live model, compose each plan leaf with h; minimal adaptive depth and fixed cover costs do not increase. Strict example quotient constant.",
+      "falsifier": "Converse fails when coarsening merges distinct targets.",
+      "consumer": {
+        "path": "docs/programs/index.html",
+        "description": "Proposed extension to the existing programs desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W068",
+      "family": "Finite information and adaptive decisions",
+      "title": "Exact adaptive probe composition",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/BinaryDesign.lean",
+          "blobSha": "98ed72e1d4d8ce8aa0fddd13a0dc360deac92227",
+          "declaration": "Plan.run",
+          "observedHeader": "def Plan.run (bits : Q → Bool) : Plan Q Y → Y",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/BinaryDesign.lean"
+        },
+        {
+          "path": "WaveLib/Seed/BinaryDesign.lean",
+          "blobSha": "98ed72e1d4d8ce8aa0fddd13a0dc360deac92227",
+          "declaration": "Plan.depth",
+          "observedHeader": "def Plan.depth : Plan Q Y → ℕ",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/BinaryDesign.lean"
+        }
+      ],
+      "claimAndAssumptions": "Solve target1 then choose a target2 plan indexed by recovered target1; graft into leaves, exact pair target and depth≤depth1+max depth2. Fixed second stage need not be common.",
+      "falsifier": "Maximum depth of individual plans alone omits first-stage cost.",
+      "consumer": {
+        "path": "docs/programs/index.html",
+        "description": "Proposed extension to the existing programs desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W069",
+      "family": "Finite information and adaptive decisions",
+      "title": "Adaptive stop under target equality",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/DecisionCompression.lean",
+          "blobSha": "2eaf019aa86a65a8e40843e1a7cb1bb880ed77c5",
+          "declaration": "factor_iff",
+          "observedHeader": "theorem factor_iff [Nonempty Y] (live : Θ → Prop) (report : Θ → X) (target : Θ → Y) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/DecisionCompression.lean"
+        },
+        {
+          "path": "WaveLib/Seed/BinaryDesign.lean",
+          "blobSha": "98ed72e1d4d8ce8aa0fddd13a0dc360deac92227",
+          "declaration": "splits_iff",
+          "observedHeader": "theorem splits_iff (test : Θ → Q → Bool) (target : Θ → Y) (k : ℕ) (live : Θ → Prop) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/BinaryDesign.lean"
+        }
+      ],
+      "claimAndAssumptions": "At any node, stopping is correct iff target constant on remaining compatible live states (allow empty with default output); exact leaf criterion enables pruning.",
+      "falsifier": "Nonempty states with same query prefix but differing target cannot stop.",
+      "consumer": {
+        "path": "docs/programs/index.html",
+        "description": "Proposed extension to the existing programs desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W070",
+      "family": "Finite information and adaptive decisions",
+      "title": "Half-grid robust packet address",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/AddressedRecovery.lean",
+          "blobSha": "5bc901fc3a2ab8a5c9b9af0cf62266247e836477",
+          "declaration": "header",
+          "observedHeader": "theorem header (i : Fin n) (b : ℂ) : packet i b 0 = (i.val : ℂ) := by",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/AddressedRecovery.lean"
+        },
+        {
+          "path": "WaveLib/ClipRound.lean",
+          "blobSha": "1b190dc3fad73ffee907a1d7f398df342de46ba1",
+          "declaration": "rounding_window",
+          "observedHeader": "theorem rounding_window (hs : 0 < s) (x : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/ClipRound.lean"
+        }
+      ],
+      "claimAndAssumptions": "For real-valued header perturbation <1/2 to native integer address (known n>0), new nearest-integer decoder identifies address exactly then queries payload; boundary 1/2 admits two adjacent headers. Do not claim native invFun correct off exact headers.",
+      "falsifier": "A corrupted header at midpoint defeats unique decode even noiseless payload.",
+      "consumer": {
+        "path": "docs/recovery/index.html",
+        "description": "Proposed extension to the existing recovery desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W071",
+      "family": "Nonlinear windows and certified search",
+      "title": "Tolerance accumulation across bounded stages",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/AnytimeWindows.lean",
+          "blobSha": "58513ceae9499df5d4f82ddb791caeb65417ae1c",
+          "declaration": "Bracket.tolerance",
+          "observedHeader": "theorem Bracket.tolerance (c : Bracket fs s L B U) (gap : U - B ≤ ε) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/AnytimeWindows.lean"
+        },
+        {
+          "path": "WaveLib/Chain.lean",
+          "blobSha": "1809a7257a12e7387ce9b08f1506e01a77d91583",
+          "declaration": "error_after",
+          "observedHeader": "theorem error_after (ha : errorContract A A' ε) (ht : lipschitzContract T g)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Chain.lean"
+        }
+      ],
+      "claimAndAssumptions": "For two independently certified approximate stages with errors ε1,ε2 and downstream Lipschitz g≥0, endpoint output error ≤gε1+ε2; distinguish peak-optimal witness from pointwise approximation.",
+      "falsifier": "Peak closeness alone does not bound stagewise error on every input.",
+      "consumer": {
+        "path": "docs/windows/index.html",
+        "description": "Proposed extension to the existing windows desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W072",
+      "family": "Nonlinear windows and certified search",
+      "title": "Online pruning bound monotonicity",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/OnlineWindows.lean",
+          "blobSha": "543d73da6917feb27031cc076e9c5d062e4775b2",
+          "declaration": "prune_cover",
+          "observedHeader": "theorem prune_cover (upper : ℕ → List ℝ → ℝ)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/OnlineWindows.lean"
+        },
+        {
+          "path": "WaveLib/AdaptiveWindows.lean",
+          "blobSha": "d42c34d1b574e4fe4f972ff6c803ebbfda9e4b72",
+          "declaration": "Covers.raiseBound",
+          "observedHeader": "theorem Covers.raiseBound (ab : Covers fs s L B h a b) (le : B ≤ D) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/AdaptiveWindows.lean"
+        }
+      ],
+      "claimAndAssumptions": "At fixed live layer, if newer incumbent B≥old and same sound upper function, pruning with B removes superset of formerly deleted states; preserved coverage and exact witness from corresponding bracket.",
+      "falsifier": "If upper estimates increase without justification, inclusion may reverse.",
+      "consumer": {
+        "path": "docs/windows/index.html",
+        "description": "Proposed extension to the existing windows desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W073",
+      "family": "Nonlinear windows and certified search",
+      "title": "Anytime capacity inversion",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/AnytimeWindows.lean",
+          "blobSha": "58513ceae9499df5d4f82ddb791caeb65417ae1c",
+          "declaration": "Bracket.closed",
+          "observedHeader": "theorem Bracket.closed (c : Bracket fs s L B U) (gap : U ≤ B) (C : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/AnytimeWindows.lean"
+        },
+        {
+          "path": "WaveLib/Windows.lean",
+          "blobSha": "51d4b9c51db92a25dbc50b5fe8b98c3d395b5c82",
+          "declaration": "sharp",
+          "observedHeader": "theorem sharp (hs : 0 < s) (hl : 0 ≤ L) (F : (Fin n → ℝ) → ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Windows.lean"
+        }
+      ],
+      "claimAndAssumptions": "For fixed s,L, exact peak P either witness B≤P≤U; rail guarantee Lout≥U and concrete violation if Lout<B. Gap closed gives exact safety iff Lout≥B.",
+      "falsifier": "Unknown gap prevents concluding safety from B alone.",
+      "consumer": {
+        "path": "docs/windows/index.html",
+        "description": "Proposed extension to the existing windows desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W074",
+      "family": "Nonlinear windows and certified search",
+      "title": "Anytime interval intersection across solvers",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/AnytimeWindows.lean",
+          "blobSha": "58513ceae9499df5d4f82ddb791caeb65417ae1c",
+          "declaration": "Bracket.tighten",
+          "observedHeader": "theorem Bracket.tighten {D : ℝ} (old : Bracket fs s L D V)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/AnytimeWindows.lean"
+        },
+        {
+          "path": "WaveLib/AdaptiveWindows.lean",
+          "blobSha": "d42c34d1b574e4fe4f972ff6c803ebbfda9e4b72",
+          "declaration": "improve_score",
+          "observedHeader": "theorem improve_score (fs : Cells) {N : ℕ} (u v : Trial s L N) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/AdaptiveWindows.lean"
+        }
+      ],
+      "claimAndAssumptions": "Given independent valid brackets and realizable lower witnesses, choose larger attained B and smaller U; resulting gap ≤each previous gap, exact closed certification.",
+      "falsifier": "Taking max of upper bounds loses tightening; taking arbitrary lower without witness invalid.",
+      "consumer": {
+        "path": "docs/windows/index.html",
+        "description": "Proposed extension to the existing windows desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W075",
+      "family": "Nonlinear windows and certified search",
+      "title": "Pruning after an exact suffix merge",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/MinimalWindows.lean",
+          "blobSha": "1bad874c78e1a7cc2d2290a7c06c0e973a71ef51",
+          "declaration": "refine_iff",
+          "observedHeader": "theorem refine_iff (h : ℕ) (q t : List ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/MinimalWindows.lean"
+        },
+        {
+          "path": "WaveLib/OnlineWindows.lean",
+          "blobSha": "543d73da6917feb27031cc076e9c5d062e4775b2",
+          "declaration": "trim_sound",
+          "observedHeader": "theorem trim_sound (sub : b ⊆ a)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/OnlineWindows.lean"
+        }
+      ],
+      "claimAndAssumptions": "When two states have identical all-suffix response at remaining horizon h, keep one if both realizable; exact objective set preserved, then dominance trim safe. Need same future input alphabet.",
+      "falsifier": "Equal current output at h=0 does not guarantee h=1 equality.",
+      "consumer": {
+        "path": "docs/windows/index.html",
+        "description": "Proposed extension to the existing windows desk; no UI or runtime guarantee yet."
+      },
+      "priority": "first-cohort",
+      "proofObligation": "Use fixed horizon h and identical suffix-response functions. Prove quotient representative preserves attainable objective set by explicit suffix witness, then compose with Covers dominance at verified incumbent. Test equal current output but distinct next-cell responses; reject merging these at h=1."
+    },
+    {
+      "id": "MOL-W076",
+      "family": "Nonlinear windows and certified search",
+      "title": "Monotone search over nested alphabets",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Windows.lean",
+          "blobSha": "51d4b9c51db92a25dbc50b5fe8b98c3d395b5c82",
+          "declaration": "code_witness",
+          "observedHeader": "theorem code_witness (hs : 0 < s) (hl : 0 ≤ L) {k : ℤ} (hk : k ∈ codes s L) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Windows.lean"
+        },
+        {
+          "path": "WaveLib/Windows.lean",
+          "blobSha": "51d4b9c51db92a25dbc50b5fe8b98c3d395b5c82",
+          "declaration": "window_iff",
+          "observedHeader": "theorem window_iff (hs : 0 < s) (hl : 0 ≤ L) (P : (Fin n → ℝ) → Prop) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Windows.lean"
+        }
+      ],
+      "claimAndAssumptions": "If explicit finite code set C1⊆C2 for same cells (not automatically from step refinement), max attainable output magnitude on C1≤C2 with witness retained.",
+      "falsifier": "Changing quantizer step can remove previous code values; no automatic nesting.",
+      "consumer": {
+        "path": "docs/windows/index.html",
+        "description": "Proposed extension to the existing windows desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W077",
+      "family": "Nonlinear windows and certified search",
+      "title": "Certified two-objective frontier",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/WindowDP.lean",
+          "blobSha": "b7224552e77ac35212ddb400db9d9b5e31896e40",
+          "declaration": "exact_outputs",
+          "observedHeader": "theorem exact_outputs (hs : 0 < s) (hl : 0 ≤ L) (fs : Cells) (v : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/WindowDP.lean"
+        },
+        {
+          "path": "WaveLib/AnytimeWindows.lean",
+          "blobSha": "58513ceae9499df5d4f82ddb791caeb65417ae1c",
+          "declaration": "Bracket.ordered",
+          "observedHeader": "theorem Bracket.ordered (c : Bracket fs s L B U) : B ≤ U := by",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/AnytimeWindows.lean"
+        }
+      ],
+      "claimAndAssumptions": "For finite reachable states attach a second objective cost, keep componentwise Pareto-undominated realizable states; any nonnegative linear scalarization achieves optimum on frontier. Preserve both coordinates through transitions only if monotone.",
+      "falsifier": "Pruning high cost at present can delete future high output under nonmonotone transition.",
+      "consumer": {
+        "path": "docs/windows/index.html",
+        "description": "Proposed extension to the existing windows desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W078",
+      "family": "Nonlinear windows and certified search",
+      "title": "Suffix witness transforms to counterexample",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/MinimalWindows.lean",
+          "blobSha": "1bad874c78e1a7cc2d2290a7c06c0e973a71ef51",
+          "declaration": "suffix_witness",
+          "observedHeader": "theorem suffix_witness (hs : 0 < s) (hl : 0 ≤ L) (n h : ℕ)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/MinimalWindows.lean"
+        },
+        {
+          "path": "WaveLib/Windows.lean",
+          "blobSha": "51d4b9c51db92a25dbc50b5fe8b98c3d395b5c82",
+          "declaration": "code_witness",
+          "observedHeader": "theorem code_witness (hs : 0 < s) (hl : 0 ≤ L) {k : ℤ} (hk : k ∈ codes s L) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Windows.lean"
+        }
+      ],
+      "claimAndAssumptions": "If distinct suffix response functions separated at some code suffix, realize each code via bounded analog sample and append to concrete reachable prefix, preserving difference exactly.",
+      "falsifier": "Abstract nonreachable prefix cannot certify a physical input witness.",
+      "consumer": {
+        "path": "docs/windows/index.html",
+        "description": "Proposed extension to the existing windows desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W079",
+      "family": "Nonlinear windows and certified search",
+      "title": "Robust incumbent score under bounded evaluation",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/AdaptiveWindows.lean",
+          "blobSha": "d42c34d1b574e4fe4f972ff6c803ebbfda9e4b72",
+          "declaration": "improve_score",
+          "observedHeader": "theorem improve_score (fs : Cells) {N : ℕ} (u v : Trial s L N) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/AdaptiveWindows.lean"
+        },
+        {
+          "path": "WaveLib/Chain.lean",
+          "blobSha": "1809a7257a12e7387ce9b08f1506e01a77d91583",
+          "declaration": "scalar_lipschitz",
+          "observedHeader": "theorem scalar_lipschitz (a : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Chain.lean"
+        }
+      ],
+      "claimAndAssumptions": "If candidate computed output differs from true by δ, accept improvement only if estimated peak exceeds incumbent by >δcand+δold; true abs-score then strictly improves.",
+      "falsifier": "A smaller estimated error margin permits true regression.",
+      "consumer": {
+        "path": "docs/windows/index.html",
+        "description": "Proposed extension to the existing windows desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W080",
+      "family": "Nonlinear windows and certified search",
+      "title": "Finite threshold classification with shared witness",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/WindowDP.lean",
+          "blobSha": "b7224552e77ac35212ddb400db9d9b5e31896e40",
+          "declaration": "peak",
+          "observedHeader": "theorem peak (hs : 0 < s) (hl : 0 ≤ L) (fs : Cells) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/WindowDP.lean"
+        },
+        {
+          "path": "WaveLib/AnytimeWindows.lean",
+          "blobSha": "58513ceae9499df5d4f82ddb791caeb65417ae1c",
+          "declaration": "Bracket.tolerance",
+          "observedHeader": "theorem Bracket.tolerance (c : Bracket fs s L B U) (gap : U - B ≤ ε) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/AnytimeWindows.lean"
+        }
+      ],
+      "claimAndAssumptions": "For multiple output rails K_j on same finite window, one attaining peak witness simultaneously refutes every rail K_j<P; all higher rails certified with same peak. No repeated search per rail.",
+      "falsifier": "Different terminal objectives require distinct witnesses.",
+      "consumer": {
+        "path": "docs/windows/index.html",
+        "description": "Proposed extension to the existing windows desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W081",
+      "family": "Recurrence, residual and verified compiler",
+      "title": "Exact finite-horizon residual envelope",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/Residual.lean",
+          "blobSha": "ec3edbe1f9c17c581d405383f4fdb44acdb152d5",
+          "declaration": "trace_error",
+          "observedHeader": "theorem trace_error (a u : ℝ) (x y : ℕ → ℝ) (n : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Residual.lean"
+        },
+        {
+          "path": "WaveLib/OnePole.lean",
+          "blobSha": "3156018f26d825f8a491b2a95871b609b61e38a1",
+          "declaration": "abs_onePole_le_of_invariant",
+          "observedHeader": "theorem abs_onePole_le_of_invariant {a M B y₀ : ℚ} {x : ℕ → ℚ}",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/OnePole.lean"
+        }
+      ],
+      "claimAndAssumptions": "Real recurrence error e_{n+1}=a e_n+r_n, |r_n|≤M, |e0|≤B: exact worst |a|^n B+MΣ_{j<n}|a|^j, attain sign-aligned residual and initial; no asymptotic stability needed.",
+      "falsifier": "Infinite geometric formula invalid at |a|=1; finite sum still valid.",
+      "consumer": {
+        "path": "docs/chain/index.html",
+        "description": "Proposed extension to the existing chain desk; no UI or runtime guarantee yet."
+      },
+      "priority": "first-cohort",
+      "proofObligation": "Unroll native real residual recurrence to exact e_n=a^n e0+Σ_{j<n}a^(n−1−j)r_j. Triangle gives finite envelope, choose independent e0/residual signs matching each coefficient at n; include a=0, |a|=1, negative a and n=0. No infinite-series stability assumption; rational case cross-check."
+    },
+    {
+      "id": "MOL-W082",
+      "family": "Recurrence, residual and verified compiler",
+      "title": "Burn-in to a certified rail",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/Residual.lean",
+          "blobSha": "ec3edbe1f9c17c581d405383f4fdb44acdb152d5",
+          "declaration": "initial_difference",
+          "observedHeader": "theorem initial_difference (a u v : ℝ) (x : ℕ → ℝ) (n : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Residual.lean"
+        },
+        {
+          "path": "WaveLib/Seed/Residual.lean",
+          "blobSha": "ec3edbe1f9c17c581d405383f4fdb44acdb152d5",
+          "declaration": "trace_bound",
+          "observedHeader": "theorem trace_bound (ha : |a| < 1) (hM : 0 ≤ M) (n : ℕ)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Residual.lean"
+        }
+      ],
+      "claimAndAssumptions": "For |a|<1, input residual envelope M/(1−|a|), initial discrepancy B, sufficient burn-in n when |a|^n B≤remaining rail. If remaining rail≤0 certificate impossible except exact boundary.",
+      "falsifier": "a=1 retains initial error forever.",
+      "consumer": {
+        "path": "docs/chain/index.html",
+        "description": "Proposed extension to the existing chain desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W083",
+      "family": "Recurrence, residual and verified compiler",
+      "title": "Recurrence restart error composition",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/Residual.lean",
+          "blobSha": "ec3edbe1f9c17c581d405383f4fdb44acdb152d5",
+          "declaration": "trace_error",
+          "observedHeader": "theorem trace_error (a u : ℝ) (x y : ℕ → ℝ) (n : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Residual.lean"
+        },
+        {
+          "path": "WaveLib/Seed/GraphCompiler.lean",
+          "blobSha": "c3b37533afcca5e6d78a72ed5beb6cbc2cafe5b6",
+          "declaration": "render_append",
+          "observedHeader": "theorem render_append (step : ℚ → ℚ → ℚ × ℚ) (xs ys : List ℚ) (z : ℚ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/GraphCompiler.lean"
+        }
+      ],
+      "claimAndAssumptions": "For two separately rendered blocks with reset state error δ at boundary, later recurrence error adds |a|^k δ to propagated first block discrepancy; exact splice identity for common step.",
+      "falsifier": "Unrecorded reset invalidates render_append's state continuity.",
+      "consumer": {
+        "path": "docs/chain/index.html",
+        "description": "Proposed extension to the existing chain desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W084",
+      "family": "Recurrence, residual and verified compiler",
+      "title": "Feedback compiler exact error audit",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/GraphCompiler.lean",
+          "blobSha": "c3b37533afcca5e6d78a72ed5beb6cbc2cafe5b6",
+          "declaration": "feedback_register",
+          "observedHeader": "theorem feedback_register (a g : ℚ) (x : ℕ → ℚ) (z : ℚ) (n : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/GraphCompiler.lean"
+        },
+        {
+          "path": "WaveLib/Seed/Residual.lean",
+          "blobSha": "ec3edbe1f9c17c581d405383f4fdb44acdb152d5",
+          "declaration": "trace_error",
+          "observedHeader": "theorem trace_error (a u : ℝ) (x y : ℕ → ℝ) (n : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Residual.lean"
+        }
+      ],
+      "claimAndAssumptions": "For native rational compiled feedback and reference recurrence with same a, cast ℚ→ℝ; trace difference satisfies residual recursion with output quantization/injected residual. Prove exact cast commute, then envelope.",
+      "falsifier": "Changing a rather than input introduces extra state-dependent residual.",
+      "consumer": {
+        "path": "docs/chain/index.html",
+        "description": "Proposed extension to the existing chain desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W085",
+      "family": "Recurrence, residual and verified compiler",
+      "title": "Parameter drift recurrence difference",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/Residual.lean",
+          "blobSha": "ec3edbe1f9c17c581d405383f4fdb44acdb152d5",
+          "declaration": "trace_error",
+          "observedHeader": "theorem trace_error (a u : ℝ) (x y : ℕ → ℝ) (n : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Residual.lean"
+        },
+        {
+          "path": "WaveLib/OnePole.lean",
+          "blobSha": "3156018f26d825f8a491b2a95871b609b61e38a1",
+          "declaration": "abs_onePole_le",
+          "observedHeader": "theorem abs_onePole_le {a M y₀ : ℚ} {x : ℕ → ℚ} (ha : |a| < 1)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/OnePole.lean"
+        }
+      ],
+      "claimAndAssumptions": "For |a|<1 compare realOnePole a and b with same input; if reference |y_b|≤B, difference residual=(b−a)y_b gives bound |a|^n initial gap+|b−a|BΣ|a|^j. Sign constant reference can attain for a≥0.",
+      "falsifier": "Without B, coefficient error cannot yield uniform output error.",
+      "consumer": {
+        "path": "docs/chain/index.html",
+        "description": "Proposed extension to the existing chain desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W086",
+      "family": "Recurrence, residual and verified compiler",
+      "title": "Finite recurrence mean telescope",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/Multirate.lean",
+          "blobSha": "34e0ab32b99f1824bc5392a713873c6c579ba172",
+          "declaration": "difference_sum",
+          "observedHeader": "theorem difference_sum (x : ℕ → ℝ) (N : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Multirate.lean"
+        },
+        {
+          "path": "WaveLib/Seed/Residual.lean",
+          "blobSha": "ec3edbe1f9c17c581d405383f4fdb44acdb152d5",
+          "declaration": "identify_trace",
+          "observedHeader": "theorem identify_trace (h₀ : y 0 = u) (hr : ∀ k, feedbackResidual a x y k = 0)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Residual.lean"
+        }
+      ],
+      "claimAndAssumptions": "For exact recurrence y_{k+1}=a y_k+x_k, (1−a)Σ_{k<n} y_k=Σ x_k+y0−y_n; terminal transient controls mean bias. a=1 retains identity without division.",
+      "falsifier": "Ignoring final state fails short impulse transient.",
+      "consumer": {
+        "path": "docs/chain/index.html",
+        "description": "Proposed extension to the existing chain desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W087",
+      "family": "Recurrence, residual and verified compiler",
+      "title": "One-pole response to clipped input",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/ClipRound.lean",
+          "blobSha": "1b190dc3fad73ffee907a1d7f398df342de46ba1",
+          "declaration": "loss_exact",
+          "observedHeader": "theorem loss_exact (hL : 0 ≤ L) (x : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/ClipRound.lean"
+        },
+        {
+          "path": "WaveLib/Seed/Residual.lean",
+          "blobSha": "ec3edbe1f9c17c581d405383f4fdb44acdb152d5",
+          "declaration": "trace_error",
+          "observedHeader": "theorem trace_error (a u : ℝ) (x y : ℕ → ℝ) (n : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/Residual.lean"
+        }
+      ],
+      "claimAndAssumptions": "Input clip residual r_n enters recurrence difference linearly, exact weighted history sum; worst final error under per-tick bounds e_k is Σ|a|^{n−1−k}e_k.",
+      "falsifier": "Uniform single clip-loss bound is loose when only one sample clips.",
+      "consumer": {
+        "path": "docs/chain/index.html",
+        "description": "Proposed extension to the existing chain desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W088",
+      "family": "Recurrence, residual and verified compiler",
+      "title": "Stable recurrent gain with downstream noise",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/OnePole.lean",
+          "blobSha": "3156018f26d825f8a491b2a95871b609b61e38a1",
+          "declaration": "scaled_onePole_no_clip",
+          "observedHeader": "theorem scaled_onePole_no_clip {a M g : ℚ} {x : ℕ → ℚ} (ha : |a| < 1)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/OnePole.lean"
+        },
+        {
+          "path": "WaveLib/Headroom.lean",
+          "blobSha": "431cb69ca0437dbff84b70a81b958c0e2d4b6d93",
+          "declaration": "additiveChannel_safe_iff",
+          "observedHeader": "theorem additiveChannel_safe_iff (g L : ℝ) {B M : ℝ} (hB : 0 ≤ B) (hM : 0 ≤ M) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Headroom.lean"
+        }
+      ],
+      "claimAndAssumptions": "For rational |a|<1 and invariant bound B, downstream scalar g and additive noise M safe if |g|B+M≤L; for constant sign steady input and chosen initial state attain in nonnegative a case.",
+      "falsifier": "Without invariant initial condition early state may violate rail.",
+      "consumer": {
+        "path": "docs/rails/index.html",
+        "description": "Proposed extension to the existing rails desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W089",
+      "family": "Recurrence, residual and verified compiler",
+      "title": "Finite state checkpoint replay equivalence",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/GraphCompiler.lean",
+          "blobSha": "c3b37533afcca5e6d78a72ed5beb6cbc2cafe5b6",
+          "declaration": "render_append",
+          "observedHeader": "theorem render_append (step : ℚ → ℚ → ℚ × ℚ) (xs ys : List ℚ) (z : ℚ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/GraphCompiler.lean"
+        },
+        {
+          "path": "WaveLib/Seed/GraphCompiler.lean",
+          "blobSha": "c3b37533afcca5e6d78a72ed5beb6cbc2cafe5b6",
+          "declaration": "checked_compile",
+          "observedHeader": "theorem checked_compile (p : Processor) (x z : ℚ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/GraphCompiler.lean"
+        }
+      ],
+      "claimAndAssumptions": "At block boundary storing exact rational compiled register suffices to replay remaining samples identically; in feedback with output exposing nonzero multiple of register, any unequal checkpoint registers can be distinguished on a common zero-input suffix.",
+      "falsifier": "Discarding register fails nonzero feedback initial state.",
+      "consumer": {
+        "path": "docs/chain/index.html",
+        "description": "Proposed extension to the existing chain desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W090",
+      "family": "Recurrence, residual and verified compiler",
+      "title": "Compiler substitution preserves output and next state",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/GraphCompiler.lean",
+          "blobSha": "c3b37533afcca5e6d78a72ed5beb6cbc2cafe5b6",
+          "declaration": "emit_correct",
+          "observedHeader": "theorem emit_correct (x z : ℚ) (e : Expr) (k : List Op) (env ds : List ℚ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/GraphCompiler.lean"
+        },
+        {
+          "path": "WaveLib/Seed/GraphCompiler.lean",
+          "blobSha": "c3b37533afcca5e6d78a72ed5beb6cbc2cafe5b6",
+          "declaration": "render_compile",
+          "observedHeader": "theorem render_compile (p : Processor) (xs : List ℚ) (z : ℚ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/GraphCompiler.lean"
+        }
+      ],
+      "claimAndAssumptions": "If two expressions for output and update denote equal values for all environments, substituting them in Processor preserves compiled ticks and entire render; cost can differ, so report exact semantic equivalence only.",
+      "falsifier": "Equal output expression but different update causes later mismatch.",
+      "consumer": {
+        "path": "docs/chain/index.html",
+        "description": "Proposed extension to the existing chain desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W091",
+      "family": "Multipath, cascades and constrained taps",
+      "title": "Two-path delay separation under slew",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Multipath.lean",
+          "blobSha": "1c13965d1dbe616db37fb69e76cb1305259fa713",
+          "declaration": "multipath_grouped",
+          "observedHeader": "theorem multipath_grouped (x : ℕ → ℝ) (n : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Multipath.lean"
+        },
+        {
+          "path": "WaveLib/FIR/Slew.lean",
+          "blobSha": "328ec6ccdd0d2063e2370107f88dda0a2b4e9fc5",
+          "declaration": "twoTapDifference_safe_iff",
+          "observedHeader": "theorem twoTapDifference_safe_iff {B S C : ℝ} (hb : 0 ≤ B) (hs : 0 ≤ S)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/FIR/Slew.lean"
+        }
+      ],
+      "claimAndAssumptions": "For equal-opposite paths with earlier lag l and separation d, peak is zero before l, otherwise exact |a|·differenceRadius(B,S,d,n−l) under common bounded-slew input; coincident delays cancel.",
+      "falsifier": "Using 2|a|B ignores coincident-path cancellation; ignoring startup may underbound.",
+      "consumer": {
+        "path": "docs/echo/index.html",
+        "description": "Proposed extension to the existing echo desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W092",
+      "family": "Multipath, cascades and constrained taps",
+      "title": "Cascaded slew propagation",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Cascade.lean",
+          "blobSha": "c83eeeb46b9a280f101c13e6abc3ffb95b6a8dc1",
+          "declaration": "run_series",
+          "observedHeader": "theorem run_series (x : ℕ → ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Cascade.lean"
+        },
+        {
+          "path": "WaveLib/Sampling/Slew.lean",
+          "blobSha": "ffaa542397b695e147377c1b1377e77faa8f2283",
+          "declaration": "abs_sub_steps",
+          "observedHeader": "theorem abs_sub_steps {x : ℕ → ℝ} {S : ℝ} (hx : SlewWithin x S)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Sampling/Slew.lean"
+        }
+      ],
+      "claimAndAssumptions": "For stationary settled FIR cascade with bounded slew, output step ≤S·tapBudget of grouped composite taps; same source dependence gives possible strict improvement over product budgets. Explicit prehistory or settled indices required.",
+      "falsifier": "At startup zero padding can violate settled slew bound.",
+      "consumer": {
+        "path": "docs/cascade/index.html",
+        "description": "Proposed extension to the existing cascade desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W093",
+      "family": "Multipath, cascades and constrained taps",
+      "title": "Order two commutative stages by internal rail demand",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/InternalRails.lean",
+          "blobSha": "4a6063140dc2b7c1fd8d6b8f0e4c18be3e315a39",
+          "declaration": "prefix_iff",
+          "observedHeader": "theorem prefix_iff (p : Stage) {B t : ℝ} (hB : 0 ≤ B) (ht : 0 ≤ t) (L : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/InternalRails.lean"
+        },
+        {
+          "path": "WaveLib/Cascade.lean",
+          "blobSha": "c83eeeb46b9a280f101c13e6abc3ffb95b6a8dc1",
+          "declaration": "run_series",
+          "observedHeader": "theorem run_series (x : ℕ → ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Cascade.lean"
+        }
+      ],
+      "claimAndAssumptions": "For two settled scalar FIR stages commuting under exact convolution, same drive B and first-stage rail, final grouped response unchanged by swapping; put smaller exact single-stage induced peak first to minimize first-prefix requirement. Final rail checked separately.",
+      "falsifier": "Final equality alone ignores first-prefix overload; asymmetric per-stage physical rails change ordering.",
+      "consumer": {
+        "path": "docs/rails/index.html",
+        "description": "Proposed extension to the existing rails desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W094",
+      "family": "Multipath, cascades and constrained taps",
+      "title": "Quantization error under overlap-save",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/FIR/OverlapSave.lean",
+          "blobSha": "358d1819250580502431a68c1340d7e661e14a49",
+          "declaration": "partition_error_budget",
+          "observedHeader": "theorem partition_error_budget {B : ℕ} (P : ℕ) (h x : ℕ → ℝ) (j : ℕ) (i : Fin B)",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/FIR/OverlapSave.lean"
+        },
+        {
+          "path": "WaveLib/ClipRound.lean",
+          "blobSha": "1b190dc3fad73ffee907a1d7f398df342de46ba1",
+          "declaration": "rounding_window",
+          "observedHeader": "theorem rounding_window (hs : 0 < s) (x : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/ClipRound.lean"
+        }
+      ],
+      "claimAndAssumptions": "For exact retained overlap-save samples and per-block coefficient/accumulator error e_p, end output error ≤Σ e_p; instantiate rounding e_p≤s_p/2, sharp sign alignment if error boxes independent.",
+      "falsifier": "Repeated reuse of same rounded term may couple errors, distinct from independent worst-case sum.",
+      "consumer": {
+        "path": "docs/cascade/index.html",
+        "description": "Proposed extension to the existing cascade desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W095",
+      "family": "Multipath, cascades and constrained taps",
+      "title": "Lag grouping under slew constraints",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Multipath.lean",
+          "blobSha": "1c13965d1dbe616db37fb69e76cb1305259fa713",
+          "declaration": "multipath_grouped",
+          "observedHeader": "theorem multipath_grouped (x : ℕ → ℝ) (n : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Multipath.lean"
+        },
+        {
+          "path": "WaveLib/FIR/Slew.lean",
+          "blobSha": "328ec6ccdd0d2063e2370107f88dda0a2b4e9fc5",
+          "declaration": "lagLP_attains",
+          "observedHeader": "theorem lagLP_attains {K : ℕ} (h : Fin K → ℝ) (n : ℕ) {B S : ℝ}",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/FIR/Slew.lean"
+        }
+      ],
+      "claimAndAssumptions": "Convert supplied finite delayed multipath to dense tap vector over max lag+1 (zero absent taps), then use native lag polytope for exact bounded-slew peak. Equal-lag combine before LP.",
+      "falsifier": "Path-wise independent sign alignment can be unrealizable under common slew.",
+      "consumer": {
+        "path": "docs/echo/index.html",
+        "description": "Proposed extension to the existing echo desk; no UI or runtime guarantee yet."
+      },
+      "priority": "first-cohort",
+      "proofObligation": "For arbitrary finite lags, let K=maxLag+1 (empty case zero); set dense coefficient at each lag to gainAtDelay. Use grouped equivalence, native lagObjective/realizeLags to transport exact compact maximum under amplitude B and slew S, including startup. Test opposite same lag cancel and d>n startup."
+    },
+    {
+      "id": "MOL-W096",
+      "family": "Multipath, cascades and constrained taps",
+      "title": "Noise budget after cascade and decoder",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Cascade.lean",
+          "blobSha": "c83eeeb46b9a280f101c13e6abc3ffb95b6a8dc1",
+          "declaration": "output_attains",
+          "observedHeader": "theorem output_attains (g : ℝ) {B M : ℝ} (hB : 0 ≤ B) (hM : 0 ≤ M) (n : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Cascade.lean"
+        },
+        {
+          "path": "WaveLib/Chain.lean",
+          "blobSha": "1809a7257a12e7387ce9b08f1506e01a77d91583",
+          "declaration": "zero_gain",
+          "observedHeader": "theorem zero_gain (ha : errorContract A A' ε) (he : 0 ≤ ε) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Chain.lean"
+        }
+      ],
+      "claimAndAssumptions": "For composite Stage linear path then scalar g and independently bounded noise, if grouped peak zero exact output peak M, any common source B; decoder gain0 adds irrecoverable source loss.",
+      "falsifier": "Product stage gain positive does not imply composite gain positive.",
+      "consumer": {
+        "path": "docs/cascade/index.html",
+        "description": "Proposed extension to the existing cascade desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W097",
+      "family": "Multipath, cascades and constrained taps",
+      "title": "Fir response versus time-domain grouped peak",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Seed/SpectralBounds.lean",
+          "blobSha": "0821879a61eb0a5835c4b6e8f763448b710e8d2e",
+          "declaration": "phasor_norm",
+          "observedHeader": "theorem phasor_norm (ω : ℝ) (n : ℕ) : ‖phasor ω n‖ = 1 := by",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/SpectralBounds.lean"
+        },
+        {
+          "path": "WaveLib/Multipath.lean",
+          "blobSha": "1c13965d1dbe616db37fb69e76cb1305259fa713",
+          "declaration": "multipathPeak_le_tapBudget",
+          "observedHeader": "theorem multipathPeak_le_tapBudget (n : ℕ) : multipathPeak g lag n ≤ FIR.tapBudget g := by",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Multipath.lean"
+        }
+      ],
+      "claimAndAssumptions": "For settled composite grouped taps c_d, |Σ c_d phasor(ω,d)|≤Σ|c_d| = B=1 induced peak; equality iff phases of nonzero signed contributions align. Frequency maximum can be strictly lower.",
+      "falsifier": "Three mixed-sign taps with incompatible phase alignment can have strict frequency gap.",
+      "consumer": {
+        "path": "docs/echo/index.html",
+        "description": "Proposed extension to the existing echo desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W098",
+      "family": "Multipath, cascades and constrained taps",
+      "title": "Robust drive uncertainty at opposite endpoints",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/InternalRails.lean",
+          "blobSha": "4a6063140dc2b7c1fd8d6b8f0e4c18be3e315a39",
+          "declaration": "prefix_iff",
+          "observedHeader": "theorem prefix_iff (p : Stage) {B t : ℝ} (hB : 0 ≤ B) (ht : 0 ≤ t) (L : ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/InternalRails.lean"
+        },
+        {
+          "path": "WaveLib/InternalRails.lean",
+          "blobSha": "4a6063140dc2b7c1fd8d6b8f0e4c18be3e315a39",
+          "declaration": "error_iff",
+          "observedHeader": "theorem error_iff (p : Stage) (rs : List Rail) (g E : ℝ) {M t : ℝ}",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/InternalRails.lean"
+        }
+      ],
+      "claimAndAssumptions": "For unknown drive t∈[a,b] with 0<a≤b, all prefixes safe iff clean at b and delivered inverse-noise error ≤ε iff its exact errorPeak at a≤ε, under same stage/independent-noise assumptions; separate both extremizers.",
+      "falsifier": "Checking both limits only at nominal t can miss overload at b or noise at a.",
+      "consumer": {
+        "path": "docs/rails/index.html",
+        "description": "Proposed extension to the existing rails desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W099",
+      "family": "Multipath, cascades and constrained taps",
+      "title": "Input overlap means noise correlation",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/FIR/OverlapSave.lean",
+          "blobSha": "358d1819250580502431a68c1340d7e661e14a49",
+          "declaration": "all_partitions_exact",
+          "observedHeader": "theorem all_partitions_exact {B : ℕ} (P : ℕ) (h x : ℕ → ℝ) (j : ℕ) (i : Fin B) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/FIR/OverlapSave.lean"
+        },
+        {
+          "path": "WaveLib/Seed/EnergyBounds.lean",
+          "blobSha": "ca6f6ac175de5c495a0a79c661050d494e9e4406",
+          "declaration": "crossInner_sq_le",
+          "observedHeader": "theorem crossInner_sq_le (x y : Fin N → ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Seed/EnergyBounds.lean"
+        }
+      ],
+      "claimAndAssumptions": "If same input segment reused in two overlapping partitions, sum output error energy has cross term ≤2√E1E2, sharp perfectly aligned errors. Independent-error variance addition not assumed.",
+      "falsifier": "Same-sign shared error doubles amplitude and quadruples energy.",
+      "consumer": {
+        "path": "docs/cascade/index.html",
+        "description": "Proposed extension to the existing cascade desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    },
+    {
+      "id": "MOL-W100",
+      "family": "Multipath, cascades and constrained taps",
+      "title": "Tap-cascade cancellation factor witness",
+      "status": "proposed",
+      "nativePrerequisites": [
+        {
+          "path": "WaveLib/Cascade.lean",
+          "blobSha": "c83eeeb46b9a280f101c13e6abc3ffb95b6a8dc1",
+          "declaration": "run_series",
+          "observedHeader": "theorem run_series (x : ℕ → ℝ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/Cascade.lean"
+        },
+        {
+          "path": "WaveLib/FIR/Slew.lean",
+          "blobSha": "328ec6ccdd0d2063e2370107f88dda0a2b4e9fc5",
+          "declaration": "tapOutput_centered",
+          "observedHeader": "theorem tapOutput_centered {K : ℕ} (h : Fin K → ℝ) (x : ℕ → ℝ) (n : ℕ) :",
+          "source": "https://github.com/Svyable/WaveLib/blob/04fcbd6f9b7675c4abf537b453a7a9e771b7eb74/WaveLib/FIR/Slew.lean"
+        }
+      ],
+      "claimAndAssumptions": "For two settled FIR filters with zero DC composite, centered rewrite gives slew-based upper bound via composite lags; one factor zero DC suffices, but product tap budget need not tight. Explicit use dense composite support.",
+      "falsifier": "If neither DC gain zero, constant input can produce nonzero DC output.",
+      "consumer": {
+        "path": "docs/cascade/index.html",
+        "description": "Proposed extension to the existing cascade desk; no UI or runtime guarantee yet."
+      },
+      "priority": "later-cohort"
+    }
+  ]
+}
