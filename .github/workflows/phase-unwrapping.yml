@@ -32,8 +32,8 @@ jobs:
           export PATH="$HOME/.elan/bin:$PATH"
           lake update
           lake exe cache get
-          lake build +WaveLib.Sampling.ToneFrequency
-          for source in WaveLib/Sampling/{Slew,Unwrap,ToneFrequency}.lean; do
+          lake build +WaveLib.Sampling.ToneFrequency +WaveLib.Sampling.SlipRate
+          for source in WaveLib/Sampling/{Slew,Unwrap,SlipRate,ToneFrequency}.lean; do
             lake env lean -DautoImplicit=false -DwarningAsError=true "$source"
           done
       - name: Weaken the noise limit and drop hypotheses
@@ -53,6 +53,12 @@ jobs:
           try Unwrap '/^theorem exists_bounded_error_iff/s/ (hS : 0 < S)//'
           try Unwrap '/^theorem exists_bounded_error_iff/s/ (hε : 0 ≤ ε)//'
           try Unwrap '/^theorem min_le_error/s/ (hS : 0 ≤ S)//'
+          try SlipRate '/^theorem slipMap_pow_apply_eq/,/:= by/s/< 1 - 2 \* w/≤ 1 - 2 * w/'
+          try SlipRate '/^theorem bestError_mem_Icc/,/:= by/s/P \/ 2) := by/P \/ 3) := by/'
+          try SlipRate '/^theorem bestError_mem_Icc/s/ (hS : 0 ≤ S)//'
+          try SlipRate '/^theorem exists_isLeast_firstClear/s/ (h : 4 \* ε < P)//'
+          try SlipRate '/^theorem floor_eq_zero_iff/s/ (hS : 0 ≤ S)//'
+          try SlipRate '/^theorem isLeast_error_of_period_le/s/ (h : P ≤ 4 \* ε)//'
           try ToneFrequency '/^theorem isLeast_frequencyError/s/ (h : F + ε \/ π < 1 \/ 2)//'
           try ToneFrequency '/^theorem isLeast_frequencyError/s/ (hn : 0 < n)//'
       - name: Audit the axioms of every declaration
@@ -62,13 +68,13 @@ jobs:
           python3 - <<'PY'
           import re, subprocess
           names = []
-          for file, space in (("Unwrap", "WaveLib.Sampling."), ("ToneFrequency", "WaveLib.Frequency.")):
+          for file, space in (("Unwrap", "WaveLib.Sampling."), ("SlipRate", "WaveLib.Sampling."), ("ToneFrequency", "WaveLib.Frequency.")):
               src = open(f"WaveLib/Sampling/{file}.lean").read()
               assert not re.search(r"\b(sorry|admit|native_decide|axiom)\b", src)
               names += [space + x for x in re.findall(r"^(?:theorem|def|lemma|local instance) ([\w.]+)", src, re.M)]
-          assert len(names) == len(set(names)) == 29, (len(names), names)
+          assert len(names) == len(set(names)) == 51, (len(names), names)
           with open("/tmp/Audit.lean", "w") as f:
-              print("import WaveLib.Sampling.ToneFrequency", file=f)
+              print("import WaveLib.Sampling.ToneFrequency\nimport WaveLib.Sampling.SlipRate", file=f)
               for name in names:
                   print("#print axioms", name, file=f)
           log = subprocess.check_output(["lake","env","lean","-DwarningAsError=true","/tmp/Audit.lean"], text=True)
@@ -78,9 +84,11 @@ jobs:
           for n, a in rows:
               assert set(filter(None, map(str.strip, a.split(",")))) <= {"propext", "Classical.choice", "Quot.sound"}, (n, a)
           PY
-      - name: Replay both modules and all their imports from scratch
+      - name: Replay the modules and all their imports from scratch
         if: matrix.check == 'fresh-replay'
         run: |
           set -euo pipefail
-          lake env leanchecker --verbose --fresh WaveLib.Sampling.ToneFrequency > /tmp/fresh.log 2>&1 || { tail -40 /tmp/fresh.log; exit 1; }
-          tail -3 /tmp/fresh.log
+          for module in ToneFrequency SlipRate; do
+            lake env leanchecker --verbose --fresh "WaveLib.Sampling.$module" > /tmp/fresh.log 2>&1 || { tail -40 /tmp/fresh.log; exit 1; }
+            tail -3 /tmp/fresh.log
+          done
