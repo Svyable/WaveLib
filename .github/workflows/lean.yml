@@ -41,6 +41,9 @@ jobs:
           print('Pinned dependency closure matched')
           PY
           lake exe cache get
+          python3 docs/research/check-period.py
+          bash scripts/audit-period.sh
+          bash scripts/check-period-storage.sh
           lake build WaveLib.OnePole WaveLib WaveLib.Seed.Regression WaveLib.FIR.SlewRegression
           lake env lean -DwarningAsError=true WaveLib/OnePole.lean
           for source in WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/RailChannel.lean WaveLib/InternalRails.lean WaveLib/Chain.lean WaveLib/Windows.lean WaveLib/WindowDP.lean WaveLib/MinimalWindows.lean WaveLib/OnlineWindows.lean WaveLib/AdaptiveWindows.lean WaveLib/AnytimeWindows.lean WaveLib/Seed/*.lean WaveLib/Sampling/Slew.lean WaveLib/FIR/Slew.lean WaveLib/FIR/SlewRegression.lean; do
