@@ -1,8 +1,8 @@
-name: Compile mathfinlib branch
+name: Compile overlay
 on:
   push:
     branches: [scratch/mathfinlib-convex-decay]
-    paths: [REF, TARGETS, check.sh, .github/workflows/compile.yml]
+    paths: [REPO, REF, FILES, overlay/**, .github/workflows/compile.yml]
 permissions:
   contents: read
 concurrency:
@@ -11,49 +11,30 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with: {persist-credentials: false, path: ci}
       - id: ref
-        run: echo "sha=$(cat ci/REF)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "sha=$(cat ci/REF)" >> "$GITHUB_OUTPUT"
+          echo "repo=$(cat ci/REPO)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          repository: Svyable/mathfinlib
+          repository: ${{ steps.ref.outputs.repo }}
           ref: ${{ steps.ref.outputs.sha }}
           persist-credentials: false
           path: lib
-      - uses: actions/cache/restore@v4
-        with:
-          path: |
-            lib/.lake/build
-            lib/.lake/packages/BrownianMotion/.lake/build
-            lib/.lake/packages/LeanArchitect/.lake/build
-          key: mfl-${{ github.run_id }}
-          restore-keys: mfl-
       - name: Toolchain and Mathlib cache
         run: |
           curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           export PATH="$HOME/.elan/bin:$PATH"
+          cp -r ci/overlay/. lib/
           cd lib
-          git rev-parse HEAD
-          for i in 1 2 3 4; do lake exe cache get && break; sleep 20; done
+          for i in 1 2 3; do lake exe cache get && break; sleep 20; done
       - name: Build
         run: |
           cd lib
-          set -o pipefail
-          lake build $(cat ../ci/TARGETS) 2>&1 | tee ../build.log
-          ! grep -A30 -E "^(warning|error): MathFinLib.*ConvexDecay" ../build.log
-      - name: Script
-        if: success()
-        run: |
-          if [ -f ci/check.sh ]; then cd lib && bash ../ci/check.sh; fi
-      - uses: actions/cache/save@v4
-        if: always()
-        with:
-          path: |
-            lib/.lake/build
-            lib/.lake/packages/BrownianMotion/.lake/build
-            lib/.lake/packages/LeanArchitect/.lake/build
-          key: mfl-${{ github.run_id }}
+          lake build $(cat ../ci/FILES) 2>&1 | tee ../build.log | tail -400
+          ! grep -qE "^(warning|error):" ../build.log
