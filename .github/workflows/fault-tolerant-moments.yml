@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'integration/RobustMeasurement.lean'
+      - 'integration/DropoutBudget.lean'
       - 'integration/check_fault_tolerant_moments.py'
       - '.github/workflows/fault-tolerant-moments.yml'
       - 'WaveLib/Seed/SparseRecovery.lean'
@@ -32,7 +33,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           test "$(git -C vendor/mel rev-parse HEAD)" = "830ae6b911fd687c33b2ab08622a62d09da98cd5"
           cmp lean-toolchain vendor/mel/lean-toolchain
-          git hash-object integration/RobustMeasurement.lean vendor/mel/MathEconLib/Econometrics/Identification.lean
+          git hash-object integration/RobustMeasurement.lean integration/DropoutBudget.lean vendor/mel/MathEconLib/Econometrics/Identification.lean
           curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Build dependencies

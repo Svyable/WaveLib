@@ -64,22 +64,23 @@ theorem faultIdentifies_iff (A : (Fin N → ℝ) →ₗ[ℝ] (Fin M → ℝ)) (s
         _ = e - f := by rw [hsame]; abel
     exact sub_eq_zero.mp (h (y - x) (hy.sub hx) (heq.symm ▸ he.sub hf))
 
-/-- Keeping any fixed prefix after discarding 2k readings must still give
-an ordinary exact sparse sensor. Natural subtraction also covers M < 2k. -/
-theorem fault_measurement_lower_bound {A : (Fin N → ℝ) →ₗ[ℝ] (Fin M → ℝ)}
-    (h : FaultIdentifies A s k) : min N (2 * s) ≤ M - 2 * k := by
-  let keep (i : Fin (M - 2 * k)) : Fin M :=
+/-- A sensor whose nonzero sparse differences affect more than t coordinates
+needs enough readings for recovery even after deleting a fixed t-set. -/
+theorem support_measurement_lower_bound {A : (Fin N → ℝ) →ₗ[ℝ] (Fin M → ℝ)} {t : ℕ}
+    (h : ∀ z, Sparse (2 * s) z → Sparse t (A z) → z = 0) :
+    min N (2 * s) ≤ M - t := by
+  let keep (i : Fin (M - t)) : Fin M :=
     ⟨i.val, i.isLt.trans_le (Nat.sub_le _ _)⟩
   have hi : Function.Injective keep := by
     intro i j he
     have hv := congrArg (fun u : Fin M => u.val) he
     exact Fin.ext hv
-  let B : (Fin N → ℝ) →ₗ[ℝ] (Fin (M - 2 * k) → ℝ) :=
+  let B : (Fin N → ℝ) →ₗ[ℝ] (Fin (M - t) → ℝ) :=
     LinearMap.pi fun i => (LinearMap.proj (keep i)).comp A
   apply measurement_lower_bound (A := B)
   apply (recovers_iff_kernel B s).mpr
   intro z hz he
-  apply (faultIdentifies_iff A s k).mp h z hz
+  apply h z hz
   refine ⟨Finset.univ \ Finset.univ.image keep, ?_, ?_⟩
   · rw [Finset.card_sdiff_of_subset (Finset.subset_univ _),
       Finset.card_image_of_injective _ hi]
@@ -92,14 +93,20 @@ theorem fault_measurement_lower_bound {A : (Fin N → ℝ) →ₗ[ℝ] (Fin M �
     obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hmem
     exact congrFun he i
 
+/-- Keeping any fixed prefix after discarding 2k readings must still give
+an ordinary exact sparse sensor. Natural subtraction also covers M < 2k. -/
+theorem fault_measurement_lower_bound {A : (Fin N → ℝ) →ₗ[ℝ] (Fin M → ℝ)}
+    (h : FaultIdentifies A s k) : min N (2 * s) ≤ M - 2 * k :=
+  support_measurement_lower_bound ((faultIdentifies_iff A s k).mp h)
+
 /-- Redundant readings of d coefficients at M distinct real nodes. -/
 def evalReadings (d M : ℕ) : (Fin d → ℝ) →ₗ[ℝ] (Fin M → ℝ) :=
   LinearMap.pi fun i => (Polynomial.leval (i.val : ℝ)).comp (Polynomial.ofFn d)
 
-/-- Removing up to 2k evaluation nodes cannot hide a nonzero polynomial
-of degree below d if at least d nodes remain. -/
-theorem evalReadings_separates (hc : d ≤ M - 2 * k) (v : Fin d → ℝ)
-    (hv : Sparse (2 * k) (evalReadings d M v)) : v = 0 := by
+/-- Distinct-node evaluation separates a sparse set of missing or
+disputed coordinates of arbitrary cardinality, including odd counts. -/
+theorem evalReadings_sparse {t : ℕ} (hc : d ≤ M - t) (v : Fin d → ℝ)
+    (hv : Sparse t (evalReadings d M v)) : v = 0 := by
   obtain ⟨u, hu, hz⟩ := hv
   let good := Finset.univ \ u
   have hg : d ≤ Fintype.card ↥good := by
@@ -124,6 +131,12 @@ theorem evalReadings_separates (hc : d ≤ M - 2 * k) (v : Fin d → ℝ)
   · intro i
     exact hz i.val (Finset.mem_sdiff.mp i.property).2
   · exact (Polynomial.ofFn_natDegree_lt hd v).trans_le hg
+
+/-- Removing up to 2k evaluation nodes cannot hide a nonzero polynomial
+of degree below d if at least d nodes remain. -/
+theorem evalReadings_separates (hc : d ≤ M - 2 * k) (v : Fin d → ℝ)
+    (hv : Sparse (2 * k) (evalReadings d M v)) : v = 0 :=
+  evalReadings_sparse hc v hv
 
 /-- A single sensor meeting the lower bound for every admissible k. -/
 theorem coded_moments_identify (hc : min N (2 * s) ≤ M - 2 * k) :
@@ -151,5 +164,48 @@ theorem six_readings :
     ¬ ∃ A : (Fin 8 → ℝ) →ₗ[ℝ] (Fin 5 → ℝ), FaultIdentifies A 2 1 := by
   rw [fault_measurement_count_iff, fault_measurement_count_iff]
   decide
+
+/-- A known erasure mask replaces erased sensor rows by zero. The receiver
+knows which rows were erased. The remaining rows are unchanged. -/
+def erasedRows (A : (Fin N → ℝ) →ₗ[ℝ] (Fin M → ℝ)) (u : Finset (Fin M)) :
+    (Fin N → ℝ) →ₗ[ℝ] (Fin M → ℝ) :=
+  LinearMap.pi fun i => if i ∈ u then 0 else (LinearMap.proj i).comp A
+
+/-- The same sensor must identify after any announced mask of at most r
+erasures with up to k further unlocated errors. Errors on erased rows can
+only waste budget, since the masked sensor is constant there. -/
+def JointIdentifies (A : (Fin N → ℝ) →ₗ[ℝ] (Fin M → ℝ)) (s k r : ℕ) : Prop :=
+  ∀ u : Finset (Fin M), u.card ≤ r → FaultIdentifies (erasedRows A u) s k
+
+/-- For a fixed sensor, only r + 2k matters. Two explanations share
+the same erasure mask but can disagree on the unknown error locations. -/
+theorem jointIdentifies_iff (A : (Fin N → ℝ) →ₗ[ℝ] (Fin M → ℝ)) (s k r : ℕ) :
+    JointIdentifies A s k r ↔
+      ∀ z, Sparse (2 * s) z → Sparse (r + 2 * k) (A z) → z = 0 := by
+  constructor
+  · intro h z hz ha
+    obtain ⟨w, f, ⟨u, hu, hw⟩, ⟨v, hv, hf⟩, he⟩ :=
+      (sparse_difference_iff (A z) r (2 * k)).mp ha
+    apply (faultIdentifies_iff _ _ _).mp (h u hu) z hz
+    refine ⟨v, hv, ?_⟩
+    intro i hi
+    change (if i ∈ u then (0 : (Fin N → ℝ) →ₗ[ℝ] ℝ) else (LinearMap.proj i).comp A) z = 0
+    by_cases hiu : i ∈ u
+    · simp only [ite_eq_left hiu, LinearMap.zero_apply]
+    · rw [ite_eq_right hiu]
+      change A z i = 0
+      rw [← he, Pi.sub_apply, hw i hiu, hf i hi, sub_zero]
+  · intro h u hu
+    apply (faultIdentifies_iff _ _ _).mpr
+    rintro z hz ⟨v, hv, he⟩
+    apply h z hz
+    refine ⟨u ∪ v, (Finset.card_union_le _ _).trans (Nat.add_le_add hu hv), ?_⟩
+    intro i hi
+    have hiu : i ∉ u := fun hm => hi (Finset.mem_union_left _ hm)
+    have hiv : i ∉ v := fun hm => hi (Finset.mem_union_right _ hm)
+    have hzero := he i hiv
+    change (if i ∈ u then (0 : (Fin N → ℝ) →ₗ[ℝ] ℝ) else (LinearMap.proj i).comp A) z = 0 at hzero
+    rw [ite_eq_right hiu] at hzero
+    exact hzero
 
 end WaveLib.SparseRecovery

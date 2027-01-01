@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: 0BSD
-"""Compile, replay, remove one donor declaration, then restore and replay.
+"""Compile, replay, remove one declaration per dependency, then restore and replay.
 
 Run from the project root under lake env after building the native imports.
 Use an isolated directory so no previously compiled bridge can mask a failure.
@@ -21,12 +21,25 @@ DECLARATIONS = [
     "faultModels",
     "FaultIdentifies",
     "faultIdentifies_iff",
+    "support_measurement_lower_bound",
     "fault_measurement_lower_bound",
     "evalReadings",
+    "evalReadings_sparse",
     "evalReadings_separates",
     "coded_moments_identify",
     "fault_measurement_count_iff",
-    "six_readings"
+    "six_readings",
+    "erasedRows",
+    "JointIdentifies",
+    "jointIdentifies_iff"
+]
+BUDGET = "integration.DropoutBudget"
+BUDGET_NAMES = [
+    "two_erasures_iff_one_error",
+    "coded_moments_joint",
+    "joint_measurement_count_iff",
+    "seven_readings",
+    "known_location_matters"
 ]
 REMOVE = "not_isPointIdentified_of_ne"
 MEL = Path("vendor/mel")
@@ -36,12 +49,12 @@ def path(module):
     return Path(*module.split("."))
 
 
-def check(work):
+def check(work, donor, client_module, declarations, remove):
     env = dict(os.environ)
     env["LEAN_PATH"] = str(work) + os.pathsep + env["LEAN_PATH"]
-    donor = MODULES[-1]
-    original = (MEL / path(donor).with_suffix(".lean")).read_text()
-    client = path(CLIENT).with_suffix(".lean").read_bytes()
+    root = MEL if donor.startswith("MathEconLib.") else Path(".")
+    original = (root / path(donor).with_suffix(".lean")).read_text()
+    client = path(client_module).with_suffix(".lean").read_bytes()
     if re.search(rb"\b(sorry|admit|sorryAx|native_decide|unsafe|implemented_by)\b|^\s*(axiom|constant)\s", client, re.M):
         raise RuntimeError("Unsupported declaration or proof escape")
 
@@ -80,10 +93,10 @@ def check(work):
     for module in MODULES[:-1]:
         compile_module(module, (MEL / path(module).with_suffix(".lean")).read_bytes())
     compile_module(donor, original.encode())
-    compile_module(CLIENT, client)
+    compile_module(client_module, client)
     audit = work / "Audit.lean"
-    names = [NAMESPACE + "." + n for n in DECLARATIONS]
-    audit.write_text(f"import {CLIENT}\n" + "".join(f"#print axioms {n}\n" for n in names))
+    names = [NAMESPACE + "." + n for n in declarations]
+    audit.write_text(f"import {client_module}\n" + "".join(f"#print axioms {n}\n" for n in names))
     result = subprocess.run(["lean", "-DwarningAsError=true", str(audit)], env=env,
                             text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     print(result.stdout, flush=True)
@@ -94,9 +107,9 @@ def check(work):
     for n, axioms in rows:
         if set(axioms.replace(",", " ").split()) - {"propext", "Classical.choice", "Quot.sound"}:
             raise RuntimeError((n, axioms))
-    replay(CLIENT)
+    replay(client_module)
 
-    marker = "theorem " + REMOVE + " "
+    marker = "theorem " + remove + " "
     if original.count(marker) != 1:
         raise RuntimeError("Unexpected donor declaration")
     start = original.rindex("/--", 0, original.index(marker))
@@ -106,17 +119,20 @@ def check(work):
     end = start + 3 + stop.start()
     if original[start:end].count("theorem ") != 1:
         raise RuntimeError("Unexpected removal span")
-    print("Removing", REMOVE, flush=True)
+    print("Removing", remove, flush=True)
     compile_module(donor, (original[:start] + original[end:]).encode())
     replay(donor)
-    compile_module(CLIENT, client, REMOVE)
-    print("Restoring", REMOVE, flush=True)
+    compile_module(client_module, client, remove)
+    print("Restoring", remove, flush=True)
     compile_module(donor, original.encode())
-    compile_module(CLIENT, client)
-    replay(CLIENT, fresh=True)
-    print("PASS", REMOVE, "required by", CLIENT, "with", len(names), "named audits")
+    compile_module(client_module, client)
+    replay(client_module, fresh=(client_module == BUDGET))
+    print("PASS", remove, "required by", client_module, "with", len(names), "named audits")
 
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
-        check(Path(tmp))
+        # Reuse only the freshly restored donor and its imports. The final
+        # --fresh replay includes the entire transitive dependency chain.
+        check(Path(tmp), MODULES[-1], CLIENT, DECLARATIONS, REMOVE)
+        check(Path(tmp), CLIENT, BUDGET, BUDGET_NAMES, "jointIdentifies_iff")
