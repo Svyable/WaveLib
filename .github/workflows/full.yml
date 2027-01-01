@@ -9,7 +9,7 @@ concurrency:
   group: scratch-mathfinlib-full
   cancel-in-progress: true
 env:
-  BASE_SHA: 02bf5f88bb599811303d59c7aa22400c7171041e
+  BASE_SHA: 0ef759c6a76d3834e63a58325be62cf27251284f
 defaults:
   run: {shell: bash}
 jobs:
@@ -62,7 +62,7 @@ jobs:
         run: |
           git rev-parse HEAD
           lake build > build.log 2>&1 || { grep -A30 -E "^error" build.log | head -300; exit 1; }
-          ! grep -A25 -E "^(warning|error): MathFinLib.*(ConvexDecay|PowerLawExecution)" build.log
+          ! grep -A25 -E "^(warning|error): MathFinLib.*(ConvexDecay|PowerLawExecution|FlatDecayKernel|CriticalTransactionCost|TwoSellers)" build.log
           tail -3 build.log
       - uses: actions/cache/save@v4
         if: always()

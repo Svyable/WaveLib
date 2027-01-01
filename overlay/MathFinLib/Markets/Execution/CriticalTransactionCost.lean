@@ -23,6 +23,8 @@ dates (Deep and Rachev). Suppose instead that the kernel is strictly positive de
 nonincreasing, not constant, and flat at zero, `G'(0+) = 0`, like the Gaussian kernel. Then no cost
 is enough: for every `c > 0` and every `θ ≥ 0` some grid leaves an order of the wrong sign
 (`exists_equilibriumFractions_neg`). For two traders this answers Question 4.3 of Deep and Rachev.
+The title of a note by Zixuan He (Zenodo 25131375, December 2026) announces a result of this kind
+for two traders; the archive no longer holds the note and its text was not seen here.
 For `c = 1` it concerns one trader, whose cheapest schedule under impact and the cost `θ x²`
 still both buys and sells (`isMinOn_impactCost_add_iff`).
 
@@ -64,7 +66,7 @@ equidistant grids are not treated. Traders are not risk averse. For `c = 0` only
 ## Tags
 
 price impact, market impact game, transaction cost, transaction-triggered price manipulation,
-optimal execution, JEL G14, JEL C72, MSC 91G80, MSC 91A80
+optimal execution, JEL G14, JEL C72, MSC 91G80
 -/
 
 @[expose] public section
@@ -314,7 +316,7 @@ theorem exists_equilibriumFractions_gaussian_neg {ρ : ℝ} (hρ : 0 < ρ) (hc :
     ∃ (n : ℕ) (t : Fin n → ℝ), StrictMono t ∧ (∀ i, 0 ≤ t i) ∧
       ∃ i, equilibriumFractions (fun s ↦ Real.exp (-ρ * s ^ 2)) θ c t i < 0 :=
   exists_equilibriumFractions_neg ((posDefKernel_iff_posDef _).1 (posDefKernel_gaussian hρ))
-    (fun s _ ↦ (Real.exp_pos _).le) (antitoneOn_gaussian hρ) (exists_gaussian_ne hρ)
+    (fun _ _ ↦ (Real.exp_pos _).le) (antitoneOn_gaussian hρ) (exists_gaussian_ne hρ)
     (hasDerivWithinAt_gaussian ρ) hc hθ
 
 end MathFinLib.Propagator
