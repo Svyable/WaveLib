@@ -1,0 +1,33 @@
+name: Placement trial
+on:
+  push:
+    branches: [scratch/mathfinlib-convex-decay]
+    paths: [PhasorPlacement.lean, check-placement.sh, .github/workflows/placement.yml]
+permissions:
+  contents: read
+concurrency:
+  group: scratch-placement
+  cancel-in-progress: true
+jobs:
+  placement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: {OUT: .lake/build/lib/lean}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, path: ci}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {repository: Svyable/WaveLib, ref: 76de5f074165def3731b93f7a03b0a7336b35200, persist-credentials: false, path: wl}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {repository: Svyable/EnergyLib, ref: main, persist-credentials: false, path: el}
+      - run: |
+          set -euxo pipefail
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          mv wl /tmp/wave
+          cp ci/PhasorPlacement.lean ci/check-placement.sh el/Bridges/
+          cd el
+          lake update
+          lake exe cache get
+          lake build EnergyLib.Foundations.Transmission
+          lake env bash Bridges/check-placement.sh /tmp/wave controls
