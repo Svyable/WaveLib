@@ -140,6 +140,25 @@ theorem isUnit_det_impactGameMatrix {t : Fin n → ℝ} (hΓ : (propagatorMatrix
   have := sum_mul_weightedMatrix_mulVec_pos_of_quadForm_pos h hc' hD hx
   simpa [hMx] using this
 
+/-- A vector of total one that the matrix of the game maps to a constant vector is the vector of
+the equilibrium fractions. -/
+theorem equilibriumFractions_eq_of_mulVec {t y : Fin n → ℝ} {k : ℝ}
+    (hM : IsUnit (impactGameMatrix G θ c t).det)
+    (hy : impactGameMatrix G θ c t *ᵥ y = fun _ ↦ k) (h1 : ∑ i, y i = 1) :
+    equilibriumFractions G θ c t = y := by
+  have h2 : k • ((impactGameMatrix G θ c t)⁻¹ *ᵥ 1) = y := by
+    have h3 : (fun _ ↦ k : Fin n → ℝ) = k • 1 := by
+      ext
+      simp
+    rw [← mulVec_smul, ← h3, ← hy, mulVec_mulVec, nonsing_inv_mul _ hM, one_mulVec]
+  have h4 : k * ∑ j, ((impactGameMatrix G θ c t)⁻¹ *ᵥ 1) j = 1 := by
+    rw [mul_sum, ← h1]
+    exact sum_congr rfl fun j _ ↦ congrFun h2 j
+  have h5 := right_ne_zero_of_mul (h4.trans_ne one_ne_zero)
+  funext i
+  rw [equilibriumFractions, ← congrFun h2 i, Pi.smul_apply, smul_eq_mul, div_eq_iff h5]
+  linear_combination (-((impactGameMatrix G θ c t)⁻¹ *ᵥ 1) i) * h4
+
 private theorem equilibriumFractions_neg_iff {t : Fin n → ℝ} (hΓ : (propagatorMatrix G t).PosDef)
     (hθ : 0 ≤ θ) (hc : 0 ≤ c) :
     (∃ i, equilibriumFractions G θ c t i < 0) ↔
@@ -293,15 +312,9 @@ theorem isMinOn_impactCost_add_iff {t : Fin n → ℝ} (ht : Function.Injective 
 for every number of traders with equal positions. -/
 theorem exists_equilibriumFractions_gaussian_neg {ρ : ℝ} (hρ : 0 < ρ) (hc : 0 < c) (hθ : 0 ≤ θ) :
     ∃ (n : ℕ) (t : Fin n → ℝ), StrictMono t ∧ (∀ i, 0 ≤ t i) ∧
-      ∃ i, equilibriumFractions (fun s ↦ Real.exp (-ρ * s ^ 2)) θ c t i < 0 := by
-  refine exists_equilibriumFractions_neg ((posDefKernel_iff_posDef _).1 (posDefKernel_gaussian hρ))
-    (fun s _ ↦ (Real.exp_pos _).le) ?_ ⟨1, one_pos, ?_⟩ ?_ hc hθ
-  · intro a ha b _ hab
-    have h1 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (Set.mem_Ici.1 ha) hab 2) hρ.le
-    exact Real.exp_le_exp.2 (by linarith)
-  · simpa using hρ.ne'
-  · have h1 := (((hasDerivAt_pow 2 (0 : ℝ)).const_mul (-ρ)).exp).hasDerivWithinAt
-      (s := Set.Ici 0)
-    simpa using h1
+      ∃ i, equilibriumFractions (fun s ↦ Real.exp (-ρ * s ^ 2)) θ c t i < 0 :=
+   exists_equilibriumFractions_neg ((posDefKernel_iff_posDef _).1 (posDefKernel_gaussian hρ))
+    (fun s _ ↦ (Real.exp_pos _).le) (antitoneOn_gaussian hρ) (exists_gaussian_ne hρ)
+    (hasDerivWithinAt_gaussian ρ) hc hθ
 
 end MathFinLib.Propagator

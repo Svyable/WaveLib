@@ -736,7 +736,7 @@ theorem exists_neg_weight_isMinOn_iff (hΓ : PosDefKernel G) (hG₀ : ∀ s, 0 �
   obtain ⟨n, t, ht, h0, x, hx, i, hi⟩ :=
     hasNegativeEntry_of_flat hΓ hG₀ hanti hne hd one_pos one_pos hD
   have hpos {z : Fin n → ℝ} (hz : z ≠ 0) :=
-    sum_mul_weightedMatrix_mulVec_pos_of_quadForm_pos (hΓ n t ht.injective) one_add_one_pos hD hz
+    sum_mul_weightedMatrix_mulVec_pos_of_quadForm_pos (hΓ n t ht.injective) (by norm_num) hD hz
   have hS : 0 < ∑ j, x j := by
     simpa [hx] using hpos (z := x) (by rintro rfl; simp at hi)
   let K : ℝ → ℝ := fun s ↦ G s + if s = 0 then σ else 0
@@ -821,5 +821,21 @@ theorem posDefKernel_gaussian {ρ : ℝ} (hρ : 0 < ρ) :
       (le_antisymm (nonpos_of_mul_nonpos_right h1 h2) (sq_nonneg _))
   funext i
   exact (mul_eq_zero.1 ((hyx i).symm.trans (congrFun hy i))).resolve_right (Real.exp_pos _).ne'
+
+theorem antitoneOn_gaussian {ρ : ℝ} (hρ : 0 < ρ) :
+    AntitoneOn (fun s ↦ Real.exp (-ρ * s ^ 2)) (Set.Ici 0) := by
+  intro a ha b _ hab
+  have h1 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (Set.mem_Ici.1 ha) hab 2) hρ.le
+  exact Real.exp_le_exp.2 (by linarith)
+
+theorem exists_gaussian_ne {ρ : ℝ} (hρ : 0 < ρ) :
+    ∃ s : ℝ, 0 < s ∧ Real.exp (-ρ * s ^ 2) ≠ Real.exp (-ρ * 0 ^ 2) :=
+  ⟨1, one_pos, by simpa using hρ.ne'⟩
+
+/-- The Gaussian kernel is flat at zero. -/
+theorem hasDerivWithinAt_gaussian (ρ : ℝ) :
+    HasDerivWithinAt (fun s ↦ Real.exp (-ρ * s ^ 2)) 0 (Set.Ici 0) 0 := by
+  have h1 := (((hasDerivAt_pow 2 (0 : ℝ)).const_mul (-ρ)).exp).hasDerivWithinAt (s := Set.Ici 0)
+  simpa using h1
 
 end MathFinLib.FlatDecay
