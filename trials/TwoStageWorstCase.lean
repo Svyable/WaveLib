@@ -61,7 +61,7 @@ theorem measureReal_successes [IsProbabilityMeasure μ] {A : ι → Set Ω}
     · exact probReal_compl_eq_one_sub (hA i)
   have hU : {ω | P {i | ω ∈ A i}} = ⋃ s ∈ (univ.filter P : Finset (Finset ι)), E s := by
     ext ω
-    simp only [Set.mem_setOf_eq, Set.mem_iUnion, mem_filter, mem_univ, true_and, exists_prop, hE]
+    simp only [Set.mem_ofPred_eq, Set.mem_iUnion, mem_filter, mem_univ, true_and, exists_prop, hE]
     exact ⟨fun h ↦ ⟨_, h, rfl⟩, fun ⟨s, h, hs⟩ ↦ hs ▸ h⟩
   rw [hU, measureReal_biUnion_finset (fun s _ t _ hst ↦ ?_) fun s _ ↦ hEm s, sum_filter, meanScore,
     meanOn, powerset_univ]
@@ -139,7 +139,7 @@ theorem cast_evalBlock {w u : ℕ} {t x : ℝ} (hw : (w : ℝ) = t * (1 - x))
 theorem runMean_congr (x : ℝ) {m : ℕ} {f g : ℕ → ℝ} {j : ℕ}
     (h : ∀ i ≤ m, f (j + i) = g (j + i)) : runMean x m f j = runMean x m g j := by
   induction m generalizing j with
-  | zero => simpa using h 0 le_rfl
+  | zero => simpa [runMean] using h 0 le_rfl
   | succ m ih =>
     rw [runMean, runMean, ih fun i hi ↦ h i (by omega),
       ih fun i hi ↦ by simpa only [add_assoc, add_comm 1 i] using h (i + 1) (by omega)]
@@ -195,7 +195,7 @@ private theorem le_of_worstTwo {f : ℕ → ℕ → ℕ} {n₁ n₂ s₁ s₂ d 
         fun j ↦ f k (o₂ + j)).getD (o₁ + j) 0) : ℝ) =
       ((m₁ * d : ℕ) : ℝ) ^ m₁ * (((m₂ * d : ℕ) : ℝ) ^ m₂ *
         runMean x₁ m₁ (fun i ↦ runMean x₂ m₂ (fun j ↦ (f (o₁ + i) (o₂ + j) : ℝ)) 0) 0) := by
-    rw [cast_evalBlock a3 a4, ← runMean_mul_left]
+    rw [cast_evalBlock a3 a4, ← runMean_mul_left x₁ (((m₂ * d : ℕ) : ℝ) ^ m₂)]
     congr 1
     refine runMean_congr _ fun i hi ↦ ?_
     have h7 : o₁ + (0 + i) < n₁ + 1 := by omega
@@ -205,7 +205,8 @@ private theorem le_of_worstTwo {f : ℕ → ℕ → ℕ} {n₁ n₂ s₁ s₂ d 
   have h9 := pow_mul_pos m₂ hd
   have h10 : (0 : ℝ) < D := by exact_mod_cast hD
   have h11 := (Nat.cast_le (α := ℝ)).2 h5
-  rw [Nat.cast_mul, h6, Nat.cast_mul, Nat.cast_mul, Nat.cast_pow, Nat.cast_pow] at h11
+  rw [Nat.cast_mul, h6] at h11
+  push_cast at h8 h9 h11
   rw [le_div_iff₀ h10]
   refine le_of_mul_le_mul_left ?_ (mul_pos h8 h9)
   linarith
@@ -223,8 +224,8 @@ def stageScore (b : ι → Bool) (f : ℕ → ℕ → ℕ) (s : Finset ι) : ℝ
 theorem meanScore_stageScore_eq_countMean (b : ι → Bool) (f : ℕ → ℕ → ℕ) (p : ι → ℝ) :
     meanScore p (stageScore b f) =
       countMean b (fun k ↦ (f (k false) (k true) : ℝ)) p
-        ({i | b i = false} ∪ ({i | b i = true} ∪ ∅)) 0 := by
-  have h : ({i | b i = false} ∪ ({i | b i = true} ∪ ∅) : Finset ι) = univ := by
+        (({i | b i = false} : Finset ι) ∪ (({i | b i = true} : Finset ι) ∪ ∅)) 0 := by
+  have h : ({i | b i = false} : Finset ι) ∪ (({i | b i = true} : Finset ι) ∪ ∅) = univ := by
     ext i
     cases hb : b i <;> simp [hb]
   rw [h, countMean, meanScore]
@@ -232,7 +233,7 @@ theorem meanScore_stageScore_eq_countMean (b : ι → Bool) (f : ℕ → ℕ →
   rfl
 
 private theorem disjoint_stages (b : ι → Bool) :
-    Disjoint ({i | b i = false} : Finset ι) ({i | b i = true} ∪ ∅) := by
+    Disjoint ({i | b i = false} : Finset ι) (({i | b i = true} : Finset ι) ∪ ∅) := by
   rw [union_empty]
   exact disjoint_filter.2 fun i _ h1 h2 ↦ by simp [h1] at h2
 
@@ -277,6 +278,7 @@ theorem meanScore_le_of_worstTwo {b : ι → Bool} {f : ℕ → ℕ → ℕ} {n�
   have := le_of_worstTwo hd hD h hx₁ hx₂ (hc₁.trans hn₁.le) (hc₂.trans hn₂.le) hs₁ hs₂
   simpa using this
 
+omit [DecidableEq ι] [Fintype ι] in
 theorem tally_mono {κ : Type*} [DecidableEq κ] (b : ι → κ) (c : κ) :
     Monotone fun s : Finset ι ↦ tally b s c :=
   fun _ _ h ↦ card_le_card (filter_subset_filter _ h)
@@ -301,8 +303,9 @@ theorem exists_raise {κ : Type*} [DecidableEq κ] (b : ι → κ) {p : ι → �
     linarith
   · have h1 : ∑ i with b i = c, (p i + t (b i) * (1 - p i)) =
         ∑ i with b i = c, p i + t c * G c := by
-      rw [sum_add_distrib, sum_congr rfl fun i hi ↦ by rw [(mem_filter.1 hi).2], ← mul_sum,
-        sum_sub_distrib]
+      have h2 : ∑ i with b i = c, t (b i) * (1 - p i) = ∑ i with b i = c, t c * (1 - p i) :=
+        sum_congr rfl fun i hi ↦ by rw [(mem_filter.1 hi).2]
+      rw [sum_add_distrib, h2, ← mul_sum, sum_sub_distrib]
       simp [G]
     rw [h1]
     rcases (hG c).eq_or_lt with h0 | h0
@@ -326,10 +329,10 @@ theorem meanScore_le_of_worstTwo_of_le {b : ι → Bool} {f : ℕ → ℕ → �
     (S := fun c ↦ if c then (s₂ / d : ℝ) else s₁ / d)
     (by rintro (_ | _) <;> simpa) (by
       rintro (_ | _)
-      · simp only [hn₁, Bool.false_eq_true, if_false]
+      · simp only [hn₁, Bool.false_eq_true, ite_false]
         rw [div_le_iff₀ hd']
         exact_mod_cast hs₁
-      · simp only [hn₂, if_true]
+      · simp only [hn₂, ite_true]
         rw [div_le_iff₀ hd']
         exact_mod_cast hs₂)
   refine (meanOn_mono hp hq hpq univ fun s t hst ↦ ?_).trans

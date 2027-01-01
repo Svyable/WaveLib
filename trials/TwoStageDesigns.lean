@@ -4,7 +4,7 @@ import CancerLib.Trials.TwoStageWorstCase
 /-!
 # Which averages protect the error level of a two-stage trial
 
-Four of Simon's optimal designs, planned at a 5% error level, are checked for patients with
+Three two-stage designs, planned at a 5% error level, are checked for patients with
 unequal response chances.
 
 * `meanScore_le_equal_*`: if the average chance within each stage is at most the planned `p₀`, the
@@ -140,7 +140,7 @@ theorem measureReal_callsActive_lt {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
   rw [← h]
   congr 1
   ext ω
-  simp only [tally, Set.mem_setOf_eq, filter_filter]
+  simp only [tally, Set.mem_ofPred_eq, filter_filter]
   convert Iff.rfl
 
 end Designs
@@ -206,7 +206,7 @@ theorem card_groups (s : Finset ι) (m j : ℕ) (hj : j ≤ m) :
       (disjoint_of_subset_right h3 disjoint_compl_right)
     have h6 : s ∩ x.2 = ∅ := disjoint_iff_inter_eq_empty.1
       (disjoint_of_subset_right h3 disjoint_compl_right)
-    simp only [coe_filter, Set.mem_setOf_eq, mem_powersetCard, subset_univ, true_and,
+    simp only [coe_filter, Set.mem_ofPred_eq, mem_powersetCard, subset_univ, true_and,
       card_union_of_disjoint h5, inter_union_distrib_left, inter_eq_right.2 h1, h6, union_empty]
     omega
   · intro e _
