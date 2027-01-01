@@ -40,7 +40,7 @@ theorem finiteRecover_guarantees {k N : ℕ} (ε : ℝ) (hN : 2*k+2 ≤ N) :
   refine Fits.recover_bound ?_ hp hN
   refine ⟨x, ?_, hs⟩
   intro i hi
-  simpa only [dif_pos hi] using hx i hi
+  simpa only [dite_eq_left hi] using hx i hi
 
 /-- No amount of sampling removes an adversarial constant bias. -/
 theorem Guarantees.noise_floor {k N : ℕ} {ε R : ℝ} (hε : 0 ≤ ε)

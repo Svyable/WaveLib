@@ -71,7 +71,7 @@ def score (z : ℕ → ℝ) (p q : ℕ) : ℝ :=
 theorem score_comm (z : ℕ → ℝ) (p q : ℕ) : score z p q = score z q p := by
   by_cases h : p = q
   · rw [h]
-  · simp only [score, if_neg h, if_neg (Ne.symm h), rectangle_comm z p q]
+  · simp only [score, ite_eq_right h, ite_eq_right (Ne.symm h), rectangle_comm z p q]
 
 /-- Candidate periods for K = k + 2, including the smallest nontrivial cap. -/
 def periods (k : ℕ) : Finset ℕ := Icc 1 (k+2)

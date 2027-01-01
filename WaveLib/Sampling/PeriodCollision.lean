@@ -54,7 +54,7 @@ theorem pulseTrain_prefix {i k p : ℕ} (h : k < p) (hi : i < k + p) (A : ℝ) :
     have hne : i - p ≠ k := by omega
     have hnk : i ≠ k := by omega
     unfold pulseTrain
-    rw [Nat.mod_eq_sub_mod hle, Nat.mod_eq_of_lt hlt, if_neg hne, if_neg hnk]
+    rw [Nat.mod_eq_sub_mod hle, Nat.mod_eq_of_lt hlt, ite_eq_right hne, ite_eq_right hnk]
 
 /-- A prescribed mean gap is already possible with zero noise. -/
 theorem period_collision (k : ℕ) {N : ℕ} (hN : N ≤ 2*k+1) (d : ℝ) {ε : ℝ}
