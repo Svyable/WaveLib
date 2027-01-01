@@ -269,4 +269,30 @@ theorem balanced_pair (r : ℝ) :
   rw [energy_minimax_iff (fun i : Fin 2 => if i = 0 then -1 else 1) 2 r (by norm_num)]
   norm_num [centeredEnergy, signedMean, Fin.sum_univ_two]
 
+/-- Invert a measured trace at a fixed noise-energy budget. The residual of
+the best fit consumes part of the budget even at the fitted gain. Every
+surviving gain has an explicit offset and noise witness, including at equality. -/
+theorem compatible_gain_iff (x y : Fin N → ℝ) (g E : ℝ) :
+    (∃ b e, observe y g b e = x ∧ sampleEnergy e ≤ E) ↔
+      loss x y (gain x y) (offset x y (gain x y)) +
+        centeredEnergy y * (g - gain x y) ^ 2 ≤ E := by
+  constructor
+  · rintro ⟨b, e, hx, he⟩
+    have h : loss x y g b ≤ E := by
+      rw [← hx, observe_loss]
+      exact he
+    rw [loss_identity x y g b] at h
+    exact le_trans (le_add_of_nonneg_right
+      (mul_nonneg (Nat.cast_nonneg N) (sq_nonneg _))) h
+  · intro h
+    let b := offset x y g
+    refine ⟨b, fun i => x i - g * y i - b, ?_, ?_⟩
+    · funext i
+      simp only [observe]
+      ring
+    · change loss x y g (offset x y g) ≤ E
+      rw [loss_identity x y g (offset x y g), sub_self, zero_pow (by decide : 2 ≠ 0),
+        mul_zero, add_zero]
+      exact h
+
 end WaveLib.Metrics.Affine
