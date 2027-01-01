@@ -35,7 +35,7 @@ theorem tapOutput_eq_sum (hn : K ≤ n + 1) (h : Fin K → ℝ) (x : ℕ → ℝ
     tapOutput h x n = ∑ i, h i * x (n - i) := by
   refine sum_congr rfl fun i _ ↦ ?_
   have hi : i.val ≤ n := by omega
-  rw [WaveLib.Sampling.delay, if_pos hi]
+  rw [WaveLib.Sampling.delay, ite_eq_left hi]
 
 /-- Nonnegative taps spend exactly their DC gain. -/
 theorem tapBudget_eq_tapDCGain {h : Fin K → ℝ} (h0 : ∀ i, 0 ≤ h i) :

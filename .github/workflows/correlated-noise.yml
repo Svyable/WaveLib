@@ -2,7 +2,7 @@
 name: Correlated noise bridge
 on:
   pull_request:
-    paths: &paths ['integration/CorrelatedNoise.lean', 'WaveLib/Seed/FIR.lean', 'WaveLib/Seed/Sampling.lean', 'WaveLib/Seed/Metrics.lean', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/correlated-noise.yml']
+    paths: &paths ['integration/CorrelatedNoise.lean', 'integration/check_correlated_noise.py', 'WaveLib/Seed/FIR.lean', 'WaveLib/Seed/Sampling.lean', 'WaveLib/Seed/Metrics.lean', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/correlated-noise.yml']
   push:
     branches: [main, 'research/correlated-noise-averaging']
     paths: *paths
@@ -44,6 +44,7 @@ jobs:
           test "$(git hash-object vendor/mfl/$INIT)" = "$INIT_BLOB"
           test "$(git hash-object vendor/mfl/$KERNEL)" = "$KERNEL_BLOB"
           cmp lean-toolchain vendor/mfl/lean-toolchain
+          python3 -I integration/check_correlated_noise.py
           curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Compile the adapter against the unchanged donor
@@ -58,17 +59,27 @@ jobs:
           lake env lean -DautoImplicit=false -DwarningAsError=true -o "$OUT/${INIT%.lean}.olean" "$INIT"
           lake env lean -DautoImplicit=false -DwarningAsError=true -o "$OUT/${KERNEL%.lean}.olean" "$KERNEL"
           lake env lean -DautoImplicit=false -DwarningAsError=true -o "$OUT/integration/CorrelatedNoise.olean" integration/CorrelatedNoise.lean
-      - name: Withdraw the donor, then restore it
+      - name: Withdraw each donor declaration, then restore it
         run: |
           set -euo pipefail
-          check() { lake env lean -DautoImplicit=false -DwarningAsError=true integration/CorrelatedNoise.lean; }
-          mv "$OUT/${KERNEL%.lean}.olean" /tmp/donor.olean
-          if check > /tmp/withdrawn.log 2>&1; then echo "the adapter compiled without its donor"; exit 1; fi
-          cat /tmp/withdrawn.log
-          grep -q "MathFinLib.Probability.Analysis.ConvexDecayKernel" /tmp/withdrawn.log
-          mv /tmp/donor.olean "$OUT/${KERNEL%.lean}.olean"
-          check
-          echo "fails without the donor, compiles again after restoration"
+          flags=(-DautoImplicit=false -DwarningAsError=true)
+          caller=$(sha256sum integration/CorrelatedNoise.lean)
+          for name in exists_weights_isMinOn_iff isMinOn_quadForm_iff_eq_smul; do
+            echo "== without $name"
+            sed -E "s/\b$name\b/${name}_withdrawn/g" "vendor/mfl/$KERNEL" > "$KERNEL"
+            test "$(grep -c "^theorem ${name}_withdrawn" "$KERNEL")" = 1
+            lake env lean "${flags[@]}" -o "$OUT/${KERNEL%.lean}.olean" "$KERNEL"
+            code=0; lake env lean "${flags[@]}" integration/CorrelatedNoise.lean > /tmp/without.log 2>&1 || code=$?
+            cat /tmp/without.log
+            test "$code" = 1
+            grep -Eq "Unknown (identifier|constant) .*$name" /tmp/without.log
+            echo "== restored $name"
+            cp "vendor/mfl/$KERNEL" "$KERNEL"
+            test "$(git hash-object "$KERNEL")" = "$KERNEL_BLOB"
+            lake env lean "${flags[@]}" -o "$OUT/${KERNEL%.lean}.olean" "$KERNEL"
+            lake env lean "${flags[@]}" -o "$OUT/integration/CorrelatedNoise.olean" integration/CorrelatedNoise.lean
+            test "$(sha256sum integration/CorrelatedNoise.lean)" = "$caller"
+          done
       - name: Drop each hypothesis of the donor theorem
         run: |
           set -euo pipefail
