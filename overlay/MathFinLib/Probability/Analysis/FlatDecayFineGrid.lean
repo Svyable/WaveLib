@@ -31,6 +31,7 @@ role.
 * `exists_mesh_forall_neg`: slopes bounded as above.
 * `exists_mesh_forall_neg_of_hasDerivWithinAt`: a kernel with continuous derivative, `0` at `0` and
   negative on `(0, T]`.
+* `exists_forall_ge_equidistant`: evenly spaced dates are such grids.
 * `exists_mesh_forall_neg_weight_isMinOn_iff`: the least quadratic form at a prescribed sum.
 
 ## References
@@ -460,6 +461,36 @@ theorem exists_mesh_forall_neg_of_hasDerivWithinAt {G' : ℝ → ℝ} (hT : 0 < 
     have h2 := h1 ⟨ha, hab.trans hb⟩ ⟨ha.trans hab, hb⟩ hab
     simp only at h2
     linarith
+
+/-- Evenly spaced dates `k T / N` come within any `h > 0` of each point of `[0, T]` once `N` is
+large. -/
+theorem exists_forall_ge_equidistant {h : ℝ} (hT : 0 < T) (hh : 0 < h) :
+    ∃ N₀ : ℕ, ∀ N ≥ N₀, StrictMono (fun k : Fin (N + 1) ↦ ((k : ℕ) : ℝ) * (T / N)) ∧
+      (∀ k : Fin (N + 1), ((k : ℕ) : ℝ) * (T / N) ∈ Set.Icc 0 T) ∧
+      ∀ s ∈ Set.Icc 0 T, ∃ k : Fin (N + 1), |((k : ℕ) : ℝ) * (T / N) - s| ≤ h := by
+  obtain ⟨N₀, hN₀⟩ := exists_nat_gt (T / h)
+  refine ⟨N₀, fun N hN ↦ ?_⟩
+  have hN1 : T / h < N := hN₀.trans_le (by exact_mod_cast hN)
+  have hN0 : (0 : ℝ) < N := (div_pos hT hh).trans hN1
+  have hτ : 0 < T / N := div_pos hT hN0
+  have hNτ : N * (T / N) = T := mul_div_cancel₀ T hN0.ne'
+  have hτh : T / N ≤ h := by
+    rw [div_le_iff₀ hN0, mul_comm]
+    exact ((div_lt_iff₀ hh).1 hN1).le
+  refine ⟨fun a b hab ↦ ?_, fun k ↦ ⟨by positivity, ?_⟩, fun s hs ↦ ?_⟩
+  · exact mul_lt_mul_of_pos_right (by exact_mod_cast hab) hτ
+  · have h1 : ((k : ℕ) : ℝ) ≤ N := by exact_mod_cast Nat.lt_succ_iff.1 k.isLt
+    exact (mul_le_mul_of_nonneg_right h1 hτ.le).trans_eq hNτ
+  · have h1 : 0 ≤ s / (T / N) := div_nonneg hs.1 hτ.le
+    have h2 : s / (T / N) ≤ N := by
+      rw [div_le_iff₀ hτ, hNτ]
+      exact hs.2
+    have h3 : ⌊s / (T / N)⌋₊ < N + 1 := Nat.lt_succ_of_le (Nat.floor_le_of_le h2)
+    refine ⟨⟨⌊s / (T / N)⌋₊, h3⟩, ?_⟩
+    have h4 := (le_div_iff₀ hτ).1 (Nat.floor_le h1)
+    have h5 := (div_lt_iff₀ hτ).1 (Nat.lt_floor_add_one (s / (T / N)))
+    rw [abs_le]
+    constructor <;> simp only <;> linarith
 
 /-- **On every fine grid the least quadratic form at a prescribed sum needs a negative weight.** Let
 the kernel be positive definite and nonnegative on `[0, T]`, with a continuous derivative that is

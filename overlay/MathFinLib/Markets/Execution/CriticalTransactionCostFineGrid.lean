@@ -92,29 +92,8 @@ theorem exists_forall_ge_equilibriumFractions_neg
       equilibriumFractions G θ c (fun k : Fin (N + 1) ↦ (k : ℕ) * (T / N)) i < 0 := by
   obtain ⟨h, hh, H⟩ :=
     exists_mesh_forall_equilibriumFractions_neg hΓ hT hG₀ hd hG' h0 hneg hc hθ
-  obtain ⟨N₀, hN₀⟩ := exists_nat_gt (T / h)
-  refine ⟨N₀, fun N hN ↦ ?_⟩
-  have hN1 : T / h < N := hN₀.trans_le (by exact_mod_cast hN)
-  have hN0 : (0 : ℝ) < N := (div_pos hT hh).trans hN1
-  have hτ : 0 < T / N := div_pos hT hN0
-  have hNτ : N * (T / N) = T := mul_div_cancel₀ T hN0.ne'
-  have hτh : T / N ≤ h := by
-    rw [div_le_iff₀ hN0, mul_comm]
-    exact ((div_lt_iff₀ hh).1 hN1).le
-  refine H _ _ (fun a b hab ↦ ?_) (fun k ↦ ⟨by positivity, ?_⟩) fun s hs ↦ ?_
-  · exact mul_lt_mul_of_pos_right (by exact_mod_cast hab) hτ
-  · have h1 : ((k : ℕ) : ℝ) ≤ N := by exact_mod_cast Nat.lt_succ_iff.1 k.isLt
-    exact (mul_le_mul_of_nonneg_right h1 hτ.le).trans_eq hNτ
-  · have h1 : 0 ≤ s / (T / N) := div_nonneg hs.1 hτ.le
-    have h2 : s / (T / N) ≤ N := by
-      rw [div_le_iff₀ hτ, hNτ]
-      exact hs.2
-    have h3 : ⌊s / (T / N)⌋₊ < N + 1 := Nat.lt_succ_of_le (Nat.floor_le_of_le h2)
-    refine ⟨⟨⌊s / (T / N)⌋₊, h3⟩, ?_⟩
-    have h4 := (le_div_iff₀ hτ).1 (Nat.floor_le h1)
-    have h5 := (div_lt_iff₀ hτ).1 (Nat.lt_floor_add_one (s / (T / N)))
-    rw [abs_le]
-    constructor <;> simp only <;> linarith
+  obtain ⟨N₀, hN₀⟩ := exists_forall_ge_equidistant hT hh
+  exact ⟨N₀, fun N hN ↦ H _ _ (hN₀ N hN).1 (hN₀ N hN).2.1 (hN₀ N hN).2.2⟩
 
 /-- With the Gaussian kernel, at every horizon and every transaction cost, all evenly spaced grids
 with enough dates leave an order of the wrong sign. -/
