@@ -20,6 +20,7 @@ Exact mathematical foundations for discrete digital signal processing in Lean 4.
 | [Haar wavelets](WaveLib/Seed/Haar.lean) | Perfect reconstruction, sharp depth-dependent threshold loss and global optimality for a weighted penalty. |
 | [Adaptive design](WaveLib/Seed/BinaryDesign.lean) | Ordered comparisons attain the sharp exponential gap. [XOR-closed codes](WaveLib/Seed/ConflictAnchors.lean) gain nothing from adapting coordinate reads. |
 | [Decision compression](WaveLib/Seed/DecisionCompression.lean) | A deterministic report is sufficient exactly when it preserves the relevant distinctions. The [pinned MathEconLib adapter](integration/DecisionBridge.lean) connects this to garbling and decision value. |
+| [Averages in correlated noise](integration/CorrelatedNoise.lean) | When noise correlation decays convexly with lag, the best unit-gain average of a constant level has no negative tap. Correlations 3, 2, 0 show that convexity is needed: the best taps are 1, −1, 1. The adapter imports a pinned MathFinLib theorem about trading costs. |
 | [DSP compilation](WaveLib/Seed/GraphCompiler.lean) | Stack instructions preserve all outputs, register updates and the one-pole bound under exact rational semantics. |
 
 ## Quick start
