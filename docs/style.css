@@ -25,3 +25,8 @@ body{background:radial-gradient(ellipse at 72% 1%,#172a34 0%,transparent 37%),#0
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.theorem-card:hover,.theorem-card:focus-within,.connection-grid article:hover{transform:none}}
 
 @media(max-width:760px){.mark{width:36px;height:36px;flex-basis:36px}}
+
+/* Compact project navigation; keep links readable and touch-friendly. */
+footer .project-links{display:flex;flex-wrap:wrap;align-items:center;gap:0 1rem;max-width:100%;min-width:0}
+footer .project-links a{display:inline-flex;align-items:center;min-height:44px;padding:.2rem 0;color:inherit;text-decoration:underline;text-underline-offset:.18em}
+footer .project-links a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
