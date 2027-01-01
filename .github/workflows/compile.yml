@@ -1,0 +1,56 @@
+name: Compile mathfinlib branch
+on:
+  push:
+    branches: [scratch/mathfinlib-convex-decay]
+permissions:
+  contents: read
+concurrency:
+  group: scratch-mathfinlib
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, path: ci}
+      - id: ref
+        run: echo "sha=$(cat ci/REF)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Svyable/mathfinlib
+          ref: ${{ steps.ref.outputs.sha }}
+          persist-credentials: false
+          path: lib
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            lib/.lake/build
+            lib/.lake/packages/BrownianMotion/.lake/build
+            lib/.lake/packages/LeanArchitect/.lake/build
+          key: mfl-${{ github.run_id }}
+          restore-keys: mfl-
+      - name: Toolchain and Mathlib cache
+        run: |
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          cd lib
+          git rev-parse HEAD
+          for i in 1 2 3 4; do lake exe cache get && break; sleep 20; done
+      - name: Build
+        run: |
+          cd lib
+          lake build --wfail $(cat ../ci/TARGETS)
+      - name: Script
+        if: success()
+        run: |
+          if [ -f ci/check.sh ]; then cd lib && bash ../ci/check.sh; fi
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: |
+            lib/.lake/build
+            lib/.lake/packages/BrownianMotion/.lake/build
+            lib/.lake/packages/LeanArchitect/.lake/build
+          key: mfl-${{ github.run_id }}
