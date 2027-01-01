@@ -2,6 +2,7 @@ name: Compile mathfinlib branch
 on:
   push:
     branches: [scratch/mathfinlib-convex-decay]
+    paths: [REF, TARGETS, check.sh, .github/workflows/compile.yml]
 permissions:
   contents: read
 concurrency:

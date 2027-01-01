@@ -1,0 +1,118 @@
+name: Full mathfinlib checks
+on:
+  push:
+    branches: [scratch/mathfinlib-convex-decay]
+    paths: [FULL_REF, .github/workflows/full.yml]
+permissions:
+  contents: read
+concurrency:
+  group: scratch-mathfinlib-full
+  cancel-in-progress: true
+env:
+  BASE_SHA: 02bf5f88bb599811303d59c7aa22400c7171041e
+defaults:
+  run: {shell: bash}
+jobs:
+  ref:
+    runs-on: ubuntu-latest
+    outputs: {sha: "${{ steps.r.outputs.sha }}"}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - id: r
+        run: echo "sha=$(cat FULL_REF)" >> "$GITHUB_OUTPUT"
+  gates:
+    needs: ref
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {repository: Svyable/mathfinlib, ref: "${{ needs.ref.outputs.sha }}", fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          git rev-parse HEAD
+          python3 -m pip install --quiet --require-hashes -r requirements/verify.txt
+          python3 -m pytest tests/ -q -m 'not compiled' --strict-skips --durations=10 \
+            --deselect tests/test_ledger.py::test_every_benchmark_entry_has_a_ledger_row
+      - if: always()
+        run: python3 -m tools.verify.catedra check --base "$BASE_SHA"
+      - if: always()
+        run: python3 -m tools.verify.ci_evidence plan --base "$BASE_SHA"
+  full:
+    needs: ref
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {repository: Svyable/mathfinlib, ref: "${{ needs.ref.outputs.sha }}", fetch-depth: 0, persist-credentials: false}
+      - uses: ./.github/actions/lean-setup
+        with: {restore: "false"}
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            .lake/build
+            .lake/packages/BrownianMotion/.lake/build
+            .lake/packages/LeanArchitect/.lake/build
+          key: mflfull-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: mflfull-
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Build
+        run: |
+          git rev-parse HEAD
+          lake build > build.log 2>&1 || { grep -A30 -E "^error" build.log | head -300; exit 1; }
+          ! grep -A25 -E "^(warning|error): MathFinLib.*(ConvexDecay|PowerLawExecution)" build.log
+          tail -3 build.log
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: |
+            .lake/build
+            .lake/packages/BrownianMotion/.lake/build
+            .lake/packages/LeanArchitect/.lake/build
+          key: mflfull-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Lint
+        run: lake lint
+      - name: Replay changed modules
+        if: always()
+        run: |
+          git diff --no-renames --name-only -z --diff-filter=ACMT "$BASE_SHA" HEAD -- 'MathFinLib/*.lean' |
+            REPLAY_JOBS=4 lake env bash scripts/kernel-replay.sh
+      - name: Proof integrity
+        if: always()
+        run: |
+          lake build mathfinlib_index mathfinlib_proof_integrity
+          python3 -m tools.verify.proof_integrity --report proof-integrity.json --jobs 4 --revision "$(git rev-parse HEAD)" --base "$BASE_SHA" | tail -40
+      - name: Index, downstream, ratchet
+        if: always()
+        run: |
+          lake env bash -euc '
+            index=.lake/build/bin/mathfinlib_index
+            "$index" decl-index.json 4
+            "$index" --public-api api-index.json
+            "$index" frontier-index.json 1 MathFinLibFrontier
+            "$index" examples-index.json 1 MathFinLibExamples
+          '
+          python3 -m tools.verify.downstream check decl-index.json examples-index.json \
+            --require-landmarks --require-consumers --revision "$(git rev-parse HEAD)" | tail -30
+          python3 -m tools.verify.ratchet check --index decl-index.json
+          python3 -m tools.verify.decl_index check decl-index.json
+          python3 -m tools.verify.decl_index check-frontier frontier-index.json
+      - name: Ledger row
+        if: always()
+        env: {LEDGER_EXEC_LOCAL: '1'}
+        run: |
+          python3 -m pip install --quiet --require-hashes -r requirements/test.txt
+          python3 -m tools.verify.ledger verify --strict --exec --stale --fragment fragment-build.json --timeout 600
+          cat fragment-build.json | head -c 60000
+          python3 -m tools.verify.ledger merge-fragments --strict --scope stale fragment-build.json
+          python3 -m tools.verify.ledger status --strict
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-evidence
+          path: |
+            fragment-build.json
+            proof-integrity.json
+            build.log
