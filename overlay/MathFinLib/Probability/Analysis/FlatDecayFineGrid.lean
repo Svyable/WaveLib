@@ -203,8 +203,8 @@ private theorem level_le {t x : Fin n → ℝ} (ht : StrictMono t) (ht0 : ∀ i,
     split_ifs <;> ring
   linarith
 
-/-- If every time up to `3 h N` has a date within `h`, one of the dates up to `3 h N` carries at most
-the `N`-th part of the total weight. -/
+/-- If every time up to `3 h N` has a date within `h`, one of the dates up to `3 h N` carries at
+most the `N`-th part of the total weight. -/
 theorem exists_mul_le_sum_of_net {t x : Fin n → ℝ} {h : ℝ} (hh : 0 < h) (hx : ∀ i, 0 ≤ x i)
     {N : ℕ} (hN : 0 < N) (hnet : ∀ s ∈ Set.Icc 0 (3 * h * N), ∃ i, |t i - s| ≤ h) :
     ∃ m, t m ≤ 3 * h * N ∧ N * x m ≤ ∑ i, x i := by
@@ -390,16 +390,16 @@ theorem exists_mesh_forall_neg (hT : 0 < T) (hG₀ : ∀ s ∈ Set.Icc 0 T, 0 �
   obtain ⟨h, hh, H⟩ := exists_mesh_forall_neg_aux (D := D) hT hG₀ hanti hflat hfall hp hpr
     (by rwa [add_comm r p])
   refine ⟨h, hh, fun n t x ht htm hnet hMx ↦ ?_⟩
+  have hnet' : ∀ s ∈ Set.Icc 0 T, ∃ i : Fin n, |T - t i.rev - s| ≤ h := fun s hs ↦ by
+    obtain ⟨i, hi⟩ := hnet (T - s) ⟨sub_nonneg.2 hs.2, sub_le_self _ hs.1⟩
+    refine ⟨i.rev, ?_⟩
+    have e : T - t i.rev.rev - s = -(t i - (T - s)) := by rw [Fin.rev_rev]; ring
+    rwa [e, abs_neg]
   obtain ⟨i, hi⟩ := H n (fun i ↦ T - t i.rev) (x ∘ Fin.rev)
     (fun a b hab ↦ sub_lt_sub_left (ht (Fin.rev_lt_rev.2 hab)) _)
-    (fun i ↦ ⟨sub_nonneg.2 (htm _).2, sub_le_self _ (htm _).1⟩) (fun s hs ↦ ?_)
+    (fun i ↦ ⟨sub_nonneg.2 (htm _).2, sub_le_self _ (htm _).1⟩) hnet'
     (weightedMatrix_reverse_mulVec T hMx)
-  · exact ⟨i.rev, hi⟩
-  · obtain ⟨i, hi⟩ := hnet (T - s) ⟨sub_nonneg.2 hs.2, sub_le_self _ hs.1⟩
-    refine ⟨i.rev, ?_⟩
-    rw [Fin.rev_rev, abs_sub_comm]
-    convert hi using 2
-    ring
+  exact ⟨i.rev, hi⟩
 
 /-- **Every fine grid has a negative weight, for smooth kernels.** The kernel is nonnegative on
 `[0, T]` and has a continuous derivative there, which is `0` at `0` and negative on `(0, T]`. -/
