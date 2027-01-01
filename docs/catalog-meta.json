@@ -1849,5 +1849,65 @@
     "family": "Adaptive design",
     "title": "Exact reference count for threshold chains",
     "summary": "On 2n ordered levels the smallest reference set contains n states. The even levels suffice."
+  },
+  "WaveLib.Spectrum.spectralTailMass": {
+    "family": "Fourier spectrum",
+    "title": "Normalized spectral tail mass"
+  },
+  "WaveLib.Spectrum.spectralTailMass_nonneg": {
+    "family": "Fourier spectrum",
+    "title": "Spectral tail mass is nonnegative"
+  },
+  "WaveLib.Spectrum.spectralTailMass_le_one": {
+    "family": "Fourier spectrum",
+    "title": "Spectral tail mass at most one"
+  },
+  "WaveLib.Spectrum.spectralTailMass_le_centroid_div": {
+    "family": "Fourier spectrum",
+    "title": "Markov tail bound from centroid"
+  },
+  "WaveLib.Spectrum.spectralTailMass_le_min": {
+    "family": "Fourier spectrum",
+    "title": "Sharp moment-budget tail bound",
+    "summary": "For positive energy and integer radius R>0, the fraction of power beyond R is at most min(1,M/R) if the unit-spacing centroid is at most M."
+  },
+  "WaveLib.Spectrum.twoBinSpectrum": {
+    "family": "Fourier spectrum",
+    "title": "Two-bin spectrum"
+  },
+  "WaveLib.Spectrum.twoBinSpectrum_power": {
+    "family": "Fourier spectrum",
+    "title": "Exact two-bin power"
+  },
+  "WaveLib.Spectrum.twoBinSpectrum_weighted_power": {
+    "family": "Fourier spectrum",
+    "title": "Weighted power in two bins"
+  },
+  "WaveLib.Spectrum.twoBinSpectrum_total": {
+    "family": "Fourier spectrum",
+    "title": "Two-bin total power one"
+  },
+  "WaveLib.Spectrum.twoBinSpectrum_centroid": {
+    "family": "Fourier spectrum",
+    "title": "Two-bin centroid"
+  },
+  "WaveLib.Spectrum.twoBinSpectrum_tail": {
+    "family": "Fourier spectrum",
+    "title": "Two-bin tail mass"
+  },
+  "WaveLib.Spectrum.exists_spectralTailMass_sharp": {
+    "family": "Fourier spectrum",
+    "title": "Inverse DFT attains the sharp tail",
+    "summary": "For 0<R<N and M≥0, a native inverse-DFT signal attains min(1,M/R) with normalized spectrum and centroid at most M."
+  },
+  "WaveLib.Spectrum.exists_equal_power_opposite_tails": {
+    "family": "Fourier spectrum",
+    "title": "Equal-energy signals with opposite tails",
+    "summary": "For every 0<R<N, two finite signals have equal sample energy and unit spectral energy but missed power fractions zero and one. Energy alone does not control tails."
+  },
+  "WaveLib.Spectrum.spectralTailMass_four_bin_fixture": {
+    "family": "Fourier spectrum",
+    "title": "Four-bin detector fixture",
+    "summary": "At radius 3 on a four-bin grid, unit power and centroid budget 1 attain tail fraction 1/3."
   }
 }
