@@ -147,7 +147,9 @@ theorem min_le_error (hS : 0 ≤ S) (hε : 0 ≤ ε) {D : (ℕ → AddCircle P) 
     constructor
     · linarith [mul_le_mul_of_nonneg_left h₁ ht₀]
     · linarith [mul_le_mul_of_nonneg_left h₂ ht₀]
-  have hx : SlewWithin x S := fun k => abs_le.mpr ⟨by linarith [hstep k, hS], (hstep k).2⟩
+  have hx : SlewWithin x S := fun k => by
+    change |x (k + 1) - x k| ≤ S
+    exact abs_le.mpr ⟨by linarith [hstep k], (hstep k).2⟩
   have hx' : SlewWithin (fun k => t * n - x k) S := fun k => by
     have := hstep k
     change |t * n - x (k + 1) - (t * n - x k)| ≤ S
@@ -213,13 +215,13 @@ theorem slip_step {η : ℝ} {N : ℕ} (hN : 0 < N) (hη : 0 ≤ η) (hηP : 4 *
   generalize k % (N + 1) = r at hk hr ⊢
   rcases Nat.lt_or_ge (r + 1) (N + 1) with h | h
   · obtain ⟨h₁, h₂⟩ : (k + 1) / (N + 1) = q ∧ (k + 1) % (N + 1) = r + 1 :=
-      (Nat.div_mod_unique N.succ_pos).mpr ⟨by omega, h⟩
+      (Nat.div_mod_unique (by omega)).mpr ⟨by omega, h⟩
     rw [h₁, h₂]
     push_cast
     constructor <;> linarith
   · obtain rfl : r = N := by omega
     obtain ⟨h₁, h₂⟩ : (k + 1) / (r + 1) = q + 1 ∧ (k + 1) % (r + 1) = 0 :=
-      (Nat.div_mod_unique r.succ_pos).mpr ⟨by rw [mul_add]; omega, r.succ_pos⟩
+      (Nat.div_mod_unique (by omega)).mpr ⟨by rw [mul_add]; omega, by omega⟩
     have h₃ : 4 * η / r * r = 4 * η := div_mul_cancel₀ _ hN'.ne'
     rw [h₁, h₂]
     push_cast
@@ -258,7 +260,7 @@ theorem period_mul_le_error (hP : 0 < P) (hε : 0 ≤ ε) (h : P ≤ 2 * S + 4 *
     -- The other signal is read one or more whole turns away.
     have hturn : y k = ((-(P * (k / (N + 1) : ℕ) / 2) : ℝ) : AddCircle P) := by
       rw [← sub_eq_zero, ← AddCircle.coe_sub, AddCircle.coe_eq_zero_iff]
-      exact ⟨(k / (N + 1) : ℕ), by rw [zsmul_eq_mul]; push_cast; ring⟩
+      exact ⟨(k / (N + 1) : ℕ), by rw [zsmul_eq_mul, Int.cast_natCast]; ring⟩
     rw [hturn]
     exact (norm_coe_sub_coe_le _ _).trans (abs_le.mpr ⟨by linarith, by linarith⟩)
   have key := hD.sub_le hx hx' hy hy'
