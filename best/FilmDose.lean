@@ -45,7 +45,7 @@ def Checks (s : ι → ℝ) (m M ε : ℝ) (k : ℕ) (p a b : ℝ) (V : (ι → 
     ∀ x, 0 ≤ x → ∀ z, |z - f x| ≤ ε → (|x - p| ≤ a → V y z) ∧ (b < |x - p| → ¬ V y z)
 
 /-- The strips near the dose `q`, for a margin of `w` between passing and failing. -/
-def near [Fintype ι] (s : ι → ℝ) (m M ε w q : ℝ) : Finset ι :=
+noncomputable def near [Fintype ι] (s : ι → ℝ) (m M ε w q : ℝ) : Finset ι :=
   {i | (M - m) * |q - s i| ≤ (M + m) * w - 2 * (ε + ε)}
 
 theorem mem_near [Fintype ι] {w q : ℝ} {i : ι} :
