@@ -2,7 +2,7 @@
 name: Phase unwrapping limit
 on:
   pull_request:
-    paths: &paths ['WaveLib/Sampling/**', 'WaveLib/Seed/Sampling.lean', 'WaveLib/Seed/Frequency.lean', 'integration/check_phase_unwrapping.py', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/phase-unwrapping.yml']
+    paths: &paths ['WaveLib/Sampling/**', 'WaveLib/Seed/Sampling.lean', 'WaveLib/Seed/Frequency.lean', 'integration/check_phase_unwrapping.py', 'integration/check_network_unwrapping.py', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/phase-unwrapping.yml']
   push:
     branches: [main]
     paths: *paths
@@ -16,7 +16,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [controls, fresh-replay]
+        include:
+          - check: controls
+          # One fresh replay takes over half an hour, so each module has its own job.
+          - {check: fresh-replay, module: ToneFrequency}
+          - {check: fresh-replay, module: SlipRate}
+          - {check: fresh-replay, module: UnwrapNetwork}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -27,13 +32,14 @@ jobs:
           set -euxo pipefail
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           python3 -I integration/check_phase_unwrapping.py
+          python3 -I integration/check_network_unwrapping.py
           curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           export PATH="$HOME/.elan/bin:$PATH"
           lake update
           lake exe cache get
-          lake build +WaveLib.Sampling.ToneFrequency +WaveLib.Sampling.SlipRate
-          for source in WaveLib/Sampling/{Slew,Unwrap,SlipRate,ToneFrequency}.lean; do
+          lake build +WaveLib.Sampling.ToneFrequency +WaveLib.Sampling.SlipRate +WaveLib.Sampling.UnwrapNetwork
+          for source in WaveLib/Sampling/{Slew,Unwrap,SlipRate,ToneFrequency,UnwrapNetwork}.lean; do
             lake env lean -DautoImplicit=false -DwarningAsError=true "$source"
           done
       - name: Weaken the noise limit and drop hypotheses
@@ -61,6 +67,13 @@ jobs:
           try SlipRate '/^theorem isLeast_error_of_period_le/s/ (h : P ≤ 4 \* ε)//'
           try ToneFrequency '/^theorem isLeast_frequencyError/s/ (h : F + ε \/ π < 1 \/ 2)//'
           try ToneFrequency '/^theorem isLeast_frequencyError/s/ (hn : 0 < n)//'
+          try UnwrapNetwork '/^def reliable/,/^$/s/+ 4 \* ε < P/+ 4 * ε ≤ P/'
+          try UnwrapNetwork '/^theorem half_sub_le_of_not_reachable/,/:= by/s/: P \/ 2 - 2 \* ε ≤ C/: P \/ 2 - ε ≤ C/'
+          try UnwrapNetwork '/^theorem half_sub_le_of_not_reachable/s/ (hs : ∀ e, 0 ≤ s e)//'
+          try UnwrapNetwork '/^theorem isLeast_differenceError/,/:= by/s/ (h : (reliable G s P ε).Reachable u v)//;/^theorem isLeast_differenceError/,/:= by/s/^    (h : .* :$/    :/'
+          try UnwrapNetwork '/^theorem exists_recover_all_iff_preconnected/,/:= by/s/^    (h : 8 \* ε < P) :$/    :/'
+          try UnwrapNetwork '/^theorem exists_recover_readAt_iff/,/:= by/s/^    (hG : G.Preconnected) (M : Set V) :$/    (M : Set V) :/'
+          try UnwrapNetwork '/^theorem reliable_boxProd_preconnected/,/:= by/s/^    (hcol : .*) :$/    :/'
       - name: Audit the axioms of every declaration
         if: matrix.check == 'controls'
         run: |
@@ -68,13 +81,13 @@ jobs:
           python3 - <<'PY'
           import re, subprocess
           names = []
-          for file, space in (("Unwrap", "WaveLib.Sampling."), ("SlipRate", "WaveLib.Sampling."), ("ToneFrequency", "WaveLib.Frequency.")):
+          for file, space in (("Unwrap", "WaveLib.Sampling."), ("SlipRate", "WaveLib.Sampling."), ("UnwrapNetwork", "WaveLib.Sampling."), ("ToneFrequency", "WaveLib.Frequency.")):
               src = open(f"WaveLib/Sampling/{file}.lean").read()
               assert not re.search(r"\b(sorry|admit|native_decide|axiom)\b", src)
               names += [space + x for x in re.findall(r"^(?:theorem|def|lemma|local instance) ([\w.]+)", src, re.M)]
-          assert len(names) == len(set(names)) == 51, (len(names), names)
+          assert len(names) == len(set(names)) == 79, (len(names), names)
           with open("/tmp/Audit.lean", "w") as f:
-              print("import WaveLib.Sampling.ToneFrequency\nimport WaveLib.Sampling.SlipRate", file=f)
+              print("import WaveLib.Sampling.ToneFrequency\nimport WaveLib.Sampling.SlipRate\nimport WaveLib.Sampling.UnwrapNetwork", file=f)
               for name in names:
                   print("#print axioms", name, file=f)
           log = subprocess.check_output(["lake","env","lean","-DwarningAsError=true","/tmp/Audit.lean"], text=True)
@@ -84,11 +97,9 @@ jobs:
           for n, a in rows:
               assert set(filter(None, map(str.strip, a.split(",")))) <= {"propext", "Classical.choice", "Quot.sound"}, (n, a)
           PY
-      - name: Replay the modules and all their imports from scratch
+      - name: Replay the module and all its imports from scratch
         if: matrix.check == 'fresh-replay'
         run: |
           set -euo pipefail
-          for module in ToneFrequency SlipRate; do
-            lake env leanchecker --verbose --fresh "WaveLib.Sampling.$module" > /tmp/fresh.log 2>&1 || { tail -40 /tmp/fresh.log; exit 1; }
-            tail -3 /tmp/fresh.log
-          done
+          lake env leanchecker --verbose --fresh "WaveLib.Sampling.${{ matrix.module }}" > /tmp/fresh.log 2>&1 || { tail -40 /tmp/fresh.log; exit 1; }
+          tail -3 /tmp/fresh.log
