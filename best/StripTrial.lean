@@ -4,6 +4,7 @@ module
 public import Mathlib.Analysis.Polynomial.Basic
 public import Mathlib.LinearAlgebra.Lagrange
 public import Mathlib.RingTheory.Polynomial.Basic
+public import Mathlib.Topology.Algebra.Polynomial
 public import WaveLib.Recovery.AgriYield
 public import WaveLib.Recovery.Decision
 
@@ -21,8 +22,8 @@ weighing is off by at most `ε`. And only the yields are seen, not the soil.
   of any size, and four strips `A B A B` with a slope and a bend.
 * `exists_share_iff_switches`: with that layout, and only then, some rule for splitting the land
   between the options loses at most `ε` per hectare against perfect knowledge, whatever extra cost
-  `c` the first option has. `exists_whole_iff_switches`: a rule that puts all land under one option
-  can only promise `2 * ε`.
+  `c` the first option has. `exists_split_iff_switches` says the same in tonnes per hectare.
+  `exists_whole_iff_switches`: a rule that puts all land under one option can only promise `2 * ε`.
 * `isLeast_two_blocks`: the layout `A A B B` on a slope doubles the error to `4 * ε`, although it
   uses four strips.
 * `no_bound_side_by_side`: two strips `A B` on a slope say nothing about the gain.
@@ -366,8 +367,9 @@ theorem exists_split_iff_switches [Finite ι] [Nonempty ι] (hpos : Function.Inj
       (he i)
     rw [← regret_eq_yield, ← hsub] at this
     exact this
-  · have := h ⟨x, mem_univ x⟩ y ⟨fun i => y i - yield pos A d i x, hy,
-      funext fun i => (add_sub_cancel (yield pos A d i x) (y i)).symm⟩
+  · have : regret (gain d x - c) (p y) ≤ ε :=
+      h ⟨x, mem_univ x⟩ y ⟨fun i => y i - yield pos A d i x, hy,
+        funext fun i => (add_sub_cancel (yield pos A d i x) (y i)).symm⟩
     rw [hsub, regret_eq_yield] at this
     exact this
 
