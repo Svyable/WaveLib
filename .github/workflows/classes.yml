@@ -1,0 +1,38 @@
+name: Classes trial
+on:
+  push:
+    branches: [scratch/mathfinlib-convex-decay]
+    paths: ['classes/**', .github/workflows/classes.yml]
+permissions:
+  contents: read
+concurrency:
+  group: scratch-classes
+  cancel-in-progress: true
+jobs:
+  classes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, path: ci}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {repository: Svyable/mathfinlib, ref: 84bb2f7fcbbbe669f387f19d8f99bc9ce658e8ff, persist-credentials: false, path: lib}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {repository: Svyable/EnergyLib, ref: 745e6117938161126709ad6eda58db94674e81a1, persist-credentials: false, path: el}
+      - run: |
+          set -euo pipefail
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          cp ci/grade/overlay/MathFinLib/Probability/Laws/AveragedLoss.lean lib/MathFinLib/Probability/Laws/
+          cd lib
+          lake exe cache get
+          lake build MathFinLib.Probability.Laws.AveragedLoss | tail -5
+          cat > /tmp/go.sh <<'S'
+          set -euo pipefail
+          mkdir -p /tmp/lib; export LEAN_PATH="/tmp/lib:$LEAN_PATH"
+          c() { mkdir -p "/tmp/lib/$(dirname "$2")"; echo "== $2"; lean -R "$1" -DautoImplicit=false -DwarningAsError=true -o "/tmp/lib/$2.olean" "$1/$2.lean"; }
+          c ../el EnergyLib/Foundations/Reliability
+          c ../ci/classes OutageClasses
+          echo "compiled"
+          S
+          lake env bash /tmp/go.sh
