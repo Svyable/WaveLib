@@ -340,7 +340,10 @@ theorem isLeast_cover_ring {T r : ℝ} [hT : Fact (0 < T)] (hr : 0 < r) (hrT : 2
             refine MeasureTheory.lintegral_mono fun x => ?_
             have h : ∑ i : Fin n, (Metric.closedBall (s i) r).indicator (1 : AddCircle T → ℝ≥0∞) x
                 = #{i | dist x (s i) ≤ r} := by
-              simp only [Set.indicator_apply, Metric.mem_closedBall, Pi.one_apply, sum_boole]
+              classical
+              rw [← sum_boole]
+              refine sum_congr rfl fun i _ => ?_
+              by_cases hi : dist x (s i) ≤ r <;> simp [Set.indicator_apply, hi]
             rw [h]
             exact_mod_cast hs x
         _ = ∑ i : Fin n, MeasureTheory.volume (Metric.closedBall (s i) r) := by
