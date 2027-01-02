@@ -371,8 +371,8 @@ theorem exists_recovers_ring :
     change crest _ _ _ _ _ _ ≤ slipMap (2 * ringStep s(2, 3) / 4) _
       (slipMap (2 * ringStep s(0, 2) / 4) _ a) at hq
     have e₁ : ringStep s(1, 3) = 1 := by simp [ringStep]
-    have e₂ : ringStep s(0, 1) = 1 / 2 := by simp [ringStep, Sym2.eq_iff]
-    have e₃ : ringStep s(2, 3) = 1 / 2 := by simp [ringStep, Sym2.eq_iff]
+    have e₂ : ringStep s(0, 1) = 1 / 2 := by simp [ringStep]
+    have e₃ : ringStep s(2, 3) = 1 / 2 := by simp [ringStep]
     have e₄ : ringStep s(0, 2) = 1 := by simp [ringStep]
     rw [e₁, e₂] at hp
     rw [e₃, e₄] at hq
@@ -387,7 +387,7 @@ theorem exists_recovers_ring :
       exact (min_le_right _ _).trans (by linarith)
     obtain h | h := lt_or_ge a (1 / 4)
     · have h₁ := stop (2 * 1 / 4) a (by linarith)
-      have h₂ := stop (2 * (1 / 2) / 4) _ (by linarith)
+      have h₂ := stop (2 * (1 / 2) / 4) (slipMap (2 * 1 / 4) (2 * (1 / 2) / 4) a) (by linarith)
       linarith
     · have h₁ := stop (2 * (1 / 2) / 4) a (by linarith)
       have h₂ := slipMap_le (2 * 1 / 4) (2 * (1 / 2) / 4)
