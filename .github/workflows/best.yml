@@ -26,4 +26,5 @@ jobs:
           cd wl
           lake update; lake exe cache get
           echo "== FaultyLinks"
-          lake env lean -DautoImplicit=false -DwarningAsError=true WaveLib/Recovery/WeightedSum.lean
+          lake build +WaveLib.Recovery.WeightedSum
+          lake env lean -DautoImplicit=false -DwarningAsError=true WaveLib/Recovery/GrowthScans.lean
