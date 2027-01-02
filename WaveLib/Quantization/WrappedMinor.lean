@@ -5,6 +5,7 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.Real.Basic
 
 /-!
 # Fixed-point products that wrap around: a nonzero minor is never small
@@ -45,7 +46,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 /-- Rows taken from `Z` on a set `T` can be independent only if `T` has at most `rank Z`
 elements. -/
 theorem card_le_rank_of_linearIndependent (Z G : Matrix n n ℝ) (T : Finset n)
-    (h : LinearIndependent ℝ (T.piecewise Z G : Matrix n n ℝ).row) : T.card ≤ Z.rank := by
+    (h : LinearIndependent ℝ (Matrix.row (T.piecewise Z G : Matrix n n ℝ))) : T.card ≤ Z.rank := by
   have h' : LinearIndependent ℝ (fun i : T => Z i) := by
     have := h.comp ((↑) : T → n) Subtype.val_injective
     convert this using 1
