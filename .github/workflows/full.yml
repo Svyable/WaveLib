@@ -9,7 +9,7 @@ concurrency:
   group: scratch-mathfinlib-full
   cancel-in-progress: true
 env:
-  BASE_SHA: 84bb2f7fcbbbe669f387f19d8f99bc9ce658e8ff
+  BASE_SHA: 387a5eed5f72efff8391a23e355cafa119f0833a
 defaults:
   run: {shell: bash}
 jobs:
