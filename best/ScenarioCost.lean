@@ -5,9 +5,9 @@ Authors: Sven Hardy Benson
 -/
 module
 
-public import Mathlib.Analysis.Convex.StdSimplex
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Topology.Order.Compact
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -61,6 +61,10 @@ open Finset Real Filter Topology
 
 variable {Θ Ω : Type*} [Fintype Θ] [Fintype Ω]
 
+/-- Nonnegative weights which add up to one. Mathlib's `stdSimplex`, the set of these functions, is
+deprecated. -/
+def IsLaw {ι : Type*} [Fintype ι] (p : ι → ℝ) : Prop := (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1
+
 /-- A nonnegative payoff which costs at most one. -/
 def IsAffordable (price W : Ω → ℝ) : Prop := (∀ ω, 0 ≤ W ω) ∧ ∑ ω, price ω * W ω ≤ 1
 
@@ -83,8 +87,27 @@ noncomputable def information (w : Θ → ℝ) (p : Θ → Ω → ℝ) : ℝ :=
 /-- Expected log ratio of `p` to `q`. -/
 noncomputable def excess (p q : Ω → ℝ) : ℝ := ∑ ω, p ω * (log (p ω) - log (q ω))
 
+theorem isLaw_single [DecidableEq Θ] (θ : Θ) : IsLaw (Pi.single θ (1 : ℝ)) :=
+  ⟨fun i ↦ by by_cases h : i = θ <;> simp [Pi.single_apply, h], by simp⟩
+
+theorem isLaw_mix {v w : Θ → ℝ} (hw : IsLaw w) (hv : IsLaw v) {t : ℝ} (ht : 0 ≤ t) (ht1 : t ≤ 1) :
+    IsLaw ((1 - t) • w + t • v) := by
+  refine ⟨fun i ↦ add_nonneg (mul_nonneg (sub_nonneg.2 ht1) (hw.1 i)) (mul_nonneg ht (hv.1 i)), ?_⟩
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, sum_add_distrib, ← mul_sum, hw.2, hv.2]
+  ring
+
+theorem isCompact_isLaw : IsCompact {w : Θ → ℝ | IsLaw w} := by
+  refine (isCompact_univ_pi fun _ ↦ isCompact_Icc (a := (0 : ℝ)) (b := 1)).of_isClosed_subset ?_
+    fun w hw i _ ↦ ⟨hw.1 i, hw.2 ▸ single_le_sum (fun j _ ↦ hw.1 j) (mem_univ i)⟩
+  have h : {w : Θ → ℝ | IsLaw w} = (⋂ i, {w | 0 ≤ w i}) ∩ {w | ∑ i, w i = 1} := by
+    ext w
+    simp [IsLaw]
+  rw [h]
+  exact (isClosed_iInter fun i ↦ isClosed_le continuous_const (continuous_apply i)).inter
+    (isClosed_eq (continuous_finsetSum _ fun i _ ↦ continuous_apply i) continuous_const)
+
 /-- Gibbs' inequality. -/
-theorem excess_nonneg {p q : Ω → ℝ} (hp : p ∈ stdSimplex ℝ Ω) (hq : ∀ ω, 0 ≤ q ω)
+theorem excess_nonneg {p q : Ω → ℝ} (hp : IsLaw p) (hq : ∀ ω, 0 ≤ q ω)
     (hq1 : ∑ ω, q ω ≤ 1) (hs : IsSolvent p q) : 0 ≤ excess p q := by
   have h : ∑ ω, (p ω - q ω) ≤ excess p q := by
     refine sum_le_sum fun ω _ ↦ ?_
@@ -110,6 +133,7 @@ theorem bestGrowth_sub_growth {price p W : Ω → ℝ} (hprice : ∀ ω, 0 < pri
   · rw [log_div h0.ne' (hprice ω).ne', log_mul (hprice ω).ne' (hs ω h0).ne']
     ring
 
+omit [Fintype Ω] in
 theorem isSolvent_mul {price p W : Ω → ℝ} (hprice : ∀ ω, 0 < price ω) (hs : IsSolvent p W) :
     IsSolvent p fun ω ↦ price ω * W ω := fun ω h ↦ mul_pos (hprice ω) (hs ω h)
 
@@ -132,7 +156,7 @@ theorem bestGrowth_sub_growth_div {price p q : Ω → ℝ} (hprice : ∀ ω, 0 <
 
 /-- In a known scenario `bestGrowth` is the best growth. -/
 theorem isGreatest_growth {price p : Ω → ℝ} (hprice : ∀ ω, 0 < price ω)
-    (hp : p ∈ stdSimplex ℝ Ω) :
+    (hp : IsLaw p) :
     IsGreatest {g | ∃ W, IsAffordable price W ∧ IsSolvent p W ∧ growth p W = g}
       (bestGrowth price p) := by
   constructor
@@ -144,15 +168,17 @@ theorem isGreatest_growth {price p : Ω → ℝ} (hprice : ∀ ω, 0 < price ω)
     rw [← bestGrowth_sub_growth hprice hp.1 hs] at h
     linarith
 
+omit [Fintype Ω] in
 theorem mixture_nonneg {w : Θ → ℝ} {p : Θ → Ω → ℝ} (hw : ∀ θ, 0 ≤ w θ) (hp : ∀ θ ω, 0 ≤ p θ ω)
     (ω : Ω) : 0 ≤ mixture w p ω := sum_nonneg fun θ _ ↦ mul_nonneg (hw θ) (hp θ ω)
 
+omit [Fintype Ω] in
 theorem mul_le_mixture {w : Θ → ℝ} {p : Θ → Ω → ℝ} (hw : ∀ θ, 0 ≤ w θ) (hp : ∀ θ ω, 0 ≤ p θ ω)
     (θ : Θ) (ω : Ω) : w θ * p θ ω ≤ mixture w p ω :=
   single_le_sum (f := fun θ ↦ w θ * p θ ω) (fun θ _ ↦ mul_nonneg (hw θ) (hp θ ω)) (mem_univ θ)
 
-theorem mixture_mem {w : Θ → ℝ} {p : Θ → Ω → ℝ} (hw : w ∈ stdSimplex ℝ Θ)
-    (hp : ∀ θ, p θ ∈ stdSimplex ℝ Ω) : mixture w p ∈ stdSimplex ℝ Ω := by
+theorem mixture_mem {w : Θ → ℝ} {p : Θ → Ω → ℝ} (hw : IsLaw w)
+    (hp : ∀ θ, IsLaw (p θ)) : IsLaw (mixture w p) := by
   refine ⟨mixture_nonneg hw.1 fun θ ↦ (hp θ).1, ?_⟩
   simp only [mixture]
   rw [sum_comm]
@@ -179,8 +205,8 @@ theorem sum_mul_excess (w : Θ → ℝ) (p : Θ → Ω → ℝ) (q : Ω → ℝ)
   ring
 
 /-- No single `q` keeps the average log ratio below the mutual information. -/
-theorem information_le {w : Θ → ℝ} {p : Θ → Ω → ℝ} {q : Ω → ℝ} (hw : w ∈ stdSimplex ℝ Θ)
-    (hp : ∀ θ, p θ ∈ stdSimplex ℝ Ω) (hq : ∀ ω, 0 ≤ q ω) (hq1 : ∑ ω, q ω ≤ 1)
+theorem information_le {w : Θ → ℝ} {p : Θ → Ω → ℝ} {q : Ω → ℝ} (hw : IsLaw w)
+    (hp : ∀ θ, IsLaw (p θ)) (hq : ∀ ω, 0 ≤ q ω) (hq1 : ∑ ω, q ω ≤ 1)
     (hs : ∀ θ, IsSolvent (p θ) q) : information w p ≤ ∑ θ, w θ * excess (p θ) q := by
   rw [sum_mul_excess]
   have h : 0 ≤ excess (mixture w p) q := by
@@ -192,7 +218,7 @@ theorem information_le {w : Θ → ℝ} {p : Θ → Ω → ℝ} {q : Ω → ℝ}
 
 /-- Every payoff falls short by at least the mutual information in some scenario. -/
 theorem exists_information_le_shortfall {price W : Ω → ℝ} {w : Θ → ℝ} {p : Θ → Ω → ℝ}
-    (hprice : ∀ ω, 0 < price ω) (hw : w ∈ stdSimplex ℝ Θ) (hp : ∀ θ, p θ ∈ stdSimplex ℝ Ω)
+    (hprice : ∀ ω, 0 < price ω) (hw : IsLaw w) (hp : ∀ θ, IsLaw (p θ))
     (hW : IsAffordable price W) (hs : ∀ θ, IsSolvent (p θ) W) :
     ∃ θ, information w p ≤ bestGrowth price (p θ) - growth (p θ) W := by
   by_contra! h
@@ -216,24 +242,24 @@ theorem continuous_information (p : Θ → Ω → ℝ) : Continuous fun w ↦ in
 
 /-- Some prior has the largest mutual information. -/
 theorem exists_information_max [Nonempty Θ] (p : Θ → Ω → ℝ) :
-    ∃ w ∈ stdSimplex ℝ Θ, ∀ v ∈ stdSimplex ℝ Θ, information v p ≤ information w p := by
+    ∃ w : Θ → ℝ, IsLaw w ∧ ∀ v, IsLaw v → information v p ≤ information w p := by
   classical
   obtain ⟨θ⟩ := ‹Nonempty Θ›
-  obtain ⟨w, hw, hmax⟩ := (isCompact_stdSimplex ℝ Θ).exists_isMaxOn
-    ⟨_, single_mem_stdSimplex ℝ θ⟩ (continuous_information p).continuousOn
+  obtain ⟨w, hw, hmax⟩ := isCompact_isLaw.exists_isMaxOn
+    ⟨_, isLaw_single θ⟩ (continuous_information p).continuousOn
   exact ⟨w, hw, fun v hv ↦ hmax hv⟩
 
 /-- At a prior with the largest mutual information the mixture is within it of every scenario. -/
-theorem excess_mixture_le {w : Θ → ℝ} {p : Θ → Ω → ℝ} (hw : w ∈ stdSimplex ℝ Θ)
-    (hp : ∀ θ, p θ ∈ stdSimplex ℝ Ω)
-    (hmax : ∀ v ∈ stdSimplex ℝ Θ, information v p ≤ information w p) (θ : Θ) :
+theorem excess_mixture_le {w : Θ → ℝ} {p : Θ → Ω → ℝ} (hw : IsLaw w)
+    (hp : ∀ θ, IsLaw (p θ))
+    (hmax : ∀ v, IsLaw v → information v p ≤ information w p) (θ : Θ) :
     IsSolvent (p θ) (mixture w p) ∧ excess (p θ) (mixture w p) ≤ information w p := by
   classical
   set I := information w p
   let v : ℝ → Θ → ℝ := fun t ↦ (1 - t) • w + t • Pi.single θ 1
   let q : ℝ → Ω → ℝ := fun t ↦ mixture (v t) p
-  have hv : ∀ t ∈ Set.Ioc (0 : ℝ) 1, v t ∈ stdSimplex ℝ Θ := fun t ht ↦
-    convex_stdSimplex ℝ Θ hw (single_mem_stdSimplex ℝ θ) (by linarith [ht.2]) ht.1.le (by ring)
+  have hv : ∀ t ∈ Set.Ioc (0 : ℝ) 1, IsLaw (v t) := fun t ht ↦
+    isLaw_mix hw (isLaw_single θ) ht.1.le ht.2
   have hvθ : ∀ t ∈ Set.Ioc (0 : ℝ) 1, t ≤ v t θ := fun t ht ↦ by
     have := mul_nonneg (sub_nonneg.2 ht.2) (hw.1 θ)
     simp only [v, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.single_eq_same, mul_one]
@@ -312,8 +338,8 @@ theorem excess_mixture_le {w : Θ → ℝ} {p : Θ → Ω → ℝ} (hw : w ∈ s
 /-- The least shortfall which one payoff can guarantee in all scenarios is the largest mutual
 information between scenario and state. The prices do not enter. -/
 theorem exists_isLeast_shortfall [Nonempty Θ] {price : Ω → ℝ} {p : Θ → Ω → ℝ}
-    (hprice : ∀ ω, 0 < price ω) (hp : ∀ θ, p θ ∈ stdSimplex ℝ Ω) :
-    ∃ w ∈ stdSimplex ℝ Θ, (∀ v ∈ stdSimplex ℝ Θ, information v p ≤ information w p) ∧
+    (hprice : ∀ ω, 0 < price ω) (hp : ∀ θ, IsLaw (p θ)) :
+    ∃ w : Θ → ℝ, IsLaw w ∧ (∀ v, IsLaw v → information v p ≤ information w p) ∧
       IsLeast {c | ∃ W, IsAffordable price W ∧ (∀ θ, IsSolvent (p θ) W) ∧
         ∀ θ, bestGrowth price (p θ) - growth (p θ) W ≤ c} (information w p) := by
   obtain ⟨w, hw, hmax⟩ := exists_information_max p
@@ -330,12 +356,12 @@ theorem exists_isLeast_shortfall [Nonempty Θ] {price : Ω → ℝ} {p : Θ → 
 /-- Splitting the money evenly over the scenarios' best payoffs loses at most the log of their
 number. -/
 theorem exists_shortfall_le_log_card [Nonempty Θ] {price : Ω → ℝ} {p : Θ → Ω → ℝ}
-    (hprice : ∀ ω, 0 < price ω) (hp : ∀ θ, p θ ∈ stdSimplex ℝ Ω) :
+    (hprice : ∀ ω, 0 < price ω) (hp : ∀ θ, IsLaw (p θ)) :
     ∃ W, IsAffordable price W ∧ (∀ θ, IsSolvent (p θ) W) ∧
       ∀ θ, bestGrowth price (p θ) - growth (p θ) W ≤ log (Fintype.card Θ) := by
   have hm : (0 : ℝ) < Fintype.card Θ := by exact_mod_cast Fintype.card_pos
   let w : Θ → ℝ := fun _ ↦ (Fintype.card Θ : ℝ)⁻¹
-  have hw : w ∈ stdSimplex ℝ Θ := ⟨fun _ ↦ (inv_pos.2 hm).le, by simp [w, hm.ne']⟩
+  have hw : IsLaw w := ⟨fun _ ↦ (inv_pos.2 hm).le, by simp [w, hm.ne']⟩
   have hq := mixture_mem hw hp
   have hle : ∀ θ ω, (Fintype.card Θ : ℝ)⁻¹ * p θ ω ≤ mixture w p ω := fun θ ω ↦
     mul_le_mixture hw.1 (fun θ ↦ (hp θ).1) θ ω
@@ -357,13 +383,13 @@ theorem exists_shortfall_le_log_card [Nonempty Θ] {price : Ω → ℝ} {p : Θ 
 /-- When no state is possible in two scenarios, every payoff loses the log of their number in one
 of them. -/
 theorem exists_log_card_le_shortfall [Nonempty Θ] {price W : Ω → ℝ} {p : Θ → Ω → ℝ}
-    (hprice : ∀ ω, 0 < price ω) (hp : ∀ θ, p θ ∈ stdSimplex ℝ Ω)
+    (hprice : ∀ ω, 0 < price ω) (hp : ∀ θ, IsLaw (p θ))
     (hd : ∀ θ θ' ω, 0 < p θ ω → 0 < p θ' ω → θ = θ')
     (hW : IsAffordable price W) (hs : ∀ θ, IsSolvent (p θ) W) :
     ∃ θ, log (Fintype.card Θ) ≤ bestGrowth price (p θ) - growth (p θ) W := by
   have hm : (0 : ℝ) < Fintype.card Θ := by exact_mod_cast Fintype.card_pos
   let w : Θ → ℝ := fun _ ↦ (Fintype.card Θ : ℝ)⁻¹
-  have hw : w ∈ stdSimplex ℝ Θ := ⟨fun _ ↦ (inv_pos.2 hm).le, by simp [w, hm.ne']⟩
+  have hw : IsLaw w := ⟨fun _ ↦ (inv_pos.2 hm).le, by simp [w, hm.ne']⟩
   have hI : information w p = log (Fintype.card Θ) := by
     have h : ∀ ω, negMulLog (mixture w p ω) =
         ∑ θ, w θ * negMulLog (p θ ω) + mixture w p ω * log (Fintype.card Θ) := by
@@ -392,8 +418,8 @@ theorem exists_log_card_le_shortfall [Nonempty Θ] {price W : Ω → ℝ} {p : �
 
 variable {n : ℕ}
 
-theorem prod_mem_stdSimplex {p : Ω → ℝ} (hp : p ∈ stdSimplex ℝ Ω) :
-    (fun x : Fin n → Ω ↦ ∏ i, p (x i)) ∈ stdSimplex ℝ (Fin n → Ω) := by
+/-- Independent rounds multiply the chances. -/
+theorem isLaw_prod {p : Ω → ℝ} (hp : IsLaw p) : IsLaw fun x : Fin n → Ω ↦ ∏ i, p (x i) := by
   classical
   refine ⟨fun x ↦ prod_nonneg fun i _ ↦ hp.1 _, ?_⟩
   have h := prod_univ_sum (fun _ : Fin n ↦ (univ : Finset Ω)) fun _ ω ↦ p ω
@@ -410,7 +436,9 @@ theorem sum_prod_mul_apply {p : Ω → ℝ} (hp : ∑ ω, p ω = 1) (f : Ω → 
   rw [Fintype.piFinset_univ] at h
   calc ∑ x : Fin n → Ω, (∏ j, p (x j)) * f (x i)
       = ∑ x : Fin n → Ω, ∏ j, p (x j) * (if j = i then f (x j) else 1) :=
-        sum_congr rfl fun x _ ↦ by simp [prod_mul_distrib]
+        sum_congr rfl fun x _ ↦ by
+          rw [prod_mul_distrib, prod_ite_eq' univ i fun j ↦ f (x j)]
+          simp only [mem_univ, ite_true]
     _ = ∏ j : Fin n, ∑ ω, p ω * (if j = i then f ω else 1) := h.symm
     _ = ∑ ω, p ω * f ω := by
         rw [prod_eq_single i (fun j _ hj ↦ by simp [hj, hp]) (by simp)]
@@ -418,7 +446,7 @@ theorem sum_prod_mul_apply {p : Ω → ℝ} (hp : ∑ ω, p ω = 1) (f : Ω → 
 
 /-- Over independent rounds in a known scenario the best growth adds up. -/
 theorem bestGrowth_rounds {price p : Ω → ℝ} (hprice : ∀ ω, 0 < price ω)
-    (hp : p ∈ stdSimplex ℝ Ω) :
+    (hp : IsLaw p) :
     bestGrowth (fun x : Fin n → Ω ↦ ∏ i, price (x i)) (fun x ↦ ∏ i, p (x i)) =
       n * bestGrowth price p := by
   have h : ∀ x : Fin n → Ω, (∏ i, p (x i)) * log ((∏ i, p (x i)) / ∏ i, price (x i)) =
@@ -436,14 +464,14 @@ theorem bestGrowth_rounds {price p : Ω → ℝ} (hprice : ∀ ω, 0 < price ω)
 of scenarios. A plan here is a payoff on whole histories, as every self-financing strategy in a
 complete market gives. -/
 theorem exists_shortfall_rounds_le [Nonempty Θ] {price : Ω → ℝ} {p : Θ → Ω → ℝ}
-    (hprice : ∀ ω, 0 < price ω) (hp : ∀ θ, p θ ∈ stdSimplex ℝ Ω) (n : ℕ) :
+    (hprice : ∀ ω, 0 < price ω) (hp : ∀ θ, IsLaw (p θ)) (n : ℕ) :
     ∃ W : (Fin n → Ω) → ℝ, IsAffordable (fun x ↦ ∏ i, price (x i)) W ∧
       (∀ θ, IsSolvent (fun x ↦ ∏ i, p θ (x i)) W) ∧
       ∀ θ, n * bestGrowth price (p θ) - log (Fintype.card Θ) ≤
         growth (fun x ↦ ∏ i, p θ (x i)) W := by
   obtain ⟨W, hW, hs, h⟩ := exists_shortfall_le_log_card (Θ := Θ)
     (price := fun x : Fin n → Ω ↦ ∏ i, price (x i)) (p := fun θ x ↦ ∏ i, p θ (x i))
-    (fun x ↦ prod_pos fun i _ ↦ hprice _) fun θ ↦ prod_mem_stdSimplex (hp θ)
+    (fun x ↦ prod_pos fun i _ ↦ hprice _) fun θ ↦ isLaw_prod (hp θ)
   refine ⟨W, hW, hs, fun θ ↦ ?_⟩
   have := h θ
   rw [bestGrowth_rounds hprice (hp θ)] at this
@@ -454,9 +482,8 @@ theorem exists_shortfall_rounds_le [Nonempty Θ] {price : Ω → ℝ} {p : Θ �
 /-- At even odds, when a coin shows one side with chance `a` and it is unknown which, every way to
 split the money has nonpositive growth in one of the two cases. Knowing the side would earn
 `log 2 - binEntropy a`, so the doubt costs the whole edge. -/
-theorem coin_growth_nonpos {a : ℝ} (ha : 0 < a) (ha1 : a < 1) {W : Fin 2 → ℝ}
-    (hW : IsAffordable (fun _ ↦ 1 / 2) W) (hs : ∀ ω, 0 < W ω) :
-    growth ![a, 1 - a] W ≤ 0 ∨ growth ![1 - a, a] W ≤ 0 := by
+theorem coin_growth_nonpos (a : ℝ) {W : Fin 2 → ℝ} (hW : IsAffordable (fun _ ↦ 1 / 2) W)
+    (hs : ∀ ω, 0 < W ω) : growth ![a, 1 - a] W ≤ 0 ∨ growth ![1 - a, a] W ≤ 0 := by
   have h1 : log (W 0) + log (W 1) ≤ 0 := by
     have hc := hW.2
     rw [Fin.sum_univ_two] at hc
@@ -472,9 +499,9 @@ theorem coin_growth_nonpos {a : ℝ} (ha : 0 < a) (ha1 : a < 1) {W : Fin 2 → �
 theorem coin_bestGrowth {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
     bestGrowth (fun _ ↦ 1 / 2) ![a, 1 - a] = log 2 - binEntropy a := by
   have hb : 0 < 1 - a := by linarith
-  simp only [bestGrowth, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, binEntropy]
-  rw [log_div ha.ne' (by norm_num), log_div hb.ne' (by norm_num), one_div, log_inv, log_inv,
-    log_inv]
+  simp only [bestGrowth, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+    binEntropy_eq_negMulLog_add_negMulLog_one_sub, negMulLog]
+  rw [log_div ha.ne' (by norm_num), log_div hb.ne' (by norm_num), one_div, log_inv]
   ring
 
 end MathFinLib.ScenarioCost

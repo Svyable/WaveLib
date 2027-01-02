@@ -211,7 +211,6 @@ theorem holdTime_eq_heldClock (h0 : 0 < R₀) (hL : L ≤ K) (hR : R₀ ≤ K) {
     refine log_le_log (div_pos hr0 h0) ?_
     gcongr
     exact hr.2
-  simp only
   rw [heldRate_eq h0 hL ⟨hs.1, hs.2.trans h2⟩ hR]
 
 theorem strictMono_heldClock (hg : AntitoneOn g (Ioc 0 K)) (hc : ContinuousOn g (Ioc 0 K))
@@ -416,9 +415,9 @@ theorem holdTime_self (h0 : 0 < R₀) (hR : R₀ ≤ K) : holdTime g K R₀ K = 
     have h1 : R₀ * exp s ≤ K := by
       calc R₀ * exp s ≤ R₀ * exp (log (K / R₀)) := by gcongr; exact hs.2
         _ = K := by rw [exp_log (div_pos (h0.trans_le hR) h0)]; field_simp
-    simp only
     rw [max_eq_left h1]
-  rw [h, intervalIntegral.integral_const, smul_eq_mul, sub_zero, div_eq_mul_inv]
+  rw [h, intervalIntegral.integral_const, smul_eq_mul, sub_zero]
+  exact (div_eq_mul_inv _ _).symm
 
 /-- Holding at `L` takes two stages: the resistant cells reach `L` at the constant rate `g L`, and
 then they grow from `L` to `K` alone. -/
@@ -445,7 +444,6 @@ theorem holdTime_eq_add (hg : AntitoneOn g (Ioc 0 K)) (hc : ContinuousOn g (Ioc 
     rw [← integral_comp_add_left (fun s ↦ (heldRate g K L R₀ s)⁻¹) (log (L / R₀))]
     refine integral_congr fun s hs ↦ ?_
     rw [uIcc_of_le h1] at hs
-    simp only
     rw [heldRate_eq h0 hL ⟨add_nonneg h2 hs.1, by linarith [hs.2]⟩ hR, exp_add,
       exp_log (div_pos hL0 h0), ← mul_assoc, mul_div_cancel₀ L h0.ne']
   rw [holdTime_eq_heldClock h0 hL hR ⟨hR, le_rfl⟩, ← hfirst, ← hsecond, heldClock, heldClock,
@@ -464,7 +462,6 @@ theorem exists_longer_than_holding :
     refine h2.congr_deriv ?_
     simp only [id]
     field_simp
-    norm_num
   · rw [inv_le_comm₀ (hpos t ht) two_pos]
     linarith [ht.2]
   · have := log_two_lt_d9
@@ -481,7 +478,8 @@ theorem antitoneOn_gompertz (hρ : 0 ≤ ρ) (hM : 0 < M) :
 
 theorem continuousOn_gompertz (hM : 0 < M) :
     ContinuousOn (fun x ↦ ρ * log (M / x)) (Ioc 0 K) :=
-  continuousOn_const.mul ((continuousOn_const.div continuousOn_id fun x hx ↦ hx.1.ne').log
+  continuousOn_const.mul (ContinuousOn.log
+    (continuousOn_const.div continuousOn_id fun x (hx : x ∈ Ioc 0 K) ↦ hx.1.ne')
     fun x hx ↦ (div_pos hM hx.1).ne')
 
 /-- Gompertz growth, held at the limit: the longest time is `x / ρ` with
@@ -521,8 +519,8 @@ theorem gompertz_shortest (hρ : 0 < ρ) (h0 : 0 < R₀) (hR : R₀ ≤ K) (hM :
       ring
     rw [h1, intervalIntegral.integral_const_mul,
       integral_comp_sub_left (fun x ↦ x⁻¹) (log (M / R₀)), hsum, add_sub_cancel_left, sub_zero,
-      integral_inv_of_pos hlog (by linarith), add_div, div_self hlog.ne', add_comm (1 : ℝ),
-      div_eq_inv_mul]
+      integral_inv_of_pos hlog (by linarith), add_div, div_self hlog.ne', add_comm (1 : ℝ)]
+    exact (div_eq_inv_mul _ _).symm
   have h := isLeast_duration (L := 0) (antitoneOn_gompertz (K := K) hρ.le hM0)
     (continuousOn_gompertz hM0) h0 hR hK0.le (mul_pos hρ hlog)
   rw [hval] at h
@@ -541,7 +539,7 @@ theorem gompertz_example (hρ : 0 < ρ) (h0 : 0 < R₀) :
         R T = 10 ^ 4 * R₀} (log 5 / ρ) ∧ log 5 / ρ < 4 / ρ / 2 := by
   have hx : log (10 ^ 4 * R₀ / R₀) / log (10 ^ 5 * R₀ / (10 ^ 4 * R₀)) = 4 := by
     have h1 : 10 ^ 4 * R₀ / R₀ = (10 : ℝ) ^ 4 := by field_simp
-    have h2 : 10 ^ 5 * R₀ / (10 ^ 4 * R₀) = (10 : ℝ) := by field_simp; norm_num
+    have h2 : 10 ^ 5 * R₀ / (10 ^ 4 * R₀) = (10 : ℝ) := by field_simp
     rw [h1, h2, log_pow, mul_div_assoc, div_self (log_pos (by norm_num)).ne']
     norm_num
   have h1 := gompertz_longest (K := 10 ^ 4 * R₀) (M := 10 ^ 5 * R₀) hρ h0 (by linarith)
