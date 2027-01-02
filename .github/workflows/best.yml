@@ -31,4 +31,6 @@ jobs:
           lake env lean -R src $strict -o .lake/build/lib/lean/CancerLib/Resistance/Containment.olean src/CancerLib/Resistance/Containment.lean || code=1
           echo "== Pest"
           lake env lean -R ../ci/best/pest $strict ../ci/best/pest/PestContainment.lean || code=1
+          echo "== Scenario"
+          lake env lean -R ../ci/best $strict ../ci/best/ScenarioCost.lean || code=1
           exit $code
