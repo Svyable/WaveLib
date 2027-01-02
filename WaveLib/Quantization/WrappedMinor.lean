@@ -5,7 +5,7 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 public import Mathlib.Data.ZMod.Basic
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 
 /-!
 # Fixed-point products that wrap around: a nonzero minor is never small
@@ -78,8 +78,7 @@ theorem two_pow_le_abs_det (A B : Matrix n n ℤ) (b q R : ℕ)
     have hrow : (T.piecewise (c • A') (d • B') : Matrix n n ℝ) =
         fun i => T.piecewise (fun _ => c) (fun _ => d) i • T.piecewise A' B' i := by
       funext i j
-      by_cases hi : i ∈ T <;>
-        simp [Finset.piecewise_eq_of_mem, Finset.piecewise_eq_of_notMem, hi]
+      by_cases hi : i ∈ T <;> simp [Finset.piecewise, hi]
     have hdet : det (T.piecewise (c • A') (d • B') : Matrix n n ℝ) =
         (∏ i, T.piecewise (fun _ => c) (fun _ => d) i) *
           det (T.piecewise A' B' : Matrix n n ℝ) := by
@@ -91,14 +90,13 @@ theorem two_pow_le_abs_det (A B : Matrix n n ℤ) (b q R : ℕ)
         Finset.card_univ_sdiff]
     by_cases hT : T.card ≤ R
     · have hint : det (T.piecewise A' B' : Matrix n n ℝ) =
-          Int.castRingHom ℝ (T.piecewise A B : Matrix n n ℤ).det := by
+          Int.castRingHom ℝ Matrix.det (T.piecewise A B : Matrix n n ℤ) := by
         rw [RingHom.map_det]
         congr 1
         funext i j
-        by_cases hi : i ∈ T <;>
-          simp [Finset.piecewise_eq_of_mem, Finset.piecewise_eq_of_notMem, hi, hA', hB']
+        by_cases hi : i ∈ T <;> simp [Finset.piecewise, hi, hA', hB']
       refine ⟨2 ^ (b * (R - T.card) + q * ((Fintype.card n - T.card) -
-        (Fintype.card n - R))) * (T.piecewise A B : Matrix n n ℤ).det, ?_⟩
+        (Fintype.card n - R))) * Matrix.det (T.piecewise A B : Matrix n n ℤ), ?_⟩
       rw [hdet, hprod, hint, eq_intCast]
       push_cast
       have hk : T.card ≤ Fintype.card n := Finset.card_le_univ T
@@ -109,7 +107,6 @@ theorem two_pow_le_abs_det (A B : Matrix n n ℤ) (b q R : ℕ)
         show b * R = b * T.card + b * r by rw [hr, mul_add], hc, hd]
       simp only [pow_add, pow_mul, inv_pow]
       field_simp
-      ring
     · have h0 : det (T.piecewise A' B' : Matrix n n ℝ) = 0 := by
         by_contra hne
         exact hT ((card_le_rank_of_linearIndependent A' B' T
@@ -121,7 +118,8 @@ theorem two_pow_le_abs_det (A B : Matrix n n ℤ) (b q R : ℕ)
   obtain ⟨N, hN⟩ : ∃ N : ℤ, (2 : ℝ) ^ (b * R) * det (c • A' + d • B') =
       2 ^ (q * (Fintype.card n - R)) * N := by
     rw [hsum, Finset.mul_sum]
-    exact Finset.sum_induction _ (fun x => ∃ N : ℤ, x = 2 ^ (q * (Fintype.card n - R)) * N)
+    exact Finset.sum_induction _
+      (fun x : ℝ => ∃ N : ℤ, x = (2 : ℝ) ^ (q * (Fintype.card n - R)) * (N : ℝ))
       (fun x y ⟨N, hN⟩ ⟨M, hM⟩ => ⟨N + M, by rw [hN, hM]; push_cast; ring⟩)
       ⟨0, by simp⟩ (fun T _ => hterm T)
   have hN0 : N ≠ 0 := by
@@ -161,8 +159,8 @@ theorem two_pow_le_abs_det_attained (b q R k : ℕ) :
     ∃ A B : Matrix (Fin R ⊕ Fin k) (Fin R ⊕ Fin k) ℤ, (A.map (Int.cast : ℤ → ℝ)).rank = R ∧
       (2 : ℝ) ^ (q * (Fintype.card (Fin R ⊕ Fin k) - R)) = 2 ^ (b * R) *
         |det ((2 ^ b : ℝ)⁻¹ • A.map (Int.cast : ℤ → ℝ) + (2 ^ q : ℝ) • B.map Int.cast)| := by
-  refine ⟨diagonal (Sum.elim (fun _ => 1) (fun _ => 0)),
-    diagonal (Sum.elim (fun _ => 0) (fun _ => 1)), ?_, ?_⟩
+  refine ⟨diagonal (Sum.elim (fun _ : Fin R => (1 : ℤ)) (fun _ : Fin k => 0)),
+    diagonal (Sum.elim (fun _ : Fin R => (0 : ℤ)) (fun _ : Fin k => 1)), ?_, ?_⟩
   · have : (diagonal (Sum.elim (fun _ => (1 : ℤ)) (fun _ => 0))).map (Int.cast : ℤ → ℝ) =
         diagonal (Sum.elim (fun _ => (1 : ℝ)) (fun _ => 0)) := by
       ext i j
@@ -192,7 +190,9 @@ theorem rank_eq_card_of_add_eq_one (A B : Matrix n n ℤ) (b q : ℕ) (hq : 1 �
   have hZ : (2 ^ b : ℝ)⁻¹ • A.map (Int.cast : ℤ → ℝ) = (Int.castRingHom ℝ).mapMatrix M := by
     rw [eq_sub_of_add_eq h]
     ext i j
-    simp [hM, one_apply]
+    simp only [hM, RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.sub_apply,
+      Matrix.smul_apply, smul_eq_mul, Matrix.one_apply]
+    split_ifs <;> simp
   have hD : M.det ≠ 0 := by
     intro h0
     have h1 := (Int.castRingHom (ZMod 2)).map_det M
@@ -200,7 +200,9 @@ theorem rank_eq_card_of_add_eq_one (A B : Matrix n n ℤ) (b q : ℕ) (hq : 1 �
     have h2 : (Int.castRingHom (ZMod 2)).mapMatrix M = 1 := by
       obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
       ext i j
-      simp [hM, one_apply, pow_succ, h2z]
+      simp only [hM, RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.sub_apply,
+        Matrix.smul_apply, smul_eq_mul, Matrix.one_apply]
+      split_ifs <;> simp [pow_succ, h2z]
     rw [h0, h2, det_one, map_zero] at h1
     exact absurd h1 (by decide)
   rw [hZ]
