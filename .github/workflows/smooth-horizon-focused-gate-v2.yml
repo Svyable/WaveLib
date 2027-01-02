@@ -1,0 +1,115 @@
+# SPDX-License-Identifier: 0BSD
+name: Smooth history forecast exact focused gate
+on:
+  push:
+    branches: ["research/smooth-horizon-focused-gate-v2"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - name: Exact source, toolchain and closure receipt
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "053e6312bde82599080616111c208d15751bfa82"
+          test "$(git rev-parse HEAD^^)" = "a317ae177348bb714ddcb95ff476f9047585fbc0"
+          test "$(git rev-parse HEAD:WaveLib/Forecasting/SmoothHorizon.lean)" = "71d52232070f611c800bd9cfe2d935de95faa302"
+          test "$(git rev-parse HEAD:lean-toolchain)" = "00f848359b1cdaf7c12cd6b7acc5b4364752e154"
+          test "$(git rev-parse HEAD:lakefile.toml)" = "5233d15dbc9643805cde86542ecf46607089641a"
+          test "$(git rev-parse HEAD:docs/receipts.json)" = "db54cf6559e25d359ba8bc65b3f2d23a1d119c9b"
+          python3 - <<'PY'
+          from fractions import Fraction as F
+          count=0
+          for a in range(1,31):
+              L=F(a,7)
+              for b in range(1,41):
+                  h=F(b,11)
+                  for c in range(1,32):
+                      e=F(c,13)
+                      d=min(h/2,e/(4*L))
+                      assert 0<d<=h and 2*L*d<e
+                      count+=1
+          assert count==37200
+          print(f'{count} rational endpoint-witness inequality controls passed; not a calculus proof')
+          PY
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/a39a93da45933cf1244b1cda1a300b5804366a15/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          test "$(git hash-object "$RUNNER_TEMP/elan-init.sh")" = "136b7e9e064c36db46942880ccfbb2fb41fde5c9"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Native dependency closure, strict build and leaf
+        run: |
+          set -euo pipefail
+          lake update
+          python3 - <<'PY'
+          import json
+          expected={"mathlib":"fc4f59e577feb1a4956671bc04ac18aaaf8cd842","plausible":"054b228ce0ac61d767c6e71ba73a24728f191b72","LeanSearchClient":"4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9","importGraph":"8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0","proofwidgets":"2f0f3520daeac2d9310ff25b7a877a0e5cdaa203","aesop":"66ff77cf0c4c898799e4b94d14db55f7a02d0c5a","Qq":"ff055a2fcc835935e0ae607339b455a5f5896b4b","batteries":"b4b25a3886a16daacaf6615c2eea7170a6e8f458","Cli":"50810f72af7618bee62fe9800dc26e806c188703"}
+          packages=json.load(open('lake-manifest.json'))['packages']
+          actual={p['name']:p['rev'] for p in packages}
+          assert len(packages)==len(expected) and actual==expected,(actual,expected)
+          print('Complete native dependency closure matched')
+          PY
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+          test "$(git hash-object .lake/packages/mathlib/Mathlib/Analysis/SpecialFunctions/SmoothTransition.lean)" = "e4e83840422098d39f2666790b5c982f97f40f4e"
+          test "$(git hash-object .lake/packages/mathlib/Mathlib/Analysis/Calculus/ContDiff/Deriv.lean)" = "18d3146516a5751065b64c9e58b065e347a19f03"
+          test "$(git hash-object .lake/packages/mathlib/Mathlib/Analysis/Calculus/Deriv/MeanValue.lean)" = "b6d4e325c07c622589dda35dea943edd4b5e8f19"
+          test "$(git hash-object .lake/packages/mathlib/Mathlib/Analysis/Calculus/IteratedDeriv/Lemmas.lean)" = "d9348833bece1297dd8ffe57e6b976fcc268af38"
+          test "$(git hash-object .lake/packages/mathlib/Mathlib/MeasureTheory/Integral/IntervalIntegral/FundThmCalculus.lean)" = "6de37c8fa60a43cae0b90206acea92a1538e59e1"
+          test "$(git hash-object .lake/packages/mathlib/lake-manifest.json)" = "cfae335763cd8a978c9ea420c6c3998abf70acab"
+          lake exe cache get
+          lake build +WaveLib.Forecasting.SmoothHorizon
+          lake env lean -DautoImplicit=false -DwarningAsError=true WaveLib/Forecasting/SmoothHorizon.lean
+          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/Forecasting/SmoothHorizon.lean; then exit 1; fi
+      - name: Named standard-only axiom audit
+        run: |
+          set -euo pipefail
+          cat > /tmp/SmoothHorizonAudit.lean <<'LEAN'
+          import WaveLib.Forecasting.SmoothHorizon
+          #print axioms WaveLib.SmoothHorizon.PastZero
+          #print axioms WaveLib.SmoothHorizon.Admissible
+          #print axioms WaveLib.SmoothHorizon.pastZero_jet
+          #print axioms WaveLib.SmoothHorizon.admissible_secant_bound
+          #print axioms WaveLib.SmoothHorizon.admissible_future_bound
+          #print axioms WaveLib.SmoothHorizon.rate
+          #print axioms WaveLib.SmoothHorizon.rate_smooth
+          #print axioms WaveLib.SmoothHorizon.rate_bounds
+          #print axioms WaveLib.SmoothHorizon.rise
+          #print axioms WaveLib.SmoothHorizon.rise_hasDerivAt
+          #print axioms WaveLib.SmoothHorizon.rise_smooth
+          #print axioms WaveLib.SmoothHorizon.rise_pastZero
+          #print axioms WaveLib.SmoothHorizon.rise_admissible
+          #print axioms WaveLib.SmoothHorizon.admissible_neg
+          #print axioms WaveLib.SmoothHorizon.rise_endpoint
+          #print axioms WaveLib.SmoothHorizon.admissible_pair_near
+          #print axioms WaveLib.SmoothHorizon.minimax_isLeast
+          #print axioms WaveLib.SmoothHorizon.smooth_no_finite_predictor
+          #print axioms WaveLib.SmoothHorizon.two_second_sensor
+          #print axioms Real.smoothTransition.contDiff
+          #print axioms Real.smoothTransition.one_of_one_le
+          #print axioms contDiff_infty_iff_deriv
+          #print axioms exists_deriv_eq_slope
+          #print axioms intervalIntegral.integral_hasDerivAt_right
+          #print axioms ContDiff.iterate_deriv
+          LEAN
+          lake env lean -DautoImplicit=false -DwarningAsError=true /tmp/SmoothHorizonAudit.lean | tee /tmp/SmoothHorizonAudit.log
+          python3 - <<'PY'
+          import re
+          txt=open('/tmp/SmoothHorizonAudit.log').read()
+          names=["WaveLib.SmoothHorizon.PastZero","WaveLib.SmoothHorizon.Admissible","WaveLib.SmoothHorizon.pastZero_jet","WaveLib.SmoothHorizon.admissible_secant_bound","WaveLib.SmoothHorizon.admissible_future_bound","WaveLib.SmoothHorizon.rate","WaveLib.SmoothHorizon.rate_smooth","WaveLib.SmoothHorizon.rate_bounds","WaveLib.SmoothHorizon.rise","WaveLib.SmoothHorizon.rise_hasDerivAt","WaveLib.SmoothHorizon.rise_smooth","WaveLib.SmoothHorizon.rise_pastZero","WaveLib.SmoothHorizon.rise_admissible","WaveLib.SmoothHorizon.admissible_neg","WaveLib.SmoothHorizon.rise_endpoint","WaveLib.SmoothHorizon.admissible_pair_near","WaveLib.SmoothHorizon.minimax_isLeast","WaveLib.SmoothHorizon.smooth_no_finite_predictor","WaveLib.SmoothHorizon.two_second_sensor","Real.smoothTransition.contDiff","Real.smoothTransition.one_of_one_le","contDiff_infty_iff_deriv","exists_deriv_eq_slope","intervalIntegral.integral_hasDerivAt_right","ContDiff.iterate_deriv"]
+          rows=re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",txt)
+          assert len(rows)==len(names) and {n for n,_ in rows}==set(names),rows
+          for n,aa in rows:
+              assert set(filter(None,map(str.strip,aa.split(',')))) <= {'propext','Classical.choice','Quot.sound'},(n,aa)
+          print(len(names),'exact named standard-only audits passed')
+          PY
+      - name: Independent fresh kernel replay
+        run: |
+          set -euo pipefail
+          lake env leanchecker --verbose --fresh WaveLib.Forecasting.SmoothHorizon > /tmp/fresh.log 2>&1 || { tail -40 /tmp/fresh.log; exit 1; }
+          tail -3 /tmp/fresh.log
