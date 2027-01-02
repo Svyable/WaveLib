@@ -6,7 +6,7 @@ public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.Convex.Combination
 public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Topology.Algebra.Order.Compact
+public import Mathlib.Topology.Order.Compact
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.Linarith
