@@ -88,7 +88,7 @@ noncomputable def information (w : Θ → ℝ) (p : Θ → Ω → ℝ) : ℝ :=
 noncomputable def excess (p q : Ω → ℝ) : ℝ := ∑ ω, p ω * (log (p ω) - log (q ω))
 
 theorem isLaw_single [DecidableEq Θ] (θ : Θ) : IsLaw (Pi.single θ (1 : ℝ)) :=
-  ⟨fun i ↦ by by_cases h : i = θ <;> simp [Pi.single_apply, h], by simp⟩
+  ⟨fun i ↦ by by_cases h : i = θ <;> simp [h], by simp⟩
 
 theorem isLaw_mix {v w : Θ → ℝ} (hw : IsLaw w) (hv : IsLaw v) {t : ℝ} (ht : 0 ≤ t) (ht1 : t ≤ 1) :
     IsLaw ((1 - t) • w + t • v) := by

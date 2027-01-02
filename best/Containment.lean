@@ -480,7 +480,7 @@ theorem continuousOn_gompertz (hM : 0 < M) :
     ContinuousOn (fun x ↦ ρ * log (M / x)) (Ioc 0 K) :=
   continuousOn_const.mul (ContinuousOn.log
     (continuousOn_const.div continuousOn_id fun x (hx : x ∈ Ioc 0 K) ↦ hx.1.ne')
-    fun x hx ↦ (div_pos hM hx.1).ne')
+    fun _ hx ↦ (div_pos hM hx.1).ne')
 
 /-- Gompertz growth, held at the limit: the longest time is `x / ρ` with
 `x = log (K / R₀) / log (M / K)`. -/
