@@ -54,7 +54,7 @@ the convex mean loss again (`integral_lossMean_le_of_crossing`).
 
 * [O. Vasicek, *Loan portfolio value*][Vasicek2002]
 * [J. Ansari and E. Lütkebohmert, *Robust Bernoulli mixture models for credit portfolio
-  risk*][AnsariLutkebohmert2025]: convex order of mixtures with the same default probabilities.
+  risk*][AnsariLutkebohmert2026]: convex order of mixtures with the same default probabilities.
 * [S. G. Hanson, M. H. Pesaran and T. Schuermann, *Firm heterogeneity and credit risk
   diversification*][HansonPesaranSchuermann2008]: in large portfolios, ignoring differences between
   default thresholds overstates risk.
@@ -97,10 +97,12 @@ lemma oneFactorLoss_le_sum (he : ∀ i, 0 ≤ e i) (ω : Ω) :
 private noncomputable def defaultInd (ρ π : ι → ℝ) (i : ι) (z t : ℝ) : ℝ :=
   if √(ρ i) * z + √(1 - ρ i) * t ≤ PhiInv (π i) then 1 else 0
 
+omit [Fintype ι] in
 private lemma defaultInd_mem (i : ι) (z t : ℝ) : defaultInd ρ π i z t ∈ Icc 0 1 := by
   unfold defaultInd
   split_ifs <;> simp
 
+omit [Fintype ι] in
 private lemma measurable_defaultInd {E : Type*} [MeasurableSpace E] (i : ι) {f g : E → ℝ}
     (hf : Measurable f) (hg : Measurable g) :
     Measurable fun x ↦ defaultInd ρ π i (f x) (g x) :=
@@ -114,6 +116,7 @@ private lemma comp_oneFactorLoss [DecidableEq ι] (ω : Ω) :
   rw [lossMean_of_zero_or_one (fun i ↦ by unfold defaultInd; split_ifs <;> simp), zero_add]
   simp only [defaultInd, ite_mul, one_mul, zero_mul, oneFactorLoss]
 
+omit [Fintype ι] in
 /-- Given the factor, loan `i` defaults with probability `oneFactorPD (π i) (ρ i)`. -/
 private lemma integral_defaultInd (hρ1 : ∀ i, ρ i < 1) (i : ι) (z : ℝ) :
     ∫ t, defaultInd ρ π i z t ∂gaussianReal 0 1 = oneFactorPD (π i) (ρ i) z := by
@@ -179,8 +182,8 @@ lemma integrable_comp_oneFactorLoss [IsFiniteMeasure P] (he : ∀ i, 0 ≤ e i)
   have hm := aemeasurable_oneFactorLoss (e := e) (ρ := ρ) (π := π) hF hε
   refine (integrable_map_measure hφ.aestronglyMeasurable hm).1
     (integrable_of_ae_mem_Icc hφ (a := 0) (b := ∑ i, e i) ?_)
-  rw [ae_map_iff hm measurableSet_Icc]
-  exact ae_of_all _ fun ω ↦ ⟨oneFactorLoss_nonneg he ω, oneFactorLoss_le_sum he ω⟩
+  exact (ae_map_iff (p := fun x ↦ x ∈ Icc 0 (∑ i, e i)) hm measurableSet_Icc).2
+    (ae_of_all _ fun ω ↦ ⟨oneFactorLoss_nonneg he ω, oneFactorLoss_le_sum he ω⟩)
 
 /-! ### Grade averages -/
 
@@ -196,11 +199,14 @@ theorem gradeMean_oneFactorPD_crossing [DecidableEq κ] (hρb : ∀ i j, b i = b
   have hpd (p y : ℝ) : oneFactorPD p (ρ i) y =
       Phi (PhiInv p / √(1 - ρ i) - √(ρ i) * y / √(1 - ρ i)) := by
     rw [oneFactorPD, sub_div]
-  have hsum (y : ℝ) : ∑ j with b j = b i, oneFactorPD (π j) (ρ j) y =
-      ∑ j with b j = b i, Phi (PhiInv (π j) / √(1 - ρ i) - √(ρ i) * y / √(1 - ρ i)) := by
+  have hmean (y : ℝ) : gradeMean b (fun j ↦ oneFactorPD (π j) (ρ j) y) i =
+      (∑ j with b j = b i, Phi (PhiInv (π j) / √(1 - ρ i) - √(ρ i) * y / √(1 - ρ i))) /
+        ({j | b j = b i} : Finset ι).card := by
+    rw [gradeMean]
+    congr 1
     refine Finset.sum_congr rfl fun j hj ↦ ?_
     rw [hρb j i (by simpa using hj), hpd]
-  rw [gradeMean, hsum, hpd, le_div_iff₀' (card_grade_pos b i)] at h ⊢
+  rw [hpd, hmean, le_div_iff₀' (card_grade_pos b i)] at h ⊢
   refine sum_Phi_sub_crossing _ _ ?_ h
   gcongr
 

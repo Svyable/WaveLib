@@ -45,9 +45,11 @@ larger at low `z` has the larger convex mean loss (`integral_lossMean_le_of_cros
 ## References
 
 * [W. Hoeffding, *On the distribution of the number of successes in independent
-  trials*][Hoeffding1956], Theorem 3: the case of a single class of equal sizes.
+  trials*][Hoeffding1956], Theorem 3: the case of a single class of equal sizes. Charles Arnal
+  formalized that case first, with its uniqueness, as `equal_bias_convex_count_maximum` in
+  atlas-lean (December 2026); nothing here is taken from that proof.
 * [J. Ansari and E. Lütkebohmert, *Robust Bernoulli mixture models for credit portfolio
-  risk*][AnsariLutkebohmert2025], Theorem 2.1: the comparison of mixtures, for each obligor by the
+  risk*][AnsariLutkebohmert2026], Theorem 2.1: the comparison of mixtures, for each obligor by the
   integrated conditional default probability. Chances that cross once are a special case.
 
 ## Tags

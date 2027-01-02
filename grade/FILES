@@ -1,3 +1,4 @@
 MathFinLib.Probability.Laws.AveragedLoss
 MathFinLib.Probability.Gaussian.AverageCrossing
 MathFinLib.Risk.Credit.GradeAverage
+MathFinLib.Risk.Credit.TwoLoansOneGrade
