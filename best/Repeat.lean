@@ -4,8 +4,10 @@ module
 public import Mathlib.Algebra.BigOperators.Pi
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Group.Unbundled.Abs
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Finset.Max
 public import Mathlib.Order.Bounds.Basic
+public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Tactic.Linarith
 
 /-!
@@ -197,11 +199,13 @@ theorem exists_reads_ge {S : Set (ι → ℕ)} {k b : ι → ℕ} (hε : 0 ≤ �
   have hnear : ∀ i n, wrongs ε (s i) 0 n = n - b i := fun i n => by
     have : ({t ∈ range n | ε < |s i t - 0|} : Finset ℕ) = Ico (b i) n := by
       ext t
-      by_cases ht : t < b i <;> simp [hs, ht, abs_of_pos hv0, hv, hε.not_gt, not_lt.mp, and_comm]
-      exact fun _ => not_lt.mp ht
+      rcases lt_or_ge t (b i) with ht | ht
+      · simp [hs, ht, ht.not_ge, hε.not_gt]
+      · simp [hs, ht, ht.not_gt, abs_of_pos hv0, hv]
     rw [wrongs, this, Nat.card_Ico]
   obtain ⟨n, g, h⟩ := exists_path ε p s
   have hlow : (fun i => wrongs ε (s i) v (n i)) ≤ b := fun i => by
+    change wrongs ε (s i) v (n i) ≤ b i
     rw [hfar]
     exact min_le_right _ _
   have hn : ∀ i, k i + 1 + b i ≤ n i := fun i => by
@@ -243,15 +247,16 @@ theorem two_mul_add_one_le_of_fixed {S : Set (ι → ℕ)} {k : ι → ℕ} (hε
         exact Nat.le_zero.mp this
     rw [this]
     exact hS i _ (by simpa using hb i)
-  obtain ⟨x, n, g, h, hn⟩ := exists_reads_ge (k := Pi.single i (k i)) (b := Pi.single i (k i)) hε
-    le_rfl (fun j e he => ?_) (fun a b hab hb => hab.trans hb) hT
-  · have := hn i
-    rw [hr _ _ _ _ h, Pi.single_eq_same] at this
-    omega
-  · intro l
+  have hT' : ∀ j, ∀ e ≤ (Pi.single i (k i) : ι → ℕ) j,
+      Function.update (Pi.single i (k i)) j e ∈ {b : ι → ℕ | b ≤ Pi.single i (k i)} := by
+    intro j e he l
     rcases eq_or_ne l j with rfl | hl
     · rwa [Function.update_self]
     · rw [Function.update_of_ne hl]
+  obtain ⟨x, n, g, h, hn⟩ := exists_reads_ge hε le_rfl hT' (fun a b hab hb => hab.trans hb) hT
+  have := hn i
+  rw [hr _ _ _ _ h, Pi.single_eq_same] at this
+  omega
 
 /-! ## Two plans that reach these numbers -/
 
@@ -511,10 +516,10 @@ theorem exists_long_run [Fintype ι] {v : ℝ} (hε : 0 ≤ ε) (hv : ε < v) (h
           · refine h1 l _ _ g (.good (by simpa [Pi.single_eq_of_ne hl.symm]) h) ?_
             simpa [Pi.single_eq_of_ne hl] using hb
       have hsum : ∑ j, (k + 1 - c j) ≤ ∑ j, (k + 1 - (c + Pi.single i 1 : ι → ℕ) j) + 1 := by
-        rw [← hone i, ← sum_add_distrib]
-        refine sum_le_sum fun j _ => ?_
-        rw [Pi.add_apply]
-        omega
+        have : ∑ j, (k + 1 - c j) ≤
+            ∑ j, ((k + 1 - (c + Pi.single i 1 : ι → ℕ) j) + (Pi.single i 1 : ι → ℕ) j) :=
+          sum_le_sum fun j _ => by rw [Pi.add_apply]; omega
+        rwa [sum_add_distrib, hone] at this
       have hlen : ∑ j, (n + Pi.single i 1 : ι → ℕ) j = ∑ j, n j + 1 := by
         simp only [Pi.add_apply, sum_add_distrib, hone]
       rcases eq_or_ne l i with rfl | hl
@@ -563,6 +568,7 @@ theorem exists_long_run [Fintype ι] {v : ℝ} (hε : 0 ≤ ε) (hv : ε < v) (h
       have := single_le_sum (f := n) (fun _ _ => Nat.zero_le _) (mem_univ i)
       omega
 
+omit [DecidableEq ι] in
 theorem total_subset [Fintype ι] (k : ℕ) :
     {b : ι → ℕ | ∑ i, b i ≤ k} ⊆ {b | b ≤ fun _ => k} := fun b hb i =>
   (single_le_sum (f := b) (fun _ _ => Nat.zero_le _) (mem_univ i)).trans hb
