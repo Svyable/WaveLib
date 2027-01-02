@@ -26,9 +26,7 @@ jobs:
           cd wl
           lake update; lake exe cache get
           code=0
-          echo "== Repeat"
-          lake env lean -DautoImplicit=false -DwarningAsError=true WaveLib/Recovery/Repeat.lean || code=1
-          lake build +WaveLib.Recovery.Repeat | tail -1 || true
-          echo "== DoubleReading"
-          lake env lean -DautoImplicit=false -DwarningAsError=true WaveLib/Recovery/DoubleReading.lean || code=1
+          lake build WaveLib.Recovery.BadReadings | tail -1
+          echo "== SensorSpacing"
+          lake env lean -DautoImplicit=false -DwarningAsError=true WaveLib/Recovery/SensorSpacing.lean || code=1
           exit $code
