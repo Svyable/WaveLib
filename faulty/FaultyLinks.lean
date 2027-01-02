@@ -64,12 +64,12 @@ def ReadsOutside (G : SimpleGraph V) (η : Sym2 V → ℝ) (F : Set (Sym2 V)) (x
 /-- `D` is right within `C` whenever at most `k` readings are bad. It is not told which. -/
 def RecoversBlind (G : SimpleGraph V) (η : Sym2 V → ℝ) (k : ℕ) (u v : V)
     (D : (V → V → ℝ) → ℝ) (C : ℝ) : Prop :=
-  ∀ F x y, F.encard ≤ k → ReadsOutside G η F x y → |D y - (x u - x v)| ≤ C
+  ∀ (F : Set (Sym2 V)) x y, F.encard ≤ k → ReadsOutside G η F x y → |D y - (x u - x v)| ≤ C
 
 /-- `D` is right within `C` whenever at most `k` readings are bad and it is told which. -/
 def RecoversInformed (G : SimpleGraph V) (η : Sym2 V → ℝ) (k : ℕ) (u v : V)
     (D : Set (Sym2 V) → (V → V → ℝ) → ℝ) (C : ℝ) : Prop :=
-  ∀ F x y, F.encard ≤ k → ReadsOutside G η F x y → |D F y - (x u - x v)| ≤ C
+  ∀ (F : Set (Sym2 V)) x y, F.encard ≤ k → ReadsOutside G η F x y → |D F y - (x u - x v)| ≤ C
 
 /-! ### Two states with the same readings -/
 
@@ -257,7 +257,7 @@ theorem exists_short_walk [Fintype V] (huv : u ≠ v) (hk : 2 * k + 2 ≤ Fintyp
     by_cases hu : w = u
     · simpa [g, hu] using hmem
     · by_cases hw' : s(u, w) ∈ F
-      · simpa [g, hu, hw'] using hw'
+      · simp [g, hu, hw']
       · simpa [g, hu, hw'] using hmem' w hu hw hw'
   have hg' : Set.InjOn g {v}ᶜ := fun w hw w' hw' h => by
     have hv : w ≠ v := hw

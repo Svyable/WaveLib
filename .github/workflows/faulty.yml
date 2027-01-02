@@ -26,4 +26,10 @@ jobs:
           lake update; lake exe cache get
           lake build +WaveLib.Sampling.UnwrapNetwork
           echo "== FaultyLinks"
-          lake env lean -DautoImplicit=false -DwarningAsError=true WaveLib/Sampling/FaultyLinks.lean
+          lake env lean -DautoImplicit=false -DwarningAsError=true -o .lake/build/lib/lean/WaveLib/Sampling/FaultyLinks.olean WaveLib/Sampling/FaultyLinks.lean
+          echo "== SurveyedLift"
+          mkdir -p .lake/build/lib/lean/AgriLib AgriLib
+          cp ../ci/faulty/WaterIrrigation.lean.txt AgriLib/WaterIrrigation.lean
+          cp ../ci/faulty/SurveyedLift.lean.txt SurveyedLift.lean
+          lake env lean -DautoImplicit=false -o .lake/build/lib/lean/AgriLib/WaterIrrigation.olean AgriLib/WaterIrrigation.lean
+          lake env lean -DautoImplicit=false -DwarningAsError=true SurveyedLift.lean
