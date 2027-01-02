@@ -27,8 +27,8 @@ weighing is off by at most `ε`. And only the yields are seen, not the soil.
 * `no_bound_side_by_side`: two strips `A B` on a slope say nothing about the gain.
 
 Layouts that cancel a trend go back to D. R. Cox, *Some systematic experimental designs*, Biometrika
-38 (1951). On strips in farmers' fields see Z. Cao, A. Grose, J. Brown, S. Rakshit, arXiv 2206.09528.
-The theorems on measuring and deciding are `WaveLib.Recovery`.
+38 (1951). On strips in farmers' fields see Z. Cao, A. Grose, J. Brown, S. Rakshit, arXiv
+2206.09528. The theorems on measuring and deciding are `WaveLib.Recovery`.
 -/
 
 @[expose] public section
@@ -118,8 +118,8 @@ theorem exists_roots {q : ℝ[X]} (hq : ∀ i, 0 < side A i * q.eval (pos i)) {m
 
 /-- So no polynomial of degree at most `d` takes the sign of every strip when `d + 2` strips
 switch. -/
-theorem not_separated {i : ι} (h : Switches pos A (d + 2) i) {q : ℝ[X]} (hd : q.degree < (d + 1 : ℕ))
-    (hq : ∀ i, 0 < side A i * q.eval (pos i)) : False := by
+theorem not_separated {i : ι} (h : Switches pos A (d + 2) i) {q : ℝ[X]}
+    (hd : q.degree < (d + 1 : ℕ)) (hq : ∀ i, 0 < side A i * q.eval (pos i)) : False := by
   obtain ⟨R, hR, hr⟩ := exists_roots hq h
   have hcard : R.card = d + 1 := Nat.succ_injective hR
   have h0 : q = 0 := eq_zero_of_degree_lt_of_eval_finset_eq_zero R (by rwa [hcard])

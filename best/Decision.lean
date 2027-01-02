@@ -54,8 +54,8 @@ theorem regret_of_nonpos {g : ℝ} (hg : g ≤ 0) (p : ℝ) : regret g p = p * -
   rw [regret, max_eq_right hg]
   ring
 
-/-- The rule `p` keeps the regret within `C` in every state `x` of `K`, for all readings `y` that
-`x` can give. -/
+/-- The rule `p` keeps the regret within `C` in every state `x`, for all readings `y` that `x` can
+give. -/
 def DecidesWithin (R : X → Y → Prop) (g : X → ℝ) (C : ℝ) (p : Y → ℝ) : Prop :=
   ∀ x y, R x y → regret (g x) (p y) ≤ C
 
@@ -314,7 +314,8 @@ theorem exists_share_iff_clipped (hK : Convex ℝ K) (hB : Convex ℝ B) {x₀ :
 end Linear
 
 /-- Symmetry matters: of two states with gains `3` and `-1` that no reading tells apart, the best
-measurement is off by `2`, yet a split loses at most `3 / 4` and a rule for the whole at most `1`. -/
+measurement is off by `2`, yet a split loses at most `3 / 4`, and a rule for the whole at most
+`1`. -/
 theorem symmetry_needed :
     (∃ p : Unit → ℝ, (∀ y, p y ∈ Set.Icc 0 1) ∧
         DecidesWithin (fun _ _ => True) (fun b : Bool => if b then (3 : ℝ) else -1) (3 / 4) p) ∧
