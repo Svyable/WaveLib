@@ -28,6 +28,7 @@ public import WaveLib.Sampling.Slew
 public import WaveLib.Sampling.Unwrap
 public import WaveLib.Sampling.SlipRate
 public import WaveLib.Sampling.UnwrapNetwork
+public import WaveLib.Sampling.NetworkError
 public import WaveLib.Sampling.ToneFrequency
 public import WaveLib.FIR.Slew
 public import WaveLib.WindowDP
