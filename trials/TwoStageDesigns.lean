@@ -165,6 +165,17 @@ private theorem drift_above (hn₁ : #{i | b i = false} = 13) (hn₂ : #{i | b i
   have h3 : (67 : ℝ) * (10 ^ 13 * 300 ^ 30) < E * 1000 := by exact_mod_cast h2
   exact div_lt_of_weight (by positivity) (by positivity) (by norm_num) h1 h3
 
+private theorem exists_drift (hn₁ : #{i | b i = false} = 13) (hn₂ : #{i | b i = true} = 30) :
+    ∃ p : ι → ℝ, (∀ i, p i ∈ Set.Icc 0 1) ∧ ∑ i, p i = 43 * (1 / 5) ∧
+      67 / 1000 < meanScore p (stageScore b (callsActive 3 12)) := by
+  refine ⟨fun i ↦ if b i then 47 / 300 else 3 / 10, fun i ↦ ?_, ?_, drift_above hn₁ hn₂⟩
+  · dsimp only
+    split_ifs <;> constructor <;> norm_num
+  · have h : (univ.filter fun i ↦ ¬b i = true) = univ.filter fun i ↦ b i = false := by
+      ext i; simp
+    rw [sum_ite, sum_const, sum_const, h, hn₁, hn₂]
+    norm_num
+
 /-- For independent patients the design `3/13 12/43` calls a drug active with probability below
 5%, however the response chances differ between patients, as long as their average within each
 stage is at most `1/5`. -/
@@ -198,17 +209,7 @@ end Designs
 with average chance exactly `1/5` can lead to a false call with probability above 6.7%. -/
 theorem exists_drift_above : ∃ p : Fin 43 → ℝ, (∀ i, p i ∈ Set.Icc 0 1) ∧ ∑ i, p i = 43 * (1 / 5) ∧
     67 / 1000 < meanScore p (stageScore (fun i ↦ decide (13 ≤ i.val)) (callsActive 3 12)) := by
-  let b : Fin 43 → Bool := fun i ↦ decide (13 ≤ i.val)
-  have hn₁ : #{i | b i = false} = 13 := by decide +kernel
-  have hn₂ : #{i | b i = true} = 30 := by decide +kernel
-  refine ⟨fun i ↦ if b i then 47 / 300 else 3 / 10, fun i ↦ ?_, ?_, ?_⟩
-  · dsimp only
-    split_ifs <;> constructor <;> norm_num
-  · have h : (univ.filter fun i ↦ ¬b i = true) = univ.filter fun i ↦ b i = false := by
-      ext i; simp
-    rw [sum_ite, sum_const, sum_const, h, hn₁, hn₂]
-    norm_num
-  · exact drift_above hn₁ hn₂
+  exact exists_drift (b := fun i ↦ decide (13 ≤ i.val)) (by decide +kernel) (by decide +kernel)
 
 /-! ### Random order restores it -/
 
