@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: 0BSD
+name: Spacing sensors
+on:
+  pull_request:
+    paths: &paths ['WaveLib/Recovery/SensorSpacing.lean', 'integration/check_sensor_spacing.py', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/sensor-spacing.yml']
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sensor-spacing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [controls, fresh-replay]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Exact control, toolchain, Mathlib cache and build
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          python3 -I integration/check_sensor_spacing.py
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          lake exe cache get
+          lake build +WaveLib.Recovery.SensorSpacing
+          lake env lean -DautoImplicit=false -DwarningAsError=true WaveLib/Recovery/SensorSpacing.lean
+      - name: Break statements and drop hypotheses
+        if: matrix.check == 'controls'
+        run: |
+          set -euo pipefail
+          # Each edit makes a false statement or removes a used hypothesis; the proof has to break.
+          file=WaveLib/Recovery/SensorSpacing.lean
+          try() {
+            sed "$1" "$file" > /tmp/Edited.lean
+            if cmp -s "$file" /tmp/Edited.lean; then echo "edit matched nothing: $1"; exit 1; fi
+            code=0; lake env lean -DautoImplicit=false /tmp/Edited.lean > /tmp/edited.log 2>&1 || code=$?
+            if [ "$code" != 1 ]; then echo "exit $code: $1"; exit 1; fi
+            echo "== $1"; grep -m2 error /tmp/edited.log
+          }
+          try '/^theorem exists_mapsWithin_iff/s/ (hε : ∀ i, 0 ≤ ε i)//'
+          try '/^theorem exists_mapsWithin_iff/,/:= by/s/2 \* k + 1 ≤/2 * k ≤/'
+          try '/^theorem exists_mapsWithin_iff/,/:= by/s/2 \* k + 1 ≤/2 * k + 2 ≤/'
+          try '/^theorem isLeast_cover_line/s/ (hT : 0 < T)//'
+          try '/^theorem isLeast_cover_line/,/:= by/s/⌈T \/ (2 \* r)⌉₊/⌊T \/ (2 * r)⌋₊/'
+          try '/^theorem isLeast_cover_ring/s/ (hrT : 2 \* r ≤ T)//'
+          try '/^theorem isLeast_cover_ring/,/:= by/s/⌈m \* T \/ (2 \* r)⌉₊/(m * ⌈T \/ (2 * r)⌉₊)/'
+          try '/^theorem isLeast_sensors_line/s/ (hC : e < C)/ (hC : e ≤ C)/'
+          try '/^theorem isLeast_sensors_line/,/:= by/s/(2 \* k + 1)/(2 * k)/'
+          try '/^theorem isLeast_sensors_ring/,/:= by/s/(hCT : 2 \* (C - e) ≤ L \* T) //'
+          try '/^theorem isLeast_sensors_ring/,/:= by/s/(2 \* k + 1)/(k + 1)/'
+          try '/^theorem no_sensors_line/s/ (hL : 0 < L)//'
+          try '/^theorem no_sensors_line/,/:= by/s/k e D/k (e + 1) D/'
+      - name: Audit the axioms of every declaration
+        if: matrix.check == 'controls'
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re, subprocess
+          src = open("WaveLib/Recovery/SensorSpacing.lean").read()
+          assert not re.search(r"\b(sorry|admit|native_decide|axiom)\b", src)
+          names = ["WaveLib.Recovery." + x for x in re.findall(r"^(?:theorem|def) ([\w.]+)", src, re.M)]
+          assert len(names) == len(set(names)) == 11, (len(names), names)
+          with open("/tmp/Audit.lean", "w") as f:
+              print("import WaveLib.Recovery.SensorSpacing", file=f)
+              for name in names:
+                  print("#print axioms", name, file=f)
+          log = subprocess.check_output(["lake","env","lean","-DwarningAsError=true","/tmp/Audit.lean"], text=True)
+          print(log)
+          rows = re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)", log)
+          assert {n for n, a in rows} == set(names)
+          for n, a in rows:
+              assert set(filter(None, map(str.strip, a.split(",")))) <= {"propext", "Classical.choice", "Quot.sound"}, (n, a)
+          PY
+      - name: Replay the module and all its imports from scratch
+        if: matrix.check == 'fresh-replay'
+        run: |
+          set -euo pipefail
+          lake env leanchecker --verbose --fresh WaveLib.Recovery.SensorSpacing > /tmp/fresh.log 2>&1 || { tail -40 /tmp/fresh.log; exit 1; }
+          tail -3 /tmp/fresh.log
