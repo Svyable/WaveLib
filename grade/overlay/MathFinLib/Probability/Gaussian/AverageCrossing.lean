@@ -72,9 +72,8 @@ are multiplied by the number of points. -/
 theorem sum_Phi_sub_crossing {ι : Type*} (s : Finset ι) (v : ι → ℝ) {a t t' : ℝ} (htt : t ≤ t')
     (h : #s * Phi (a - t) ≤ ∑ j ∈ s, Phi (v j - t)) :
     #s * Phi (a - t') ≤ ∑ j ∈ s, Phi (v j - t') := by
-  have hP (c r : ℝ) : HasDerivAt (fun r ↦ Phi (c - r)) (-gaussianPDFReal 0 1 (c - r)) r := by
-    have := (hasDerivAt_Phi (c - r)).comp r ((hasDerivAt_id r).const_sub c)
-    simpa using this
+  have hP (c r : ℝ) : HasDerivAt (fun r ↦ Phi (c - r)) (-gaussianPDFReal 0 1 (c - r)) r :=
+    (hasDerivAt_Phi (c - r)).comp_const_sub c r
   have hE (r : ℝ) : HasDerivAt (fun r ↦ Real.exp (r ^ 2 / 2 - a * r))
       (Real.exp (r ^ 2 / 2 - a * r) * (r - a)) r := by
     refine HasDerivAt.exp ?_

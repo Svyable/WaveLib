@@ -206,10 +206,10 @@ mean loss, whatever the chances, exactly when the second difference of `φ` is n
 theorem lossMean_pair_le_average_iff (φ : ℝ → ℝ) (x s : ℝ) :
     (∀ p : Fin 2 → ℝ, (∀ i, p i ∈ Set.Icc 0 1) →
       lossMean φ (fun _ ↦ s) p univ x ≤
-        lossMean φ (fun _ ↦ s) (fun _ ↦ (p 0 + p 1) / 2) univ x) ↔
+        lossMean φ (fun _ ↦ s) (fun _ : Fin 2 ↦ (p 0 + p 1) / 2) univ x) ↔
       φ (x + s) - φ x ≤ φ (x + s + s) - φ (x + s) := by
   have hu : (univ : Finset (Fin 2)) = insert 0 (insert 1 ∅) := by decide
-  have h2 (p : Fin 2 → ℝ) := lossMean_two (φ := φ) (e := fun _ ↦ s) (p := p) (T := ∅)
+  have h2 (p : Fin 2 → ℝ) := lossMean_two (φ := φ) (e := fun _ : Fin 2 ↦ s) (p := p) (T := ∅)
     (i := 0) (j := 1) (by decide) (by decide) rfl x
   simp only [← hu, lossMean_empty] at h2
   constructor
@@ -318,7 +318,7 @@ theorem lossMean_le_gradeMean [DecidableEq ι] {φ : ℝ → ℝ} {e : ι → �
     exact hp k
   have hcard : #{k | q k ≠ gradeMean b q k} < n := by
     rw [hn]
-    refine card_lt_card (ssubset_iff_subset_ne.2 ⟨fun k hk ↦ ?_, fun hEq ↦ ?_⟩)
+    refine card_lt_card (Finset.ssubset_iff_subset_ne.2 ⟨fun k hk ↦ ?_, fun hEq ↦ ?_⟩)
     · simp only [mem_filter_univ, hmean] at hk ⊢
       by_cases h1 : k = i
       · exact absurd (by rw [h1, hqi, hd, gradeMean_eq_of_eq hi]; ring) hk
@@ -370,7 +370,7 @@ private lemma integrable_prod_ite [DecidableEq ι] [IsFiniteMeasure μ] {q : ι 
     · exact ⟨by linarith [this.2], by linarith [this.1]⟩
   refine Integrable.of_bound hm.aestronglyMeasurable 1 (ae_of_all _ fun z ↦ ?_)
   rw [Real.norm_of_nonneg (prod_nonneg fun i _ ↦ (h01 i z).1)]
-  exact prod_le_one (fun i _ ↦ (h01 i z).1) fun i _ ↦ (h01 i z).2
+  exact prod_le_one₀ (fun i _ ↦ (h01 i z).1) fun i _ ↦ (h01 i z).2
 
 /-- The mean loss is integrable in the factor. -/
 lemma integrable_lossMean [DecidableEq ι] [IsFiniteMeasure μ] {φ : ℝ → ℝ} {e : ι → ℝ}
