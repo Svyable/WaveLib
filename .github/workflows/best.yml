@@ -23,5 +23,12 @@ jobs:
           export PATH="$HOME/.elan/bin:$PATH"
           cd wl
           lake exe cache get
+          mkdir -p src/CancerLib/Resistance .lake/build/lib/lean/CancerLib/Resistance
+          cp ../ci/best/Containment.lean src/CancerLib/Resistance/
+          strict="-DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true"
+          code=0
           echo "== Containment"
-          lake env lean -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true ../ci/best/Containment.lean
+          lake env lean -R src $strict -o .lake/build/lib/lean/CancerLib/Resistance/Containment.olean src/CancerLib/Resistance/Containment.lean || code=1
+          echo "== Pest"
+          lake env lean -R ../ci/best/pest $strict ../ci/best/pest/PestContainment.lean || code=1
+          exit $code
