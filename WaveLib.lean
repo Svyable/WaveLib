@@ -34,6 +34,7 @@ public import WaveLib.Sampling.ToneFrequency
 public import WaveLib.Recovery.WeightedSum
 public import WaveLib.Recovery.BadReadings
 public import WaveLib.Recovery.Decision
+public import WaveLib.Recovery.Repeat
 public import WaveLib.FIR.Slew
 public import WaveLib.WindowDP
 public import WaveLib.MinimalWindows
