@@ -2,7 +2,7 @@
 name: Phase unwrapping limit
 on:
   pull_request:
-    paths: &paths ['WaveLib/Sampling/**', 'WaveLib/Seed/Sampling.lean', 'WaveLib/Seed/Frequency.lean', 'integration/check_phase_unwrapping.py', 'integration/check_network_unwrapping.py', 'integration/check_network_error.py', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/phase-unwrapping.yml']
+    paths: &paths ['WaveLib/Sampling/**', 'WaveLib/Seed/Sampling.lean', 'WaveLib/Seed/Frequency.lean', 'integration/check_phase_unwrapping.py', 'integration/check_network_unwrapping.py', 'integration/check_network_error.py', 'integration/check_faulty_links.py', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/phase-unwrapping.yml']
   push:
     branches: [main]
     paths: *paths
@@ -22,6 +22,7 @@ jobs:
           # imports SlipRate and UnwrapNetwork, so its replay covers them.
           - {check: fresh-replay, module: ToneFrequency}
           - {check: fresh-replay, module: NetworkError}
+          - {check: fresh-replay, module: FaultyLinks}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -34,13 +35,14 @@ jobs:
           python3 -I integration/check_phase_unwrapping.py
           python3 -I integration/check_network_unwrapping.py
           python3 -I integration/check_network_error.py
+          python3 -I integration/check_faulty_links.py
           curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           export PATH="$HOME/.elan/bin:$PATH"
           lake update
           lake exe cache get
-          lake build +WaveLib.Sampling.ToneFrequency +WaveLib.Sampling.NetworkError
-          for source in WaveLib/Sampling/{Slew,Unwrap,SlipRate,ToneFrequency,UnwrapNetwork,NetworkError}.lean; do
+          lake build +WaveLib.Sampling.ToneFrequency +WaveLib.Sampling.NetworkError +WaveLib.Sampling.FaultyLinks
+          for source in WaveLib/Sampling/{Slew,Unwrap,SlipRate,ToneFrequency,UnwrapNetwork,NetworkError,FaultyLinks}.lean; do
             lake env lean -DautoImplicit=false -DwarningAsError=true "$source"
           done
       - name: Weaken the noise limit and drop hypotheses
@@ -82,6 +84,15 @@ jobs:
           try NetworkError '/^theorem half_sub_le_networkError/,/:= by/s/P \/ 2 - 2 \* ε ≤/P \/ 2 - ε ≤/'
           try NetworkError '/^theorem three_halves_le_viaOne/,/:= by/s/: 3 \/ 2 ≤ C/: 8 \/ 5 ≤ C/'
           try NetworkError '/^theorem exists_recovers_ring/,/:= by/s/3 0 D 1 := by/3 0 D (9 \/ 10) := by/'
+          try FaultyLinks '/^theorem exists_readsOutside_neg/s/ (hη : ∀ e, 0 ≤ η e)//'
+          try FaultyLinks '/^theorem exists_recoversBlind_iff /,/:= by/s/(2 \* k : ℕ) →/(k : ℕ) →/'
+          try FaultyLinks '/^theorem exists_recoversBlind_iff_informed/,/:=$/s/G η (2 \* k) u v/G η k u v/'
+          try FaultyLinks '/^theorem exists_recoversBlind_of_routes/,/:= by/s/Fin (2 \* k + 1)/Fin (2 * k)/'
+          try FaultyLinks '/^theorem exists_recoversBlind_of_routes/,/:= by/s/^    (hp : Pairwise .*)$//'
+          try FaultyLinks '/^theorem isLeast_blindError/,/:= by/s/^    (h : .*) :$/    :/'
+          try FaultyLinks '/^theorem exists_bounded_iff_isEdgeReachable/,/:= by/s/(2 \* k + 1 : ℕ)/(2 * k : ℕ)/'
+          try FaultyLinks '/^theorem exists_recoversBlind_top_iff/,/:= by/s/2 \* k + 2 ≤/2 * k + 1 ≤/'
+          try FaultyLinks '/^theorem exists_recoversBlind_top_iff/s/ (hk : 1 ≤ k)//'
       - name: Audit the axioms of every declaration
         if: matrix.check == 'controls'
         run: |
@@ -89,13 +100,13 @@ jobs:
           python3 - <<'PY'
           import re, subprocess
           names = []
-          for file, space in (("Unwrap", "WaveLib.Sampling."), ("SlipRate", "WaveLib.Sampling."), ("UnwrapNetwork", "WaveLib.Sampling."), ("NetworkError", "WaveLib.Sampling."), ("ToneFrequency", "WaveLib.Frequency.")):
+          for file, space in (("Unwrap", "WaveLib.Sampling."), ("SlipRate", "WaveLib.Sampling."), ("UnwrapNetwork", "WaveLib.Sampling."), ("NetworkError", "WaveLib.Sampling."), ("FaultyLinks", "WaveLib.Sampling."), ("ToneFrequency", "WaveLib.Frequency.")):
               src = open(f"WaveLib/Sampling/{file}.lean").read()
               assert not re.search(r"\b(sorry|admit|native_decide|axiom)\b", src)
               names += [space + x for x in re.findall(r"^(?:theorem|def|lemma|local instance) ([\w.]+)", src, re.M)]
-          assert len(names) == len(set(names)) == 109, (len(names), names)
+          assert len(names) == len(set(names)) == 127, (len(names), names)
           with open("/tmp/Audit.lean", "w") as f:
-              print("import WaveLib.Sampling.ToneFrequency\nimport WaveLib.Sampling.NetworkError", file=f)
+              print("import WaveLib.Sampling.ToneFrequency\nimport WaveLib.Sampling.NetworkError\nimport WaveLib.Sampling.FaultyLinks", file=f)
               for name in names:
                   print("#print axioms", name, file=f)
           log = subprocess.check_output(["lake","env","lean","-DwarningAsError=true","/tmp/Audit.lean"], text=True)
