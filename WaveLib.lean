@@ -36,6 +36,7 @@ public import WaveLib.Recovery.BadReadings
 public import WaveLib.Recovery.Decision
 public import WaveLib.Recovery.Repeat
 public import WaveLib.Recovery.SensorSpacing
+public import WaveLib.Recovery.Calibration
 public import WaveLib.FIR.Slew
 public import WaveLib.WindowDP
 public import WaveLib.MinimalWindows

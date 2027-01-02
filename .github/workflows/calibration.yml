@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: 0BSD
+name: Calibrating an instrument
+on:
+  pull_request:
+    paths: &paths ['WaveLib/Recovery/Calibration.lean', 'integration/check_calibration.py', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/calibration.yml']
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  calibration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [controls, fresh-replay]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Exact control, toolchain, Mathlib cache and build
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          python3 -I integration/check_calibration.py
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
+          lake exe cache get
+          lake build +WaveLib.Recovery.Calibration
+          lake env lean -DautoImplicit=false -DwarningAsError=true WaveLib/Recovery/Calibration.lean
+      - name: Break statements and drop hypotheses
+        if: matrix.check == 'controls'
+        run: |
+          set -euo pipefail
+          # Each edit makes a false statement or removes a used hypothesis; the proof has to break.
+          file=WaveLib/Recovery/Calibration.lean
+          try() {
+            sed "$1" "$file" > /tmp/Edited.lean
+            if cmp -s "$file" /tmp/Edited.lean; then echo "edit matched nothing: $1"; exit 1; fi
+            code=0; lake env lean -DautoImplicit=false /tmp/Edited.lean > /tmp/edited.log 2>&1 || code=$?
+            if [ "$code" != 1 ]; then echo "exit $code: $1"; exit 1; fi
+            echo "== $1"; grep -m2 error /tmp/edited.log
+          }
+          try '/^def RisesWithin/,/^$/s/m \* (b - a) ≤/0 ≤/'
+          try '/^theorem two_mul_le_sub/,/:= by/s/(hmM : m ≤ M) //'
+          try '/^theorem two_mul_le_sub/,/:= by/s/- 2 \* (e + d)) :/- (e + d)) :/'
+          try '/^theorem two_mul_le_sub/,/:= by/s/    2 \* d ≤ f x/    3 * d ≤ f x/'
+          try '/^theorem exists_hidden_inputs/,/:= by/s/< 2 \* k + 1)/< 2 * k + 2)/'
+          try '/^theorem not_calibratesWithin/,/:= by/s/m \* C < e + d/m * C ≤ e + d/'
+          try '/^theorem exists_calibratesWithin_iff /,/:= by/s/2 \* k + 1 ≤/2 * k ≤/'
+          try '/^theorem exists_calibratesWithin_iff /,/:= by/s/ (hT : 2 \* C < T)//'
+          try '/^theorem exists_calibratesWithin_iff /,/:= by/s/ (hC : e + d ≤ m \* C)//'
+          try '/^theorem isLeast_standards/,/:= by/s/⌉₊ \* (2 \* k + 1)/⌉₊ * (2 * k)/'
+          try '/^theorem isLeast_standards/,/:= by/s/⌉₊/⌋₊/;/^theorem isLeast_standards/,/:= by/s/⌈/⌊/'
+          try '/^theorem isLeast_calibration_error/,/:= by/s/4 \* /2 * /'
+      - name: Audit the axioms of every declaration
+        if: matrix.check == 'controls'
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re, subprocess
+          src = open("WaveLib/Recovery/Calibration.lean").read()
+          assert not re.search(r"\b(sorry|admit|native_decide|axiom)\b", src)
+          names = ["WaveLib.Recovery." + x for x in re.findall(r"^(?:theorem|def) ([\w.]+)", src, re.M)]
+          assert len(names) == len(set(names)) == 17, (len(names), names)
+          with open("/tmp/Audit.lean", "w") as f:
+              print("import WaveLib.Recovery.Calibration", file=f)
+              for name in names:
+                  print("#print axioms", name, file=f)
+          log = subprocess.check_output(["lake","env","lean","-DwarningAsError=true","/tmp/Audit.lean"], text=True)
+          print(log)
+          rows = re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)", log)
+          assert {n for n, a in rows} == set(names)
+          for n, a in rows:
+              assert set(filter(None, map(str.strip, a.split(",")))) <= {"propext", "Classical.choice", "Quot.sound"}, (n, a)
+          PY
+      - name: Replay the module and all its imports from scratch
+        if: matrix.check == 'fresh-replay'
+        run: |
+          set -euo pipefail
+          lake env leanchecker --verbose --fresh WaveLib.Recovery.Calibration > /tmp/fresh.log 2>&1 || { tail -40 /tmp/fresh.log; exit 1; }
+          tail -3 /tmp/fresh.log
