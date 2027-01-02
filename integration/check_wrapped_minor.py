@@ -55,4 +55,25 @@ for trial in range(2000):
     B = [[rng.randint(-3, 3) for _ in range(s)] for _ in range(s)]
     Z = [[F((1 if i == j else 0) - 2 ** q * B[i][j]) for j in range(s)] for i in range(s)]
     assert det(Z) % 2 == 1 and rank(Z) == s
-print(f"minor bound held on {checked} nonzero determinants ({tight} tight); attained family and odd determinants checked")
+# odd determinant Y: Y - 2^q B keeps an odd determinant, so no rank is lost
+for trial in range(2000):
+    s = rng.randint(1, 4); q = rng.randint(1, 3)
+    Y = [[rng.randint(-3, 3) for _ in range(s)] for _ in range(s)]
+    if det([[F(x) for x in r] for r in Y]) % 2 == 0:
+        continue
+    B = [[rng.randint(-3, 3) for _ in range(s)] for _ in range(s)]
+    Z = [[F(Y[i][j] - 2 ** q * B[i][j]) for j in range(s)] for i in range(s)]
+    assert det(Z) % 2 == 1
+# a real error of 2^-(j+1) lets a singular Z stand in for the identity mod 2
+for j in range(12):
+    n, e = 2 ** j, F(1, 2 ** (j + 1))
+    Z = [[F(1), F(2 * n)], [2 * n + e, F(4 * n * n + 1)]]
+    B = [[0, -n], [-n, -2 * n * n]]
+    E = [[F(0), F(0)], [-e, F(0)]]
+    assert all(Z[i][k] + 2 * B[i][k] + E[i][k] == (1 if i == k else 0) for i in range(2) for k in range(2))
+    assert det(Z) == 0 and all(x * 2 ** (j + 1) == int(x * 2 ** (j + 1)) for r in Z for x in r)
+# one site: 1 - 2^q B is odd, so the real error is at least 1
+for q in range(1, 6):
+    for B in range(-50, 51):
+        assert abs(1 - 2 ** q * B) >= 1
+print(f"minor bound held on {checked} nonzero determinants ({tight} tight); attained family, odd determinants and the lifting falsifier checked")
