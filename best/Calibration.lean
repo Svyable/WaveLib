@@ -55,7 +55,7 @@ def CalibratesWithin (s : ι → ℝ) (m M e d : ℝ) (k : ℕ) (T C : ℝ) (D :
 
 /-- A rule exists if and only if two inputs further than `2 * C` apart never give the same
 readings. -/
-theorem exists_calibratesWithin_iff_pairs (he : 0 ≤ e) (hd : 0 ≤ d) :
+theorem exists_calibratesWithin_iff_pairs (he : 0 ≤ e) :
     (∃ D, CalibratesWithin s m M e d k T C D) ↔
       ∀ f g, RisesWithin m M f → RisesWithin m M g → ∀ A B : Finset ι, #A ≤ k → #B ≤ k →
         (∀ i, i ∉ A → i ∉ B → |f (s i) - g (s i)| ≤ 2 * e) →
@@ -213,7 +213,7 @@ theorem exists_hiding_pair {h : ℝ} (hmM : m < M) (he : 0 ≤ e) (hd : 0 ≤ d)
 /-- **No standards give an error below `(e + d) / m`.** -/
 theorem not_calibratesWithin (hm : 0 < m) (hmM : m ≤ M) (he : 0 ≤ e) (hd : 0 ≤ d) (hT0 : 0 ≤ T)
     (hC : m * C < e + d) (hT : 2 * C < T) : ¬ ∃ D, CalibratesWithin s m M e d k T C D := by
-  rw [exists_calibratesWithin_iff_pairs he hd]
+  rw [exists_calibratesWithin_iff_pairs he]
   intro H
   obtain ⟨h, hh0, hCh, hhT, hh⟩ : ∃ h, 0 ≤ h ∧ C < h ∧ 2 * h ≤ T ∧ m * h ≤ e + d := by
     refine ⟨min (T / 2) ((e + d) / m), le_min (by linarith) (by positivity),
@@ -254,7 +254,7 @@ theorem exists_calibratesWithin_iff [Fintype ι] (hm : 0 < m) (hmM : m < M) (he 
     by_contra! h0
     have := mul_neg_of_pos_of_neg hm h0
     linarith
-  rw [exists_calibratesWithin_iff_pairs he hd]
+  rw [exists_calibratesWithin_iff_pairs he]
   constructor
   · intro H c hc
     by_contra! hlt
@@ -268,13 +268,11 @@ theorem exists_calibratesWithin_iff [Fintype ι] (hm : 0 < m) (hmM : m < M) (he 
     -- a little more than `C`, and a centre with that much room on both sides
     obtain ⟨t, ht0, ht1, ht2⟩ : ∃ t, 0 < t ∧ 2 * t ≤ T - 2 * C ∧
         2 * M * t ≤ w - ((M + m) * C - 2 * (e + d)) := by
-      refine ⟨min ((T - 2 * C) / 2) ((w - ((M + m) * C - 2 * (e + d))) / (2 * M)),
-        lt_min (by linarith) (div_pos (by linarith) (by linarith)),
-        by linarith [min_le_left ((T - 2 * C) / 2)
-          ((w - ((M + m) * C - 2 * (e + d))) / (2 * M))], ?_⟩
-      have h := min_le_right ((T - 2 * C) / 2) ((w - ((M + m) * C - 2 * (e + d))) / (2 * M))
-      rw [le_div_iff₀ (by linarith)] at h
-      linarith
+      have h1 := min_le_left ((T - 2 * C) / 2) ((w - ((M + m) * C - 2 * (e + d))) / (2 * M))
+      have h2 := min_le_right ((T - 2 * C) / 2) ((w - ((M + m) * C - 2 * (e + d))) / (2 * M))
+      rw [le_div_iff₀ (by linarith)] at h2
+      exact ⟨_, lt_min (by linarith) (div_pos (by linarith) (by linarith)), by linarith,
+        by linarith⟩
     obtain ⟨b, hb1, hb2, hb3⟩ : ∃ b, C + t ≤ b ∧ b ≤ T - C - t ∧ |b - c| ≤ t := by
       obtain ⟨h1, h2⟩ := hc
       rcases le_total c (C + t) with h3 | h3
@@ -408,7 +406,7 @@ theorem isLeast_calibration_error (hm : 0 < m) (hmM : m < M) (he : 0 ≤ e) (hd 
     exact_mod_cast (Nat.le_div_iff_mul_le (Nat.succ_pos _)).mpr (by omega)
   have hiff := fun C hC0 hC hCT =>
     exists_standards_iff (T := T) (C := C) hm hmM he hd hC0 hC hCT k n
-  set N : ℝ := (n / (2 * k + 1) : ℕ) with hNdef
+  generalize ((n / (2 * k + 1) : ℕ) : ℝ) = N at hN hiff ⊢
   have hMm : 0 < M - m := sub_pos.mpr hmM
   have hT0 : 0 < T := by
     by_contra! h0
