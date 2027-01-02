@@ -343,7 +343,7 @@ theorem isLeast_cover_ring {T r : ℝ} [hT : Fact (0 < T)] (hr : 0 < r) (hrT : 2
               classical
               rw [← sum_boole]
               refine sum_congr rfl fun i _ => ?_
-              by_cases hi : dist x (s i) ≤ r <;> simp [Set.indicator_apply, hi]
+              by_cases hi : dist x (s i) ≤ r <;> simp [hi]
             rw [h]
             exact_mod_cast hs x
         _ = ∑ i : Fin n, MeasureTheory.volume (Metric.closedBall (s i) r) := by

@@ -25,7 +25,7 @@ with less than the trigger `w`, and never adds water to a spot where the root zo
 
 namespace AgriLib.FieldProbes
 
-open WaveLib.Recovery WaveLib.Sampling
+open WaveLib.Recovery WaveLib.Sampling AgriLib.SoilCrops
 open scoped NNReal
 
 variable {X ι : Type*} [PseudoMetricSpace X] {s : ι → X} {L : ℝ≥0} {k : ℕ} {e w A c T : ℝ}
@@ -48,7 +48,7 @@ theorem exists_goodRule_iff :
         (LipschitzWith L f ∧ ∃ S : Finset ι, S.card ≤ k ∧ ∀ i ∉ S, |y i - f (s i)| ≤ e) →
           |D y - f x| ≤ (c - A - w) / 2 := by
       intro x
-      refine (exists_decoder_iff _ fun f : X → ℝ => f x).mpr ?_
+      refine (exists_decoder_iff _ (fun f : X → ℝ => f x) _).mpr ?_
       rintro f g y ⟨hf, S, hS, hy⟩ ⟨hg, S', hS', hy'⟩
       by_contra! hlt
       -- move both fields so that the spot is too dry under `g` and too wet under `f`
@@ -122,8 +122,10 @@ theorem row_example :
     norm_num
   rwa [hn] at h
 
+instance circle_length_pos : Fact ((0 : ℝ) < 330) := ⟨by norm_num⟩
+
 /-- The same field around a circle of 330 m takes 25 evenly spaced probes. -/
-theorem circle_example [Fact ((0 : ℝ) < 330)] :
+theorem circle_example :
     IsLeast {n | ∃ s : Fin n → AddCircle (330 : ℝ), ∃ W,
       GoodRule s (3 / 10) 4 1 45 25 (rootWaterCapacity 600 (3 / 10) (3 / 20)) W} 25 := by
   have h := isLeast_probes_circle (T := 330) (L := 3 / 10) (e := 4) (w := 45) (A := 25)
