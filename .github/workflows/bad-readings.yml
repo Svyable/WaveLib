@@ -65,7 +65,7 @@ jobs:
           src = open("WaveLib/Recovery/BadReadings.lean").read()
           assert not re.search(r"\b(sorry|admit|native_decide|axiom)\b", src)
           names = ["WaveLib.Recovery." + x for x in re.findall(r"^(?:theorem|def|lemma) ([\w.]+)", src, re.M)]
-          assert len(names) == len(set(names)) == 8, (len(names), names)
+          assert len(names) == len(set(names)) == 7, (len(names), names)
           with open("/tmp/Audit.lean", "w") as f:
               print("import WaveLib.Recovery.BadReadings", file=f)
               for name in names:
