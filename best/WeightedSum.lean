@@ -251,7 +251,8 @@ theorem isLeast_error {K : Set E} (hK : Convex ℝ K) (hK₀ : K.Nonempty) (N : 
   · rintro C ⟨D, hD⟩
     obtain ⟨z, hz⟩ := hK₀
     obtain ⟨e, he⟩ := hB₀
-    have := csSup_le ⟨_, z, hz, z, hz, e, he, e, he, rfl, rfl⟩ (confusion_le hD)
+    have hne : (confusion K N B ℓ).Nonempty := ⟨_, z, hz, z, hz, e, he, e, he, rfl, rfl⟩
+    have := csSup_le hne (confusion_le hD)
     linarith only [this]
 
 /-- If confusable states differ without bound, no procedure has a finite error. -/
@@ -327,7 +328,8 @@ theorem recovers_weighted_iff (hε : ∀ i, 0 ≤ ε i) {K : Set E} {ℓ : E →
         have hsign : |((SignType.sign (w i) : SignType) : ℝ)| ≤ 1 := by
           rcases lt_trichotomy (w i) 0 with hw | hw | hw <;> simp [hw]
         rw [abs_mul, abs_mul, abs_of_nonneg (hε i), ← mul_assoc]
-        exact mul_le_of_le_one_left (hε i) (mul_le_one₀ hs (abs_nonneg _) hsign)
+        refine mul_le_of_le_one_left (hε i) ?_
+        exact (mul_le_of_le_one_left (abs_nonneg _) hs).trans hsign
       change |∑ i, w i * (LinearMap.pi a x + _) i + c - ℓ x| ≤ C at this
       rw [key] at this
       convert this using 3
@@ -361,15 +363,15 @@ theorem exists_independent_weights {V : Type*} [AddCommGroup V] [Module ℝ V] (
   obtain ⟨u₀, hu₀, ⟨j, hj⟩, hju⟩ := Fintype.not_linearIndependent_iff.mp hli
   -- the relation, extended by zero
   let u₁ : ι → ℝ := fun i => if h : w i ≠ 0 then u₀ ⟨i, h⟩ else 0
-  have hu₁ : ∀ i, w i = 0 → u₁ i = 0 := fun i hi => dif_neg (not_not.mpr hi)
+  have hu₁ : ∀ i, w i = 0 → u₁ i = 0 := fun i hi => dite_eq_right (not_not.mpr hi)
   have hu₁j : u₁ j ≠ 0 := by
     change (if h : w j ≠ 0 then u₀ ⟨j, h⟩ else 0) ≠ 0
-    rwa [dif_pos hj]
+    rwa [dite_eq_left hj]
   have hu₁s : ∑ i, u₁ i • v i = 0 := by
     have h1 : ∑ i : {i // w i ≠ 0}, u₀ i • v i = ∑ i : {i // w i ≠ 0}, u₁ i • v i :=
       sum_congr rfl fun i _ => by
         change u₀ i • v i = (if h : w i ≠ 0 then u₀ ⟨i, h⟩ else 0) • v i
-        rw [dif_pos i.2]
+        rw [dite_eq_left i.2]
     rw [← hu₀, h1, ← sum_subtype ({i | w i ≠ 0} : Finset ι) (fun i => by simp) fun i => u₁ i • v i]
     refine (sum_subset (subset_univ _) fun i _ hi => ?_).symm
     rw [mem_filter, not_and, not_not] at hi
@@ -480,10 +482,6 @@ theorem exists_few_readings (hε : ∀ i, 0 ≤ ε i) {K : Set E} (hK : Convex �
     rw [map_sum]
     refine sum_congr rfl fun i _ => ?_
     rw [map_smul, smul_eq_mul, mul_comm]
-    congr 2
-    funext j
-    rw [Pi.single_apply]
-    simp only [eq_comm]
   obtain ⟨w, hli, hsum, hcost⟩ := exists_independent_weights ε a hε fun i => g (Pi.single i 1)
   refine ⟨w, c, hli, (recovers_weighted_iff a hε).mpr fun x hx => ?_⟩
   have h1 : RecoversWithin K (LinearMap.pi a) (box ε) ℓ C
@@ -521,7 +519,7 @@ end Readings
 procedure that ignores one of them has no finite error, however good the others are. -/
 theorem no_bound_without_reading {n : ℕ} (j : Fin n) {ε : Fin n → ℝ} (hε : ∀ i, 0 ≤ ε i) (C : ℝ)
     {D : (Fin n → ℝ) → ℝ} (hD : ∀ y y' : Fin n → ℝ, (∀ i, i ≠ j → y i = y' i) → D y = D y') :
-    ¬ RecoversWithin Set.univ (LinearMap.pi fun i => LinearMap.proj i) (box ε)
+    ¬ RecoversWithin Set.univ (LinearMap.id : (Fin n → ℝ) →ₗ[ℝ] Fin n → ℝ) (box ε)
       (∑ i, LinearMap.proj i : (Fin n → ℝ) →ₗ[ℝ] ℝ) C D := by
   intro h
   have he : (0 : Fin n → ℝ) ∈ box ε := fun i => by
@@ -529,17 +527,15 @@ theorem no_bound_without_reading {n : ℕ} (j : Fin n) {ε : Fin n → ℝ} (hε
     exact hε i
   have h1 := h 0 (Set.mem_univ _) 0 he
   have h2 := h (Pi.single j (2 * |C| + 1)) (Set.mem_univ _) 0 he
-  rw [hD _ (LinearMap.pi (fun i => LinearMap.proj i) 0 + 0) fun i hi => by
+  rw [hD _ ((LinearMap.id : (Fin n → ℝ) →ₗ[ℝ] Fin n → ℝ) 0 + 0) fun i hi => by
     simp [Pi.single_eq_of_ne hi]] at h2
   have hs : (∑ i, LinearMap.proj i : (Fin n → ℝ) →ₗ[ℝ] ℝ) (Pi.single j (2 * |C| + 1)) =
       2 * |C| + 1 := by
     simp [LinearMap.sum_apply]
   rw [hs] at h2
   rw [map_zero] at h1
-  have := abs_le.mp h1
-  have := abs_le.mp h2
-  have := le_abs_self C
-  linarith only [‹_ ∧ _›, abs_le.mp h1, abs_le.mp h2, this]
+  have h3 := le_abs_self C
+  linarith only [(abs_le.mp h1).2, (abs_le.mp h2).1, h3]
 
 /-- Convexity is needed. Three states `(0, 0)`, `(1, 1)`, `(2, 0)` are told apart by their first
 coordinate, so the second is known exactly, but every weighted sum is off by at least `1 / 2`. -/
