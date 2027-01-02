@@ -43,10 +43,10 @@ jobs:
           lake exe cache get
           lake build WaveLib.OnePole WaveLib WaveLib.Seed.Regression WaveLib.FIR.SlewRegression
           lake env lean -DwarningAsError=true WaveLib/OnePole.lean
-          for source in WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/RailChannel.lean WaveLib/InternalRails.lean WaveLib/Chain.lean WaveLib/Windows.lean WaveLib/WindowDP.lean WaveLib/MinimalWindows.lean WaveLib/OnlineWindows.lean WaveLib/AdaptiveWindows.lean WaveLib/AnytimeWindows.lean WaveLib/Seed/*.lean WaveLib/Sampling/*.lean WaveLib/FIR/Slew.lean WaveLib/FIR/SlewRegression.lean; do
+          for source in WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/RailChannel.lean WaveLib/InternalRails.lean WaveLib/Chain.lean WaveLib/Windows.lean WaveLib/WindowDP.lean WaveLib/MinimalWindows.lean WaveLib/OnlineWindows.lean WaveLib/AdaptiveWindows.lean WaveLib/AnytimeWindows.lean WaveLib/Seed/*.lean WaveLib/Sampling/*.lean WaveLib/FIR/Slew.lean WaveLib/FIR/SlewRegression.lean WaveLib/Forecasting/SmoothHorizon.lean; do
             lake env lean -DwarningAsError=true "$source"
           done
-          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/RailChannel.lean WaveLib/InternalRails.lean WaveLib/Chain.lean WaveLib/Windows.lean WaveLib/WindowDP.lean WaveLib/MinimalWindows.lean WaveLib/OnlineWindows.lean WaveLib/AdaptiveWindows.lean WaveLib/AnytimeWindows.lean WaveLib/Seed/*.lean; then exit 1; fi
+          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom ' WaveLib/OnePole.lean WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/RailChannel.lean WaveLib/InternalRails.lean WaveLib/Chain.lean WaveLib/Windows.lean WaveLib/WindowDP.lean WaveLib/MinimalWindows.lean WaveLib/OnlineWindows.lean WaveLib/AdaptiveWindows.lean WaveLib/AnytimeWindows.lean WaveLib/Seed/*.lean WaveLib/Forecasting/SmoothHorizon.lean; then exit 1; fi
           node scripts/check-slew.mjs
       - name: Cross-check research examples and execute generated compiler tests
         run: |
@@ -212,6 +212,25 @@ jobs:
           #print axioms WaveLib.Windows.DP.Bracket.tighten
           #print axioms WaveLib.Windows.DP.Bracket.tolerance
           #print axioms WaveLib.Windows.DP.Bracket.closed
+          #print axioms WaveLib.SmoothHorizon.PastZero
+          #print axioms WaveLib.SmoothHorizon.Admissible
+          #print axioms WaveLib.SmoothHorizon.pastZero_jet
+          #print axioms WaveLib.SmoothHorizon.admissible_secant_bound
+          #print axioms WaveLib.SmoothHorizon.admissible_future_bound
+          #print axioms WaveLib.SmoothHorizon.rate
+          #print axioms WaveLib.SmoothHorizon.rate_smooth
+          #print axioms WaveLib.SmoothHorizon.rate_bounds
+          #print axioms WaveLib.SmoothHorizon.rise
+          #print axioms WaveLib.SmoothHorizon.rise_hasDerivAt
+          #print axioms WaveLib.SmoothHorizon.rise_smooth
+          #print axioms WaveLib.SmoothHorizon.rise_pastZero
+          #print axioms WaveLib.SmoothHorizon.rise_admissible
+          #print axioms WaveLib.SmoothHorizon.admissible_neg
+          #print axioms WaveLib.SmoothHorizon.rise_endpoint
+          #print axioms WaveLib.SmoothHorizon.admissible_pair_near
+          #print axioms WaveLib.SmoothHorizon.minimax_isLeast
+          #print axioms WaveLib.SmoothHorizon.smooth_no_finite_predictor
+          #print axioms WaveLib.SmoothHorizon.two_second_sensor
           LEAN
           python3 - <<'PY'
           import json
@@ -230,14 +249,14 @@ jobs:
           tasks=json.load(open('docs/tasks.json'))['tasks']
           expected={t['declaration'] for t in tasks}|{name for t in tasks for name in t.get('solution',{}).get('auditNames',[])}
           rows=re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",open("audit.log").read())
-          assert len(rows)==len(expected)+147,rows
+          assert len(rows)==len(expected)+166,rows
           assert expected <= {n for n,_ in rows}
           for n,a in rows:
               assert set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"},(n,a)
           PY
           # The umbrella only re-exports modules; replay every theorem-bearing module.
           lake env leanchecker --verbose WaveLib.OnePole
-          for source in WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/RailChannel.lean WaveLib/InternalRails.lean WaveLib/Chain.lean WaveLib/Windows.lean WaveLib/WindowDP.lean WaveLib/MinimalWindows.lean WaveLib/OnlineWindows.lean WaveLib/AdaptiveWindows.lean WaveLib/AnytimeWindows.lean WaveLib/Seed/*.lean; do
+          for source in WaveLib/Headroom.lean WaveLib/Multipath.lean WaveLib/Cascade.lean WaveLib/ClipRound.lean WaveLib/RailChannel.lean WaveLib/InternalRails.lean WaveLib/Chain.lean WaveLib/Windows.lean WaveLib/WindowDP.lean WaveLib/MinimalWindows.lean WaveLib/OnlineWindows.lean WaveLib/AdaptiveWindows.lean WaveLib/AnytimeWindows.lean WaveLib/Seed/*.lean WaveLib/Forecasting/SmoothHorizon.lean; do
             module="${source%.lean}"
             lake env leanchecker --verbose "${module//\//.}"
           done
