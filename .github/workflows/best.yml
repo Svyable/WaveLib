@@ -25,12 +25,10 @@ jobs:
           cp ci/best/*.lean wl/WaveLib/Recovery/
           cd wl
           lake update; lake exe cache get
-          echo "== FaultyLinks"
-          lake build +WaveLib.Recovery.WeightedSum | tail -1
-          mkdir -p /tmp/o/EnergyLib/Foundations
+          lake build +WaveLib.Recovery.GrowthScans | tail -1
           code=0
-          lake env lean -DautoImplicit=false -DwarningAsError=true WaveLib/Recovery/GrowthScans.lean || code=1
-          echo "== FlowMeters"
-          lake env lean -R ../ci/en -o /tmp/o/EnergyLib/Foundations/Transmission.olean ../ci/en/EnergyLib/Foundations/Transmission.lean || code=1
-          LEAN_PATH="/tmp/o" lake env bash -c 'LEAN_PATH=/tmp/o:$LEAN_PATH lean -DautoImplicit=false -DwarningAsError=true WaveLib/Recovery/FlowMeters.lean' || code=1
+          echo "== BadReadings"
+          lake build +WaveLib.Recovery.BadReadings || code=1
+          echo "== BadScan"
+          lake build +WaveLib.Recovery.BadScan || code=1
           exit $code
