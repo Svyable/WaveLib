@@ -146,7 +146,7 @@ theorem run_protocol {x : ι → ℝ} {L : List ι} (hL : L.Nodup) {g₀ g : ι 
         rw [Function.update_self] at e1
         simp only [Pi.add_apply, Pi.single_eq_same, e1, e2, e3, zero_add]
         intro hb
-        refine ⟨abs_mean_sub_le hab ?_, by omega, .inl rfl⟩
+        refine ⟨abs_mean_sub_le hab ?_, by omega, .inl trivial⟩
         by_contra! hw
         rw [ite_eq_right hw.1.not_ge, ite_eq_right hw.2.not_ge] at hb
         omega
@@ -169,8 +169,7 @@ theorem run_protocol {x : ι → ℝ} {L : List ι} (hL : L.Nodup) {g₀ g : ι 
           by_cases h1 : |a - x j| ≤ ε <;> by_cases h2 : |a' - x j| ≤ ε <;>
             by_cases h3 : |c - x j| ≤ ε <;> simp_all
         refine ⟨by linarith [abs_nonneg (middle a a' c - x j)], ?_, .inr hm⟩
-        by_cases h1 : |a - x j| ≤ ε <;> by_cases h2 : |a' - x j| ≤ ε <;>
-          by_cases h3 : |c - x j| ≤ ε <;> simp_all
+        rcases not_and_or.mp hno with hw | hw <;> rw [ite_eq_right hw] <;> omega
       · have hji : j ≠ i := fun e => hi (e ▸ hjL)
         simpa [Pi.single_eq_of_ne hji] using hin j hjL
 
