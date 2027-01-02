@@ -203,11 +203,9 @@ theorem waterResponse_limitingFactor {p s n : ℝ} (hp : 0 < p) (hs : 0 < s) (hn
   · exact (continuous_const.min ((continuous_const.mul continuous_id).min
       continuous_const)).continuousOn
   · simp [limitingFactorYield, hp.le, hn.le]
-  · change 0 < limitingFactorYield p (s * (min p n / s)) n
-    rw [hfull]
+  · rw [hfull]
     exact hpn
-  · change limitingFactorYield p (s * w) n ≤ limitingFactorYield p (s * (min p n / s)) n
-    rw [hfull, limitingFactorYield]
+  · rw [hfull, limitingFactorYield]
     exact min_le_min le_rfl (min_le_right _ _)
 
 /-- One canal that carries 2, two farms at its head and two at its tail. Half of the water sent to
@@ -226,8 +224,9 @@ theorem three_quarters_attained :
       ∃ v ∈ Deliverable tailLoad (fun _ => 2) (fun _ => 1), ∑ j, unitYield j (v j) = 2 := by
   have hy : ∀ (j : Fin 4) {w : ℝ}, w ≤ 1 → unitYield j w = w := fun j w hw => by
     rw [unitYield, limitingFactorYield, one_mul, min_eq_left hw, min_eq_right hw]
-  have hresp : ∀ j : Fin 4, WaterResponse (unitYield j) 1 := fun j => by
-    simpa using waterResponse_limitingFactor one_pos one_pos one_pos
+  have hresp : ∀ j : Fin 4, WaterResponse (unitYield j) 1 := fun _ => by
+    have h := waterResponse_limitingFactor (p := 1) (s := 1) (n := 1) one_pos one_pos one_pos
+    rwa [min_self, div_one] at h
   have hw : (![1 / 2, 1 / 2, 1 / 4, 1 / 4] : Fin 4 → ℝ) ∈
       Deliverable tailLoad (fun _ => 2) (fun _ => 1) := by
     refine ⟨fun j => ?_, fun _ => ?_⟩
