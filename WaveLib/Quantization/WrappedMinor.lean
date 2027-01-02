@@ -91,10 +91,11 @@ theorem two_pow_le_abs_det (A B : Matrix n n ℤ) (b q R : ℕ)
     by_cases hT : T.card ≤ R
     · have hint : det (T.piecewise A' B' : Matrix n n ℝ) =
           Int.castRingHom ℝ (Matrix.det (T.piecewise A B : Matrix n n ℤ)) := by
-        rw [RingHom.map_det]
-        congr 1
-        funext i j
-        by_cases hi : i ∈ T <;> simp [Finset.piecewise, hi, hA', hB']
+        have hmap : (T.piecewise A' B' : Matrix n n ℝ) =
+            (Int.castRingHom ℝ).mapMatrix (T.piecewise A B : Matrix n n ℤ) := by
+          funext i j
+          by_cases hi : i ∈ T <;> simp [Finset.piecewise, hi, hA', hB']
+        exact (congrArg Matrix.det hmap).trans (RingHom.map_det _ _).symm
       refine ⟨2 ^ (b * (R - T.card) + q * ((Fintype.card n - T.card) -
         (Fintype.card n - R))) * Matrix.det (T.piecewise A B : Matrix n n ℤ), ?_⟩
       rw [hdet, hprod, hint, eq_intCast]
@@ -164,16 +165,20 @@ theorem two_pow_le_abs_det_attained (b q R k : ℕ) :
   · have : (diagonal (Sum.elim (fun _ : Fin R => (1 : ℤ)) (fun _ : Fin k => 0))).map (Int.cast : ℤ → ℝ) =
         diagonal (Sum.elim (fun _ : Fin R => (1 : ℝ)) (fun _ : Fin k => 0)) := by
       ext i j
-      rcases i with a | a <;> rcases j with c | c <;> by_cases h : a = c <;>
-        simp [diagonal_apply, h]
+      by_cases h : i = j
+      · subst h
+        rcases i with a | a <;> simp
+      · simp [Matrix.diagonal_apply_ne _ h]
     rw [this, rank_diagonal, card_left]
   · have hM : (2 ^ b : ℝ)⁻¹ •
           (diagonal (Sum.elim (fun _ : Fin R => (1 : ℤ)) (fun _ : Fin k => 0))).map (Int.cast : ℤ → ℝ) +
         (2 ^ q : ℝ) • (diagonal (Sum.elim (fun _ : Fin R => (0 : ℤ)) (fun _ : Fin k => 1))).map Int.cast =
         diagonal (Sum.elim (fun _ : Fin R => ((2 : ℝ) ^ b)⁻¹) (fun _ : Fin k => (2 : ℝ) ^ q)) := by
       ext i j
-      rcases i with a | a <;> rcases j with c | c <;> by_cases h : a = c <;>
-        simp [diagonal_apply, h]
+      by_cases h : i = j
+      · subst h
+        rcases i with a | a <;> simp
+      · simp [Matrix.diagonal_apply_ne _ h]
     rw [hM, det_diagonal, Fintype.prod_sum_type, Fintype.card_sum, Fintype.card_fin,
       Fintype.card_fin, Nat.add_sub_cancel_left]
     simp only [Sum.elim_inl, Sum.elim_inr, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
