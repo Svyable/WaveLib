@@ -123,13 +123,12 @@ theorem exists_recoversDespite_iff_deleted (hε : ∀ i, 0 ≤ ε i) (hK : Conve
     exact h _ ((mem_confusion_box_iff _ _).mpr ⟨x, hx, x', hx', fun i => hxx' i i.2, rfl⟩)
 
 /-- Each of the reduced problems is solved by a weighted sum of at most `dim E` readings. -/
-theorem exists_recoversDespite_iff_weighted [FiniteDimensional ℝ E] [Fintype ι]
+theorem exists_recoversDespite_iff_weighted [FiniteDimensional ℝ E] [Fintype ι] [DecidableEq ι]
     (hε : ∀ i, 0 ≤ ε i) (hK : Convex ℝ K) :
     (∃ D, RecoversDespite K a ε ℓ k C D) ↔ ∀ S : Finset ι, #S ≤ 2 * k →
       ∃ (w : {i // i ∉ S} → ℝ) (c : ℝ), #{i | w i ≠ 0} ≤ finrank ℝ E ∧
         RecoversWithin K (LinearMap.pi fun i : {i // i ∉ S} => a i)
           (box fun i : {i // i ∉ S} => ε i) ℓ C fun y => ∑ i, w i * y i + c := by
-  classical
   rw [exists_recoversDespite_iff_deleted hε hK]
   exact forall₂_congr fun S _ =>
     ⟨fun ⟨_, hD⟩ => exists_few_readings_card _ (fun i => hε i) hK hD, fun ⟨_, _, _, h⟩ => ⟨_, h⟩⟩
