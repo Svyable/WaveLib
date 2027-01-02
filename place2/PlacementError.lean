@@ -74,7 +74,8 @@ theorem stepDist_distOn (hlimit : ∀ e, 0 ≤ limit e) (hG : G.Preconnected) (u
       simp [distOn]
   · have h := StepsWithin.abs_sub_le (G := ⊤) (s := distOn G limit M)
       (x := fun a : M => stepDist G limit a v)
-      (fun a b _ => (stepsWithin_stepDist hlimit (v : V)).abs_sub_le (hG a b)) (preconnected_top u v)
+      (fun a b _ => (stepsWithin_stepDist hlimit (v : V)).abs_sub_le (hG a b))
+      (preconnected_top u v)
     rw [stepDist_self hlimit, sub_zero] at h
     exact (le_abs_self _).trans h
 

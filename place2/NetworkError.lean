@@ -123,28 +123,29 @@ theorem isClosed_near (w : ℝ) : IsClosed {t : ℝ | ∃ m : ℤ, |t - m| ≤ w
   rw [h, h']
   exact isClosed_le (continuous_norm.comp (AddCircle.continuous_mk' 1)) continuous_const
 
-theorem climb_near (hw : 0 ≤ w) (ha : ∃ m : ℤ, |a - m| ≤ w) (p : G.Walk v u) :
+theorem climb_near (ha : ∃ m : ℤ, |a - m| ≤ w) (p : G.Walk v u) :
     ∃ m : ℤ, |climb σ w p a - m| ≤ w := by
+  have hw : 0 ≤ w := (abs_nonneg _).trans ha.choose_spec
   induction p generalizing a with
   | nil => exact ha
   | cons h p ih => exact ih (exists_abs_slipMap_sub_le hw a)
 
-theorem crest_near (hσ : ∀ e, 0 ≤ σ e) (hw : 0 ≤ w) (ha : ∃ m : ℤ, |a - m| ≤ w) (u : V) :
+theorem crest_near (hσ : ∀ e, 0 ≤ σ e) (ha : ∃ m : ℤ, |a - m| ≤ w) (u : V) :
     ∃ m : ℤ, |crest G σ w v a u - m| ≤ w := by
   obtain h | h := isEmpty_or_nonempty (G.Walk v u)
-  · exact ⟨0, by rw [crest, Real.iInf_of_isEmpty]; simpa using hw⟩
+  · exact ⟨0, by rw [crest, Real.iInf_of_isEmpty]; simpa using (abs_nonneg _).trans ha.choose_spec⟩
   · refine closure_minimal ?_ (isClosed_near w)
       (csInf_mem_closure (Set.range_nonempty _) (bddBelow_climb hσ ha v u))
     rintro _ ⟨p, rfl⟩
-    exact climb_near hw ha p
+    exact climb_near ha p
 
 /-- **The highest point of the network.** Among the functions within `w` of the integers that change
 by at most `σ e` across every edge and start at `a` in `v`, the largest value in `u` is `crest`. -/
-theorem isGreatest_crest (hσ : ∀ e, 0 ≤ σ e) (hw : 0 ≤ w) (ha : ∃ m : ℤ, |a - m| ≤ w)
+theorem isGreatest_crest (hσ : ∀ e, 0 ≤ σ e) (ha : ∃ m : ℤ, |a - m| ≤ w)
     (h : G.Reachable v u) :
     IsGreatest {t | ∃ z : V → ℝ, StepsWithin G σ z ∧ (∀ b, ∃ m : ℤ, |z b - m| ≤ w) ∧
       z v = a ∧ z u = t} (crest G σ w v a u) := by
-  refine ⟨⟨_, stepsWithin_crest hσ ha, crest_near hσ hw ha, crest_self hσ ha v, rfl⟩, ?_⟩
+  refine ⟨⟨_, stepsWithin_crest hσ ha, crest_near hσ ha, crest_self hσ ha v, rfl⟩, ?_⟩
   rintro _ ⟨z, hz, hz', rfl, rfl⟩
   have : Nonempty (G.Walk v u) := h
   exact le_ciInf fun p => le_climb hz hz' p le_rfl
@@ -248,7 +249,7 @@ theorem isLeast_networkError (hP : 0 < P) (hs : ∀ e, 0 ≤ s e) (hε : 0 ≤ �
     have hz' : ∀ b, ∃ k : ℤ, |z b - k| ≤ w := fun b => by
       obtain ⟨k, hk⟩ := hy.exists_abs_sub_div_sub_le hP hy' b
       exact ⟨k - m, by rw [Int.cast_sub, sub_sub_sub_cancel_right]; exact hk⟩
-    have h₁ := (isGreatest_crest hσ hw (hz' v) h.symm).2 ⟨z, hz, hz', rfl, rfl⟩
+    have h₁ := (isGreatest_crest hσ (hz' v) h.symm).2 ⟨z, hz, hz', rfl, rfl⟩
     have h₂ := le_ciSup hbdd ⟨z v, abs_le.mp hm⟩
     have h₃ : x u - x v - (x' u - x' v) = P * (z u - z v) := by
       simp only [z]
@@ -262,7 +263,7 @@ theorem isLeast_networkError (hP : 0 < P) (hs : ∀ e, 0 ≤ s e) (hε : 0 ≤ �
   · rintro C ⟨D, hD⟩
     have h₁ : ⨆ a : Set.Icc (-w) w, (crest G σ w v a u - a) ≤ 2 * C / P := ciSup_le fun a => by
       have h₂ := hD.mul_sub_le hP (stepsWithin_crest (v := v) hσ (near a))
-        (crest_near hσ hw (near a))
+        (crest_near hσ (near a))
       rw [crest_self hσ (near a)] at h₂
       exact (le_div_iff₀' hP).mpr h₂
     have h₂ := mul_le_mul_of_nonneg_left h₁ (half_pos hP).le
