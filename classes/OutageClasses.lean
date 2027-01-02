@@ -18,6 +18,7 @@ studies often give all units of a class the average outage rate of the class.
 * `three_units`: three 100 MW units, a demand of 200 MW and one cold hour in ten. The class average
   in each state gives 1.78 MWh an hour where the exact value is 1.37. One average rate over all
   hours for each unit gives 1.20, which is too low. So average over units, not over weather.
+* `unequal_capacity_not_safe`: units of different capacity may not share a class.
 * `shortage_chance_not_safe`: the chance of a shortage has no such guarantee. Two units at 20% and
   60% that are both needed fall short 68% of the time, and 64% at the average rate.
 
@@ -147,6 +148,22 @@ theorem three_units :
   simp only [exampleWeight, exampleRates, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val]
   norm_num
+
+/-! ### Units of different capacity in one class -/
+
+/-- **The capacities within a class have to be equal.** A 3 MW unit that is out and a 1 MW unit that
+always runs leave 3 MW of a demand of 4 MW unserved. With the average rate for both it is 2 MW. -/
+theorem unequal_capacity_not_safe :
+    meanUnserved ![3, 1] 4 ![1, 0] = 3 ∧
+      meanUnserved ![3, 1] 4 (gradeMean (fun _ : Fin 2 ↦ ()) ![1, 0]) = 2 := by
+  have hm (i : Fin 2) : gradeMean (fun _ : Fin 2 ↦ ()) ![(1 : ℝ), 0] i = 1 / 2 := by
+    simp [gradeMean, Fin.sum_univ_two]
+  have hu : (univ : Finset (Fin 2)) = insert 0 (insert 1 ∅) := by decide
+  simp only [meanUnserved_eq_lossMean, Fin.sum_univ_two]
+  rw [hu]
+  simp only [lossMean_insert _ _ _ (show (0 : Fin 2) ∉ insert 1 ∅ by decide),
+    lossMean_insert _ _ _ (show (1 : Fin 2) ∉ (∅ : Finset (Fin 2)) by decide), lossMean_empty, hm]
+  constructor <;> norm_num
 
 /-! ### The chance of a shortage -/
 
