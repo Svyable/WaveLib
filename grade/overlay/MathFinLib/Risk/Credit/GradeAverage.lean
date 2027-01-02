@@ -130,7 +130,7 @@ private lemma hasLaw_factor_prodMk [IsProbabilityMeasure P] (hF : HasLaw F (gaus
     HasLaw (fun ω ↦ (F ω, fun i ↦ ε i ω))
       ((gaussianReal 0 1).prod (Measure.pi fun _ : ι ↦ gaussianReal 0 1)) P := by
   have hvec : AEMeasurable (fun ω i ↦ ε i ω) P :=
-    aemeasurable_pi_lambda fun i ↦ (hε i).aemeasurable
+    AEMeasurable.of_eval fun i ↦ (hε i).aemeasurable
   refine ⟨hF.aemeasurable.prodMk hvec, ?_⟩
   rw [(indepFun_iff_map_prod_eq_prod_map_map hF.aemeasurable hvec).1 hFε, hF.map_eq,
     (iIndepFun_iff_map_fun_eq_pi_map fun i ↦ (hε i).aemeasurable).1 hεind]
@@ -170,7 +170,7 @@ lemma aemeasurable_oneFactorLoss (hF : AEMeasurable F P) (hε : ∀ i, AEMeasura
       (measurableSet_le ((measurable_fst.const_mul _).add
         (((measurable_pi_apply i).comp measurable_snd).const_mul _)) measurable_const)
       measurable_const measurable_const
-  exact hg.comp_aemeasurable (hF.prodMk (aemeasurable_pi_lambda hε))
+  exact hg.comp_aemeasurable (hF.prodMk (AEMeasurable.of_eval hε))
 
 /-- A continuous function of the portfolio loss is integrable. -/
 lemma integrable_comp_oneFactorLoss [IsFiniteMeasure P] (he : ∀ i, 0 ≤ e i)
