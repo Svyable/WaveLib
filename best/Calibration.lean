@@ -6,7 +6,7 @@ Authors: Sven Hardy Benson
 module
 
 public import WaveLib.Recovery.SensorSpacing
-public import Mathlib.Order.Interval.Set.ProjIcc
+public import Mathlib.Topology.UnitInterval
 
 /-! # Calibrating an instrument whose response is not a straight line
 
@@ -22,8 +22,8 @@ standards may be badly wrong, and nothing says which ones.
 * `not_calibratesWithin`: an error below `(e + d) / m` is out of reach with any standards.
 * `isLeast_standards`: the fewest standards are `2 * k + 1` times
   `⌈(T - 2 * C) * (M - m) / (2 * ((M + m) * C - 2 * (e + d)))⌉₊`.
-* `isLeast_calibration_error`: with `n` standards, of which `N = n / (2 * k + 1)` rounded down count,
-  the best possible error is the larger of `(e + d) / m` and
+* `isLeast_calibration_error`: with `n` standards, which make `N = ⌊n / (2 * k + 1)⌋` groups, the best
+  possible error is the larger of `(e + d) / m` and
   `((M - m) * T + 4 * N * (e + d)) / (2 * (M - m) + 2 * N * (M + m))`.
 
 For exact readings and sequential questions, the best search for a root of a function with slopes
@@ -370,8 +370,8 @@ theorem exists_standards_mono {n n' : ℕ} (h : n ≤ n')
     (H : ∃ s : Fin n → ℝ, ∃ D, CalibratesWithin s m M e d k T C D) :
     ∃ s : Fin n' → ℝ, ∃ D, CalibratesWithin s m M e d k T C D := by
   obtain ⟨s, D, hD⟩ := H
-  refine ⟨fun j => if hj : (j : ℕ) < n then s ⟨j, hj⟩ else 0, fun y z => D (fun i => y (i.castLE h)) z,
-    fun f hf S y hS hy x hx z hz => ?_⟩
+  refine ⟨fun j => if hj : (j : ℕ) < n then s ⟨j, hj⟩ else 0,
+    fun y z => D (fun i => y (i.castLE h)) z, fun f hf S y hS hy x hx z hz => ?_⟩
   refine hD f hf (S.preimage (Fin.castLE h) ((Fin.castLE_injective h).injOn)) _ ?_ ?_ x hx z hz
   · refine le_trans ?_ hS
     exact card_le_card_of_injOn (Fin.castLE h) (fun i hi => by simpa using hi)

@@ -23,7 +23,7 @@ jobs:
           export PATH="$HOME/.elan/bin:$PATH"
           cd wl
           lake exe cache get
-          lake build WaveLib.Recovery.SensorSpacing Mathlib.Order.Interval.Set.ProjIcc
+          lake build WaveLib.Recovery.SensorSpacing Mathlib.Topology.UnitInterval
           mkdir -p lib/WaveLib/Recovery
           cp ../ci/best/Calibration.lean WaveLib/Recovery/
           code=0
