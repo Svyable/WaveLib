@@ -96,8 +96,8 @@ theorem isLeast_pairError_of_near_pi (hlimit : ∀ e, 0 ≤ limit e) (hG : G.Pre
   · simpa [abs_sub_comm] using hθ.abs_sub_le (hG p q)
   rintro C ⟨D, hD⟩
   classical
-  set σ := stepDist G limit p q / π with hσ
-  have hσ₀ : 0 ≤ σ := div_nonneg (stepDist_nonneg hlimit p q) pi_pos.le
+  obtain ⟨σ, hσ⟩ : ∃ σ, σ = stepDist G limit p q / π := ⟨_, rfl⟩
+  have hσ₀ : 0 ≤ σ := hσ ▸ div_nonneg (stepDist_nonneg hlimit p q) pi_pos.le
   have hσπ : π * σ = stepDist G limit p q := by rw [hσ]; field_simp
   have hnear : |σ - 1| ≤ 2 * (2 * ε / (2 * π)) := by
     have h₁ : σ - 1 = (stepDist G limit p q - π) / π := by rw [hσ]; field_simp
@@ -111,14 +111,16 @@ theorem isLeast_pairError_of_near_pi (hlimit : ∀ e, 0 ≤ limit e) (hG : G.Pre
     linarith
   · have h₂ : 2 * stepDist G limit p q / (2 * π) = σ := by rw [hσ]; field_simp
     have h₃ : 2 * stepDist G limit q p / (2 * π) = σ := by rw [stepDist_comm, h₂]
+    have h₄ : |(1 + σ) / 2 - (1 - σ) / 2| ≤ σ := by
+      rw [show (1 + σ) / 2 - (1 - σ) / 2 = σ by ring, abs_of_nonneg hσ₀]
     obtain ⟨b, rfl | rfl⟩ := b <;> obtain ⟨c, rfl | rfl⟩ := c
     · exact absurd rfl hbc.ne
     · change |(if _ then _ else _) - (if _ then _ else _)| ≤ 2 * stepDist G limit _ _ / (2 * π)
       simp only [hpq.symm, ite_true, ite_false, h₂]
-      exact abs_le.mpr ⟨by linarith, by linarith⟩
+      exact h₄
     · change |(if _ then _ else _) - (if _ then _ else _)| ≤ 2 * stepDist G limit _ _ / (2 * π)
       simp only [hpq.symm, ite_true, ite_false, h₃]
-      exact abs_le.mpr ⟨by linarith, by linarith⟩
+      exact (abs_sub_comm _ _).trans_le h₄
     · exact absurd rfl hbc.ne
   · obtain ⟨b, rfl | rfl⟩ := b
     · exact ⟨1, by simp only [ite_true]; push_cast; exact abs_le.mpr ⟨by linarith, by linarith⟩⟩
