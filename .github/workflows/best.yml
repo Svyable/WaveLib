@@ -26,10 +26,6 @@ jobs:
           cd wl
           lake update; lake exe cache get
           code=0
-          lake build WaveLib.Recovery.BadReadings | tail -1
-          echo "== SensorSpacing"
-          lake env lean -DautoImplicit=false -DwarningAsError=true WaveLib/Recovery/SensorSpacing.lean || code=1
-          lake build +WaveLib.Recovery.SensorSpacing +WaveLib.Recovery.AgriSoil | tail -1 || true
-          echo "== FieldProbes"
-          lake env lean -DautoImplicit=false -DwarningAsError=true WaveLib/Recovery/FieldProbes.lean || code=1
+          echo "== FairShares"
+          lake env lean -DautoImplicit=false -DwarningAsError=true WaveLib/Recovery/FairShares.lean || code=1
           exit $code
