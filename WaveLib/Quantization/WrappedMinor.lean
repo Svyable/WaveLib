@@ -90,7 +90,7 @@ theorem two_pow_le_abs_det (A B : Matrix n n ℤ) (b q R : ℕ)
         Finset.card_univ_sdiff]
     by_cases hT : T.card ≤ R
     · have hint : det (T.piecewise A' B' : Matrix n n ℝ) =
-          Int.castRingHom ℝ Matrix.det (T.piecewise A B : Matrix n n ℤ) := by
+          Int.castRingHom ℝ (Matrix.det (T.piecewise A B : Matrix n n ℤ)) := by
         rw [RingHom.map_det]
         congr 1
         funext i j
@@ -141,7 +141,7 @@ theorem two_pow_le_abs_det (A B : Matrix n n ℤ) (b q R : ℕ)
 
 /-- The sites where the diagonal example puts `1`. -/
 theorem card_left (R k : ℕ) :
-    Fintype.card {i : Fin R ⊕ Fin k // Sum.elim (fun _ => (1 : ℝ)) (fun _ => 0) i ≠ 0} = R := by
+    Fintype.card {i : Fin R ⊕ Fin k // Sum.elim (fun _ : Fin R => (1 : ℝ)) (fun _ : Fin k => 0) i ≠ 0} = R := by
   rw [Fintype.card_congr (β := Fin R)
     { toFun := fun x => match x with
         | ⟨Sum.inl a, _⟩ => a
@@ -161,16 +161,16 @@ theorem two_pow_le_abs_det_attained (b q R k : ℕ) :
         |det ((2 ^ b : ℝ)⁻¹ • A.map (Int.cast : ℤ → ℝ) + (2 ^ q : ℝ) • B.map Int.cast)| := by
   refine ⟨diagonal (Sum.elim (fun _ : Fin R => (1 : ℤ)) (fun _ : Fin k => 0)),
     diagonal (Sum.elim (fun _ : Fin R => (0 : ℤ)) (fun _ : Fin k => 1)), ?_, ?_⟩
-  · have : (diagonal (Sum.elim (fun _ => (1 : ℤ)) (fun _ => 0))).map (Int.cast : ℤ → ℝ) =
-        diagonal (Sum.elim (fun _ => (1 : ℝ)) (fun _ => 0)) := by
+  · have : (diagonal (Sum.elim (fun _ : Fin R => (1 : ℤ)) (fun _ : Fin k => 0))).map (Int.cast : ℤ → ℝ) =
+        diagonal (Sum.elim (fun _ : Fin R => (1 : ℝ)) (fun _ : Fin k => 0)) := by
       ext i j
       rcases i with a | a <;> rcases j with c | c <;> by_cases h : a = c <;>
         simp [diagonal_apply, h]
     rw [this, rank_diagonal, card_left]
   · have hM : (2 ^ b : ℝ)⁻¹ •
-          (diagonal (Sum.elim (fun _ => (1 : ℤ)) (fun _ => 0))).map (Int.cast : ℤ → ℝ) +
-        (2 ^ q : ℝ) • (diagonal (Sum.elim (fun _ => (0 : ℤ)) (fun _ => 1))).map Int.cast =
-        diagonal (Sum.elim (fun _ => ((2 : ℝ) ^ b)⁻¹) (fun _ => (2 : ℝ) ^ q)) := by
+          (diagonal (Sum.elim (fun _ : Fin R => (1 : ℤ)) (fun _ : Fin k => 0))).map (Int.cast : ℤ → ℝ) +
+        (2 ^ q : ℝ) • (diagonal (Sum.elim (fun _ : Fin R => (0 : ℤ)) (fun _ : Fin k => 1))).map Int.cast =
+        diagonal (Sum.elim (fun _ : Fin R => ((2 : ℝ) ^ b)⁻¹) (fun _ : Fin k => (2 : ℝ) ^ q)) := by
       ext i j
       rcases i with a | a <;> rcases j with c | c <;> by_cases h : a = c <;>
         simp [diagonal_apply, h]
