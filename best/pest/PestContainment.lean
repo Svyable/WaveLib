@@ -90,7 +90,8 @@ theorem holdTime_logistic (hr : 0 < r) (h0 : 0 < R₀) (hL : L ≤ R₀) (hR : R
     have h2 := ((((hasDerivAt_exp s).const_mul R₀).div_const C).const_sub 1).log h1.ne'
     refine (((hasDerivAt_id s).sub h2).div_const r).congr_deriv ?_
     have h3 : 1 - -(R₀ * exp s / C) / (1 - R₀ * exp s / C) = (1 - R₀ * exp s / C)⁻¹ := by
-      rw [eq_inv_iff_mul_eq_one₀ h1.ne', sub_mul, div_mul_cancel₀ _ h1.ne']
+      refine eq_inv_of_mul_eq_one_left ?_
+      rw [sub_mul, div_mul_cancel₀ _ h1.ne']
       ring
     rw [h3, mul_inv, div_eq_inv_mul]
   have hint : holdTime (logisticRate r C) L R₀ K =
@@ -101,7 +102,8 @@ theorem holdTime_logistic (hr : 0 < r) (h0 : 0 < R₀) (hL : L ≤ R₀) (hR : R
     simp only [logisticRate]
     rw [max_eq_right h1]
   have hcont : ContinuousOn (fun s ↦ (r * (1 - R₀ * exp s / C))⁻¹) (uIcc 0 (log (K / R₀))) :=
-    ContinuousOn.inv₀ (by fun_prop) fun s hs ↦ (mul_pos hr (hroom s hs)).ne'
+    ContinuousOn.inv₀ (continuous_const.mul (continuous_const.sub
+      ((continuous_const.mul continuous_exp).div_const C))).continuousOn fun s hs ↦ (mul_pos hr (hroom s hs)).ne'
   rw [hint, intervalIntegral.integral_eq_sub_of_hasDerivAt hd hcont.intervalIntegrable, hexp,
     ← sub_div]
   congr 1
