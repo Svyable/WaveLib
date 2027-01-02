@@ -4,6 +4,7 @@ module
 public import Mathlib.Analysis.Polynomial.Basic
 public import Mathlib.LinearAlgebra.Lagrange
 public import Mathlib.RingTheory.Polynomial.Basic
+public import WaveLib.Recovery.AgriYield
 public import WaveLib.Recovery.Decision
 
 /-!
@@ -63,11 +64,11 @@ def gain (d : ℕ) : State d →ₗ[ℝ] ℝ := LinearMap.snd ℝ _ _
 
 theorem yield_of_mem {i : ι} (h : i ∈ A) (x : State d) :
     yield pos A d i x = (x.1 : ℝ[X]).eval (pos i) + x.2 := by
-  simp [yield, h, leval]
+  simp [yield, h]
 
 theorem yield_of_notMem {i : ι} (h : i ∉ A) (x : State d) :
     yield pos A d i x = (x.1 : ℝ[X]).eval (pos i) := by
-  simp [yield, h, leval]
+  simp [yield, h]
 
 /-- The sign of a strip: `-1` for the first option and `1` for the second. -/
 def side (A : Set ι) (i : ι) : ℝ := open Classical in if i ∈ A then -1 else 1
@@ -85,6 +86,19 @@ theorem side_mul_self (i : ι) : side A i * side A i = 1 := by
   by_cases h : i ∈ A
   · rw [side_of_mem h]; norm_num
   · rw [side_of_notMem h]; norm_num
+
+theorem side_eq {i j : ι} (h : ¬ (j ∈ A ↔ i ∉ A)) : side A j = side A i := by
+  by_cases hi : i ∈ A
+  · rw [side_of_mem hi, side_of_mem (by tauto)]
+  · rw [side_of_notMem hi, side_of_notMem (by tauto)]
+
+theorem degree_const_lt (a : ℝ) (d : ℕ) : (C a : ℝ[X]).degree < (d + 1 : ℕ) :=
+  degree_C_le.trans_lt (by exact_mod_cast Nat.succ_pos d)
+
+theorem const_pos {i j : ι} (h : side A i = side A j) (x : ℝ) :
+    0 < side A i * (C (side A j)).eval x := by
+  rw [eval_C, h, side_mul_self]
+  exact one_pos
 
 /-! ## Counting the switches by roots -/
 
@@ -135,23 +149,10 @@ theorem exists_separating [Finite ι] (hpos : Function.Injective pos) (d : ℕ) 
     ∃ q : ℝ[X], q.degree < (d + 1 : ℕ) ∧
       (∀ i, pos i ≤ pos i₀ → 0 < side A i * q.eval (pos i)) ∧
       ∀ x, pos i₀ ≤ x → 0 < side A i₀ * q.eval x := by
-  have hdeg : ∀ d : ℕ, (C (side A i₀) : ℝ[X]).degree < (d + 1 : ℕ) := fun d =>
-    degree_C_le.trans_lt (by exact_mod_cast Nat.succ_pos d)
-  have hconst : ∀ {i}, side A i = side A i₀ → ∀ x, 0 < side A i * (C (side A i₀)).eval x := by
-    intro i hi x
-    rw [eval_C, hi, side_mul_self]
-    exact one_pos
-  have hsame : ∀ i, ¬ (i ∈ A ↔ i₀ ∉ A) → side A i = side A i₀ := by
-    intro i hi
-    by_cases h1 : i ∈ A <;> by_cases h2 : i₀ ∈ A
-    · rw [side_of_mem h1, side_of_mem h2]
-    · exact absurd (by simp [h1, h2]) hi
-    · exact absurd (by simp [h1, h2]) hi
-    · rw [side_of_notMem h1, side_of_notMem h2]
   induction d generalizing i₀ with
   | zero =>
-    refine ⟨C (side A i₀), hdeg 0, fun i hi => hconst (hsame i fun hA => ?_) _,
-      fun x _ => hconst rfl x⟩
+    refine ⟨C (side A i₀), degree_const_lt _ 0, fun i hi => const_pos (side_eq fun hA => ?_) _,
+      fun x _ => const_pos rfl x⟩
     have hne : i ≠ i₀ := by
       rintro rfl
       exact iff_not_self hA
@@ -160,12 +161,12 @@ theorem exists_separating [Finite ι] (hpos : Function.Injective pos) (d : ℕ) 
     let S : Set ι := {j | pos j < pos i₀ ∧ (j ∈ A ↔ i₀ ∉ A)}
     have hS : ∀ i, pos i ≤ pos i₀ → i ∉ S → side A i = side A i₀ := by
       intro i hi hiS
-      refine hsame i fun hA => hiS ⟨lt_of_le_of_ne hi (hpos.ne ?_), hA⟩
+      refine side_eq fun hA => hiS ⟨lt_of_le_of_ne hi (hpos.ne ?_), hA⟩
       rintro rfl
       exact iff_not_self hA
     rcases S.eq_empty_or_nonempty with hE | hne
-    · refine ⟨C (side A i₀), hdeg (d + 1), fun i hi => hconst (hS i hi ?_) _,
-        fun x _ => hconst rfl x⟩
+    · refine ⟨C (side A i₀), degree_const_lt _ (d + 1), fun i hi => const_pos (hS i hi ?_) _,
+        fun x _ => const_pos rfl x⟩
       rw [hE]
       exact notMem_empty i
     obtain ⟨j₀, ⟨hj₀, hA₀⟩, hmax⟩ := S.toFinite.exists_maximalFor pos S hne
@@ -178,38 +179,20 @@ theorem exists_separating [Finite ι] (hpos : Function.Injective pos) (d : ℕ) 
       intro i hi hs
       by_cases hA : i ∈ A ↔ i₀ ∉ A
       · exact h i₀ le_rfl (.step hs (hi.trans_lt hj₀) hA)
-      · have hA' : i ∈ A ↔ j₀ ∉ A := by
-          by_cases h1 : i ∈ A <;> by_cases h2 : i₀ ∈ A <;> by_cases h3 : j₀ ∈ A <;>
-            simp_all
+      · have hA' : i ∈ A ↔ j₀ ∉ A := by tauto
         have hne' : i ≠ j₀ := by
           rintro rfl
           exact iff_not_self hA'
         exact h j₀ hj₀.le (.step hs (lt_of_le_of_ne hi (hpos.ne hne')) hA')
     obtain ⟨p, hpd, hp, hpr⟩ := ih j₀ hno
-      (fun d => degree_C_le.trans_lt (by exact_mod_cast Nat.succ_pos d))
-      (fun {i} hi x => by
-        rw [eval_C, hi, side_mul_self]
-        exact one_pos)
-      (fun i hi => by
-        by_cases h1 : i ∈ A <;> by_cases h2 : j₀ ∈ A
-        · rw [side_of_mem h1, side_of_mem h2]
-        · exact absurd (by simp [h1, h2]) hi
-        · exact absurd (by simp [h1, h2]) hi
-        · rw [side_of_notMem h1, side_of_notMem h2])
     obtain ⟨j₁, hj₁, hmin⟩ := (toFinite {i | pos j₀ < pos i}).exists_minimalFor pos _ ⟨i₀, hj₀⟩
     have hj₁' : pos j₀ < pos j₁ := hj₁
     have hmin' : ∀ i, pos j₀ < pos i → pos j₁ ≤ pos i := fun i hi => by
       rcases le_total (pos j₁) (pos i) with h' | h'
       · exact h'
       · exact hmin hi h'
-    let t : ℝ := (pos j₀ + pos j₁) / 2
-    have ht0 : pos j₀ < t := by
-      change pos j₀ < (pos j₀ + pos j₁) / 2
-      linarith only [hj₁']
-    have ht1 : ∀ i, pos j₀ < pos i → t < pos i := fun i hi => by
-      have := hmin' i hi
-      change (pos j₀ + pos j₁) / 2 < pos i
-      linarith only [hj₁', this]
+    obtain ⟨t, ht0, htj⟩ := exists_between hj₁'
+    have ht1 : ∀ i, pos j₀ < pos i → t < pos i := fun i hi => htj.trans_le (hmin' i hi)
     have hright : ∀ x, t < x → 0 < side A i₀ * (p * (C t - X)).eval x := by
       intro x hx
       have h1 := hpr x (ht0.trans hx).le
@@ -264,8 +247,7 @@ theorem mem_confusion_iff {t : ℝ} :
 
 theorem four_mul_mem_confusion (hε : 0 ≤ ε) :
     4 * ε ∈ confusion univ (LinearMap.pi (yield pos A d)) (box fun _ => ε) (gain d) := by
-  refine mem_confusion_iff.mpr ⟨C (-(2 * ε)), degree_C_le.trans_lt
-    (by exact_mod_cast Nat.succ_pos d), fun i _ => ?_, fun i _ => ?_⟩
+  refine mem_confusion_iff.mpr ⟨C (-(2 * ε)), degree_const_lt _ d, fun i _ => ?_, fun i _ => ?_⟩
   · rw [eval_C, show -(2 * ε) + 4 * ε = 2 * ε by ring, abs_of_nonneg (by linarith only [hε])]
   · rw [eval_C, abs_neg, abs_of_nonneg (by linarith only [hε])]
 
@@ -288,47 +270,43 @@ theorem exists_recovers_iff_switches [Finite ι] [Nonempty ι] (hpos : Function.
     by_contra! hno
     obtain ⟨i₀, hi₀⟩ := Finite.exists_max pos
     obtain ⟨q, hqd, hq, -⟩ := exists_separating (A := A) hpos d i₀ fun i _ => hno i
-    obtain ⟨i₁, hi₁⟩ := Finite.exists_min fun i => side A i * q.eval (pos i)
-    obtain ⟨i₂, hi₂⟩ := Finite.exists_max fun i => side A i * q.eval (pos i)
-    have hm : 0 < side A i₁ * q.eval (pos i₁) := hq i₁ (hi₀ i₁)
-    have hM : 0 < side A i₂ * q.eval (pos i₂) := hq i₂ (hi₀ i₂)
-    set m := side A i₁ * q.eval (pos i₁) with hmdef
-    set M := side A i₂ * q.eval (pos i₂) with hMdef
-    have hs : 0 < 4 * ε / M := div_pos (by linarith only [hε]) hM
-    have hsM : 4 * ε / M * M = 4 * ε := div_mul_cancel₀ _ hM.ne'
-    have hmem : 4 * ε + 2 * (4 * ε / M * m) ∈
+    obtain ⟨m, hm, hmi⟩ : ∃ m, 0 < m ∧ ∀ i, m ≤ side A i * q.eval (pos i) := by
+      obtain ⟨i₁, hi₁⟩ := Finite.exists_min fun i => side A i * q.eval (pos i)
+      exact ⟨_, hq i₁ (hi₀ i₁), hi₁⟩
+    obtain ⟨M, hM, hMi⟩ : ∃ M, 0 < M ∧ ∀ i, side A i * q.eval (pos i) ≤ M := by
+      obtain ⟨i₂, hi₂⟩ := Finite.exists_max fun i => side A i * q.eval (pos i)
+      exact ⟨_, hq i₂ (hi₀ i₂), hi₂⟩
+    obtain ⟨s, hs, hsM⟩ : ∃ s, 0 < s ∧ s * M = 4 * ε :=
+      ⟨4 * ε / M, div_pos (by linarith only [hε]) hM, div_mul_cancel₀ _ hM.ne'⟩
+    have h3 := mul_pos hs hm
+    have hmem : 4 * ε + 2 * (s * m) ∈
         confusion univ (LinearMap.pi (yield pos A d)) (box fun _ => ε) (gain d) := by
       refine mem_confusion_iff.mpr
-        ⟨C (4 * ε / M) * q - C (2 * ε + 4 * ε / M * m), ?_, fun i hi => ?_, fun i hi => ?_⟩
+        ⟨C s * q - C (2 * ε + s * m), ?_, fun i hi => ?_, fun i hi => ?_⟩
       · refine mem_degreeLT.mp (Submodule.sub_mem _ ?_ (mem_degreeLT.mpr
-          (degree_C_le.trans_lt (by exact_mod_cast Nat.succ_pos d))))
+          (degree_const_lt _ d)))
         rw [← smul_eq_C_mul]
         exact Submodule.smul_mem _ _ (mem_degreeLT.mpr hqd)
-      · have h1 := mul_le_mul_of_nonneg_left (hi₁ i) hs.le
-        have h2 := mul_le_mul_of_nonneg_left (hi₂ i) hs.le
-        rw [← hmdef] at h1
-        rw [← hMdef, hsM] at h2
+      · have h1 := mul_le_mul_of_nonneg_left (hmi i) hs.le
+        have h2 := mul_le_mul_of_nonneg_left (hMi i) hs.le
         rw [side_of_mem hi] at h1 h2
-        have h3 := mul_pos hs hm
+        rw [hsM] at h2
         rw [eval_sub, eval_mul, eval_C, eval_C, abs_le]
         constructor <;> linarith only [h1, h2, h3]
-      · have h1 := mul_le_mul_of_nonneg_left (hi₁ i) hs.le
-        have h2 := mul_le_mul_of_nonneg_left (hi₂ i) hs.le
-        rw [← hmdef] at h1
-        rw [← hMdef, hsM] at h2
+      · have h1 := mul_le_mul_of_nonneg_left (hmi i) hs.le
+        have h2 := mul_le_mul_of_nonneg_left (hMi i) hs.le
         rw [side_of_notMem hi] at h1 h2
-        have h3 := mul_pos hs hm
+        rw [hsM] at h2
         rw [eval_sub, eval_mul, eval_C, eval_C, abs_le]
         constructor <;> linarith only [h1, h2, h3]
     have := h _ hmem
-    have h3 := mul_pos hs hm
     linarith only [this, h3]
   · rintro ⟨i, hi⟩ t ht
     by_contra! hlt
     obtain ⟨q, hqd, h1, h2⟩ := mem_confusion_iff.mp ht
     refine not_separated hi (q := q + C (t / 2)) (mem_degreeLT.mp (Submodule.add_mem _
       (mem_degreeLT.mpr hqd) (mem_degreeLT.mpr
-        (degree_C_le.trans_lt (by exact_mod_cast Nat.succ_pos d))))) fun j => ?_
+        (degree_const_lt _ d)))) fun j => ?_
     rw [eval_add, eval_C]
     by_cases hj : j ∈ A
     · rw [side_of_mem hj]
@@ -357,8 +335,41 @@ theorem exists_share_iff_switches [Finite ι] [Nonempty ι] (hpos : Function.Inj
     (∃ p : (ι → ℝ) → ℝ, (∀ y, p y ∈ Icc 0 1) ∧
         DecidesWithin (Gives univ (LinearMap.pi (yield pos A d)) (box fun _ => ε))
           (fun x => gain d x - c) ε p) ↔ ∃ i, Switches pos A (d + 2) i := by
-  rw [exists_share_iff_recovers convex_univ (convex_box _) (x₀ := breakEven d c)
-    (fun _ _ => mem_univ _) rfl hε.le, exists_recovers_iff_switches hpos hε]
+  exact (exists_share_iff_recovers (N := LinearMap.pi (yield pos A d)) (ℓ := gain d) (c := c)
+    convex_univ (convex_box _) (x₀ := breakEven d c) (fun _ _ => mem_univ _) rfl hε.le).trans
+    (exists_recovers_iff_switches hpos hε)
+
+/-- The regret is the average yield that knowing the better option would add, in AgriLib's own
+average over parcels: a share `p` of the land yields `a` and the rest `b`. -/
+theorem regret_eq_yield (a b p : ℝ) :
+    regret (a - b) p = max a b - AgriLib.Yield.rotationAverageYield ![p, 1 - p] ![a, b] := by
+  rw [regret, AgriLib.Yield.rotationAverageYield, Fin.sum_univ_two, Fin.sum_univ_two]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+  rw [add_sub_cancel, div_one, ← sub_self b, max_sub_sub_right]
+  ring
+
+/-- The same in tonnes per hectare. The second option yields `b` across the farm and the first
+`b` plus the gain, less `c` for its extra cost. The split chosen from the trial stays within `ε` of
+the better option's yield, whatever the soil, the gain and the weighing errors, if and only if
+`d + 2` strips switch. -/
+theorem exists_split_iff_switches [Finite ι] [Nonempty ι] (hpos : Function.Injective pos)
+    (hε : 0 < ε) (b c : ℝ) :
+    (∃ p : (ι → ℝ) → ℝ, (∀ y, p y ∈ Icc 0 1) ∧
+        ∀ (x : State d) (y : ι → ℝ), (∀ i, |y i - yield pos A d i x| ≤ ε) →
+          max (b + gain d x - c) b - AgriLib.Yield.rotationAverageYield ![p y, 1 - p y]
+            ![b + gain d x - c, b] ≤ ε) ↔ ∃ i, Switches pos A (d + 2) i := by
+  rw [← exists_share_iff_switches hpos hε c]
+  have hsub : ∀ x : State d, gain d x - c = b + gain d x - c - b := fun x => by ring
+  refine exists_congr fun p => and_congr_right fun _ => ⟨fun h x y hxy => ?_, fun h x y hy => ?_⟩
+  · obtain ⟨e, he, rfl⟩ := hxy
+    have := h x _ fun i => (congrArg abs (add_sub_cancel_left (yield pos A d i x) (e i))).trans_le
+      (he i)
+    rw [← regret_eq_yield, ← hsub] at this
+    exact this
+  · have := h ⟨x, mem_univ x⟩ y ⟨fun i => y i - yield pos A d i x, hy,
+      funext fun i => (add_sub_cancel (yield pos A d i x) (y i)).symm⟩
+    rw [hsub, regret_eq_yield] at this
+    exact this
 
 /-- **All land under one option.** Then only a loss of `2 * ε` can be promised. -/
 theorem exists_whole_iff_switches [Finite ι] [Nonempty ι] (hpos : Function.Injective pos)
@@ -366,16 +377,17 @@ theorem exists_whole_iff_switches [Finite ι] [Nonempty ι] (hpos : Function.Inj
     (∃ p : (ι → ℝ) → ℝ, (∀ y, p y = 0 ∨ p y = 1) ∧
         DecidesWithin (Gives univ (LinearMap.pi (yield pos A d)) (box fun _ => ε))
           (fun x => gain d x - c) (2 * ε) p) ↔ ∃ i, Switches pos A (d + 2) i := by
-  rw [exists_whole_iff_recovers convex_univ (convex_box _) (x₀ := breakEven d c)
-    (fun _ _ => mem_univ _) rfl (by linarith only [hε]), exists_recovers_iff_switches hpos hε]
+  exact (exists_whole_iff_recovers (N := LinearMap.pi (yield pos A d)) (ℓ := gain d) (c := c)
+    convex_univ (convex_box _) (x₀ := breakEven d c) (fun _ _ => mem_univ _) rfl
+    (by linarith only [hε])).trans (exists_recovers_iff_switches hpos hε)
 
 /-- No rule for the whole land promises less than `2 * ε`, whatever the layout. -/
 theorem two_mul_le_of_whole (hε : 0 ≤ ε) {C : ℝ} (hC : 0 ≤ C) {p : (ι → ℝ) → ℝ}
     (hp : ∀ y, p y = 0 ∨ p y = 1)
     (h : DecidesWithin (Gives univ (LinearMap.pi (yield pos A d)) (box fun _ => ε))
       (fun x => gain d x - c) C p) : 2 * ε ≤ C := by
-  obtain ⟨D, hD⟩ := (exists_whole_iff_recovers convex_univ (convex_box _) (x₀ := breakEven d c)
-    (fun _ _ => mem_univ _) rfl hC).mp ⟨p, hp, h⟩
+  obtain ⟨D, hD⟩ := (exists_whole_iff_recovers (ℓ := gain d) (c := c) convex_univ (convex_box _)
+    (x₀ := breakEven d c) (fun _ _ => mem_univ _) rfl hC).mp ⟨p, hp, h⟩
   exact two_mul_le_of_recovers hε hD
 
 /-! ## Three layouts on a slope -/
@@ -392,28 +404,29 @@ theorem isLeast_two_blocks (hε : 0 ≤ ε) :
   constructor
   · refine (exists_recovers_iff_pairs convex_univ _ (convex_box _) _ _).mpr fun t ht => ?_
     obtain ⟨q, hqd, h1, h2⟩ := mem_confusion_iff.mp ht
-    have hn : q.natDegree ≤ 1 := natDegree_le_of_degree_le (degree_le_of_degree_lt_succ hqd)
+    have hn : q.natDegree ≤ 1 := natDegree_le_iff_coeff_eq_zero.mpr fun m hm =>
+      (degree_lt_iff_coeff_zero q 2).mp hqd m hm
     obtain ⟨a, b, rfl⟩ := exists_eq_X_add_C_of_natDegree_le_one hn
-    have e0 := abs_le.mp (h1 0 (by simp))
-    have e1 := abs_le.mp (h1 1 (by simp))
-    have e2 := abs_le.mp (h2 2 (by simp))
-    norm_num at e0 e1 e2
-    linarith only [e0.1, e1.2, e2.1]
+    have e0 : -(2 * ε) ≤ b + t := by simpa using (abs_le.mp (h1 0 (by simp))).1
+    have e1 : a + b + t ≤ 2 * ε := by simpa using (abs_le.mp (h1 1 (by simp))).2
+    have e2 : -(2 * ε) ≤ a * 2 + b := by simpa using (abs_le.mp (h2 2 (by simp))).1
+    linarith only [e0, e1, e2]
   · rintro K ⟨D, hD⟩
     have hmem : 8 * ε ∈ confusion univ
         (LinearMap.pi (yield (fun i : Fin 4 => (i : ℝ)) {0, 1} 1)) (box fun _ => ε) (gain 1) := by
       refine mem_confusion_iff.mpr ⟨C (4 * ε) * X + C (-(10 * ε)), ?_, ?_, ?_⟩
-      · exact (degree_linear_le).trans_lt (by norm_num)
+      · exact degree_linear_le.trans_lt (by exact_mod_cast Nat.lt_succ_self 1)
       · intro i hi
         rcases hi with rfl | rfl
-        · rw [abs_le]; norm_num; constructor <;> linarith only [hε]
-        · rw [abs_le]; norm_num; constructor <;> linarith only [hε]
+        · rw [abs_le]; constructor <;> norm_num <;> linarith only [hε]
+        · rw [abs_le]; constructor <;> norm_num <;> linarith only [hε]
       · intro i hi
-        fin_cases i
-        · simp at hi
-        · simp at hi
-        · rw [abs_le]; norm_num; constructor <;> linarith only [hε]
-        · rw [abs_le]; norm_num; constructor <;> linarith only [hε]
+        have key : ∀ i : Fin 4, i ∉ ({0, 1} : Set (Fin 4)) → i = 2 ∨ i = 3 := by
+          simp only [mem_insert_iff, mem_singleton_iff]
+          decide
+        rcases key i hi with rfl | rfl
+        · rw [abs_le]; constructor <;> norm_num <;> linarith only [hε]
+        · rw [abs_le]; constructor <;> norm_num <;> linarith only [hε]
     have := confusion_le hD _ hmem
     linarith only [this]
 
@@ -425,13 +438,15 @@ theorem no_bound_side_by_side (hε : 0 ≤ ε) (K : ℝ) (D : (Fin 2 → ℝ) �
   have hmem : 2 * K + 1 ∈ confusion univ
       (LinearMap.pi (yield (fun i : Fin 2 => (i : ℝ)) {0} 1)) (box fun _ => ε) (gain 1) := by
     refine mem_confusion_iff.mpr ⟨C (2 * K + 1) * X + C (-(2 * K + 1)), ?_, ?_, ?_⟩
-    · exact (degree_linear_le).trans_lt (by norm_num)
+    · exact degree_linear_le.trans_lt (by exact_mod_cast Nat.lt_succ_self 1)
     · rintro i rfl
-      rw [abs_le]; norm_num; linarith only [hε]
+      rw [abs_le]; constructor <;> norm_num <;> linarith only [hε]
     · intro i hi
-      fin_cases i
-      · simp at hi
-      · rw [abs_le]; norm_num; linarith only [hε]
+      have key : ∀ i : Fin 2, i ∉ ({0} : Set (Fin 2)) → i = 1 := by
+        simp only [mem_singleton_iff]
+        decide
+      obtain rfl := key i hi
+      rw [abs_le]; constructor <;> norm_num <;> linarith only [hε]
   have := confusion_le hD _ hmem
   linarith only [this]
 

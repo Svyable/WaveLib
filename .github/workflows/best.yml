@@ -29,6 +29,7 @@ jobs:
           code=0
           echo "== Decision"
           lake build +WaveLib.Recovery.Decision || code=1
+          lake build +WaveLib.Recovery.AgriYield | tail -1
           echo "== StripTrial"
           lake env lean -DautoImplicit=false -DwarningAsError=true WaveLib/Recovery/StripTrial.lean || code=1
           exit $code
