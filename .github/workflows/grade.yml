@@ -36,5 +36,5 @@ jobs:
       - name: Build
         run: |
           cd lib
-          lake build --keep-going $(cat ../ci/grade/FILES) 2>&1 | tee ../build.log | tail -400
+          lake build $(cat ../ci/grade/FILES) 2>&1 | tee ../build.log | tail -400
           ! grep -E "^(warning|error):" ../build.log | grep -E 'AveragedLoss|AverageCrossing|GradeAverage'
