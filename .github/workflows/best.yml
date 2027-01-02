@@ -16,19 +16,17 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with: {persist-credentials: false, path: ci}
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with: {repository: Svyable/AgriLib, ref: c8f8b39c03ee9f513db276b6c0924feda2edcbca, persist-credentials: false, path: wl}
+        with: {repository: Svyable/WaveLib, ref: 452b001fd8b4c49d00080dc79b9028faca164e9c, persist-credentials: false, path: wl}
       - run: |
           set -euo pipefail
           curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           export PATH="$HOME/.elan/bin:$PATH"
           cd wl
           lake exe cache get
-          lake build AgriLib.YieldResponse AgriLib.Yield
-          mkdir -p src/EnergyLib/Planning lib/EnergyLib/Planning
-          cp ../ci/best/FairShares.lean src/EnergyLib/Planning/
+          lake build WaveLib.Recovery.SensorSpacing Mathlib.Order.Interval.Set.ProjIcc
+          mkdir -p lib/WaveLib/Recovery
+          cp ../ci/best/Calibration.lean WaveLib/Recovery/
           code=0
-          echo "== FairShares"
-          lake env lean -R src -DautoImplicit=false -DwarningAsError=true -o lib/EnergyLib/Planning/FairShares.olean src/EnergyLib/Planning/FairShares.lean || code=1
-          echo "== FairWater"
-          lake env bash -c 'export LEAN_PATH=$PWD/lib:$LEAN_PATH; lean -R ../ci/best -DautoImplicit=false -DwarningAsError=true -o lib/FairWater.olean ../ci/best/FairWater.lean' || code=1
+          echo "== Calibration"
+          lake env lean -R . -DautoImplicit=false -DwarningAsError=true -o lib/WaveLib/Recovery/Calibration.olean WaveLib/Recovery/Calibration.lean || code=1
           exit $code
