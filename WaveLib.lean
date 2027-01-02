@@ -43,6 +43,7 @@ public import WaveLib.Seed.EnergyBounds
 public import WaveLib.Seed.WindowBounds
 public import WaveLib.Seed.AffineRecovery
 public import WaveLib.Seed.DriftRecovery
+public import WaveLib.Seed.RobustDrift
 public import WaveLib.Seed.SpectralRecovery
 public import WaveLib.Seed.AdaptiveRecovery
 public import WaveLib.Seed.AddressedRecovery
