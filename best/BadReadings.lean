@@ -131,7 +131,8 @@ theorem exists_recoversDespite_iff_weighted [FiniteDimensional ℝ E] [Fintype �
           (box fun i : {i // i ∉ S} => ε i) ℓ C fun y => ∑ i, w i * y i + c := by
   rw [exists_recoversDespite_iff_deleted hε hK]
   exact forall₂_congr fun S _ =>
-    ⟨fun ⟨_, hD⟩ => exists_few_readings_card _ (fun i => hε i) hK hD, fun ⟨_, _, _, h⟩ => ⟨_, h⟩⟩
+    ⟨fun ⟨_, hD⟩ => exists_few_readings_card (fun i : {i // i ∉ S} => a i)
+      (ε := fun i : {i // i ∉ S} => ε i) (fun i => hε i) hK hD, fun ⟨_, _, _, h⟩ => ⟨_, h⟩⟩
 
 /-- **A weighted sum is not enough when a reading may be bad.** If it has a finite error although
 one reading may be anything, then all its weights are zero. -/
