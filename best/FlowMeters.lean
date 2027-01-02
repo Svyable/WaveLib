@@ -39,7 +39,7 @@ variable {V ι : Type*}
 
 /-- The flow from `u` to `v` on a line of susceptance `b`, as a function of all bus angles. -/
 def lineFlow (b : ℝ) (u v : V) : (V → ℝ) →ₗ[ℝ] ℝ :=
-  b • (LinearMap.proj u - LinearMap.proj v)
+  b • ((LinearMap.proj u : (V → ℝ) →ₗ[ℝ] ℝ) - LinearMap.proj v)
 
 @[simp] theorem lineFlow_apply (b : ℝ) (u v : V) (θ : V → ℝ) :
     lineFlow b u v θ = dcLineFlow b (θ u) (θ v) := rfl
