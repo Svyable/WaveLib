@@ -151,31 +151,6 @@ theorem meanScore_equal_lt_13_43 (hn₁ : #{i | b i = false} = 13)
   have h3 : (E : ℝ) * 20 < 1 * (5 ^ 13 * 5 ^ 30) := by rw [one_mul]; exact_mod_cast h2
   exact lt_div_of_weight (by positivity) (by positivity) (by norm_num) h1 h3
 
-/-- Chance `3/10` in the first stage and `47/300` in the second. -/
-private theorem drift_above (hn₁ : #{i | b i = false} = 13) (hn₂ : #{i | b i = true} = 30) :
-    67 / 1000 < meanScore (fun i ↦ if b i then (47 / 300 : ℝ) else 3 / 10)
-      (stageScore b (callsActive 3 12)) := by
-  have h1 := cast_equalTwo (callsActive 3 12) (w₁ := 7) (u₁ := 3) (w₂ := 253)
-    (u₂ := 47) (t₁ := 10) (x₁ := 3 / 10) (t₂ := 300) (x₂ := 47 / 300)
-    (q := fun i ↦ if b i then 47 / 300 else 3 / 10) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) hn₁ hn₂ (fun i hi ↦ by simp [hi]) fun i hi ↦ by simp [hi]
-  have h2 : 67 * (10 ^ 13 * 300 ^ 30) < equalTwo (callsActive 3 12) 13 30 7 3 253 47 * 1000 := by
-    decide +kernel
-  generalize equalTwo (callsActive 3 12) 13 30 7 3 253 47 = E at h1 h2
-  have h3 : (67 : ℝ) * (10 ^ 13 * 300 ^ 30) < E * 1000 := by exact_mod_cast h2
-  exact div_lt_of_weight (by positivity) (by positivity) (by norm_num) h1 h3
-
-private theorem exists_drift (hn₁ : #{i | b i = false} = 13) (hn₂ : #{i | b i = true} = 30) :
-    ∃ p : ι → ℝ, (∀ i, p i ∈ Set.Icc 0 1) ∧ ∑ i, p i = 43 * (1 / 5) ∧
-      67 / 1000 < meanScore p (stageScore b (callsActive 3 12)) := by
-  refine ⟨fun i ↦ if b i then 47 / 300 else 3 / 10, fun i ↦ ?_, ?_, drift_above hn₁ hn₂⟩
-  · dsimp only
-    split_ifs <;> constructor <;> norm_num
-  · have h : (univ.filter fun i ↦ ¬b i = true) = univ.filter fun i ↦ b i = false := by
-      ext i; simp
-    rw [sum_ite, sum_const, sum_const, h, hn₁, hn₂]
-    norm_num
-
 /-- For independent patients the design `3/13 12/43` calls a drug active with probability below
 5%, however the response chances differ between patients, as long as their average within each
 stage is at most `1/5`. -/
@@ -201,15 +176,36 @@ theorem measureReal_callsActive_lt {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
     simp only [stageScore, callsActive]
     split_ifs <;> simp
 
-end Designs
-
 /-! ### A change between the stages breaks the level -/
+
+/-- Chance `3/10` in the first stage and `47/300` in the second. -/
+private theorem drift_above (hn₁ : #{i | b i = false} = 13) (hn₂ : #{i | b i = true} = 30) :
+    67 / 1000 < meanScore (fun i ↦ if b i then (47 / 300 : ℝ) else 3 / 10)
+      (stageScore b (callsActive 3 12)) := by
+  have h1 := cast_equalTwo (callsActive 3 12) (w₁ := 7) (u₁ := 3) (w₂ := 253)
+    (u₂ := 47) (t₁ := 10) (x₁ := 3 / 10) (t₂ := 300) (x₂ := 47 / 300)
+    (q := fun i ↦ if b i then 47 / 300 else 3 / 10) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) hn₁ hn₂ (fun i hi ↦ by simp [hi]) fun i hi ↦ by simp [hi]
+  have h2 : 67 * (10 ^ 13 * 300 ^ 30) < equalTwo (callsActive 3 12) 13 30 7 3 253 47 * 1000 := by
+    decide +kernel
+  generalize equalTwo (callsActive 3 12) 13 30 7 3 253 47 = E at h1 h2
+  have h3 : (67 : ℝ) * (10 ^ 13 * 300 ^ 30) < E * 1000 := by exact_mod_cast h2
+  exact div_lt_of_weight (by positivity) (by positivity) (by norm_num) h1 h3
 
 /-- **The overall average does not protect the level.** In the design `3/13 12/43`, 43 patients
 with average chance exactly `1/5` can lead to a false call with probability above 6.7%. -/
-theorem exists_drift_above : ∃ p : Fin 43 → ℝ, (∀ i, p i ∈ Set.Icc 0 1) ∧ ∑ i, p i = 43 * (1 / 5) ∧
-    67 / 1000 < meanScore p (stageScore (fun i ↦ decide (13 ≤ i.val)) (callsActive 3 12)) := by
-  exact exists_drift (b := fun i ↦ decide (13 ≤ i.val)) (by decide +kernel) (by decide +kernel)
+theorem exists_drift_above (hn₁ : #{i | b i = false} = 13) (hn₂ : #{i | b i = true} = 30) :
+    ∃ p : ι → ℝ, (∀ i, p i ∈ Set.Icc 0 1) ∧ ∑ i, p i = 43 * (1 / 5) ∧
+      67 / 1000 < meanScore p (stageScore b (callsActive 3 12)) := by
+  refine ⟨fun i ↦ if b i then 47 / 300 else 3 / 10, fun i ↦ ?_, ?_, drift_above hn₁ hn₂⟩
+  · dsimp only
+    split_ifs <;> constructor <;> norm_num
+  · have h : (univ.filter fun i ↦ ¬b i = true) = univ.filter fun i ↦ b i = false := by
+      ext i; simp
+    rw [sum_ite, sum_const, sum_const, h, hn₁, hn₂]
+    norm_num
+
+end Designs
 
 /-! ### Random order restores it -/
 
