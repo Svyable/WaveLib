@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: 0BSD
 module
 
+public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 public import Mathlib.Analysis.Complex.Exponential
@@ -108,7 +109,7 @@ theorem IsProportionallyFair.isMaxOn (h0 : ∀ u ∈ U, ∀ j, 0 ≤ u j)
   have hP : 0 < ∏ j, z j := Finset.prod_pos fun j _ => h.2.1 j
   have h₁ : ∏ j, u j / z j ≤ 1 := by
     calc ∏ j, u j / z j ≤ ∏ j, Real.exp (u j / z j - 1) :=
-          Finset.prod_le_prod (fun j _ => div_nonneg (h0 u hu j) (h.2.1 j).le) fun j _ => by
+          Finset.prod_le_prod₀ (fun j _ => div_nonneg (h0 u hu j) (h.2.1 j).le) fun j _ => by
             have := Real.add_one_le_exp (u j / z j - 1)
             linarith
       _ = Real.exp (∑ j, (u j / z j - 1)) := (Real.exp_sum _ _).symm
@@ -319,7 +320,7 @@ theorem equalShare_total_ge (hconv : Convex ℝ U)
   rw [hS] at h₁
   have hn : (0 : ℝ) < Fintype.card ι + 1 := by positivity
   have hD : (0 : ℝ) < Fintype.card ι + 1 - S := by linarith
-  have ht0 : 0 < t := pos_of_mul_pos_of_pos_right (by linarith) hD.le
+  have ht0 : 0 < t := pos_of_mul_pos_left (by linarith) hD.le
   have hMs : 0 ≤ ∑ j, M j := Finset.sum_nonneg fun j _ => (hpos j).le
   have h₂ : 4 * S / (Fintype.card ι + 1) ^ 2 ≤ t := by
     rw [div_le_iff₀ (by positivity)]
@@ -387,13 +388,15 @@ theorem isCompact_deliverable : IsCompact (Deliverable a F cap) := by
   have hbox : IsCompact (Set.univ.pi fun j => Set.Icc (0 : ℝ) (cap j)) :=
     isCompact_univ_pi fun j => isCompact_Icc
   have hcl : IsClosed {u : ι → ℝ | ∀ l, ∑ j, a l j * u j ≤ F l} := by
-    simp only [Set.setOf_forall]
+    simp only [Set.ofPred_forall]
     exact isClosed_iInter fun l => isClosed_le
       (continuous_finsetSum _ fun j _ => continuous_const.mul (continuous_apply j))
       continuous_const
   convert hbox.inter_right hcl using 1
   ext u
-  simp [Deliverable, Set.mem_pi]
+  change _ ↔ u ∈ Set.univ.pi _ ∧ ∀ l, ∑ j, a l j * u j ≤ F l
+  rw [Set.mem_univ_pi]
+  rfl
 
 /-- Output can always be lowered when no plant relieves a line. -/
 theorem deliverable_of_le (ha : ∀ l j, 0 ≤ a l j) (hu : u ∈ Deliverable a F cap) {y : ι → ℝ}
@@ -452,7 +455,7 @@ theorem four_equal_plants (hcard : Fintype.card ι = 4) {c : ℝ} (hc : 0 < c)
     (halone : ∀ l j, a l j * c ≤ F l) :
     ∃ z, IsProportionallyFair (Deliverable a F fun _ => c) z ∧ (∀ j, c / 4 ≤ z j) ∧
       ∀ u ∈ Deliverable a F fun _ => c, 3 / 4 * ∑ j, u j ≤ ∑ j, z j := by
-  haveI : Nonempty ι := Fintype.card_pos_iff.1 (by omega)
+  have : Nonempty ι := Fintype.card_pos_iff.1 (by omega)
   obtain ⟨z, hz, h₁, h₂⟩ := exists_fair_curtailment (L := c) (fun _ => hc) (fun _ => le_rfl) halone
   refine ⟨z, hz, fun j => by simpa [hcard] using h₁ j, fun u hu => ?_⟩
   have h₃ := h₂ u hu
@@ -488,6 +491,7 @@ theorem segment_sum (u : ι → ℝ) (i : A) :
   ext j
   simp
 
+omit [Fintype ι] in
 /-- In the line network every plant alone can run at full capacity. -/
 theorem segment_alone (i : A) (j : ι) : segmentLoad A i j * 1 ≤ 1 := by
   unfold segmentLoad
@@ -571,8 +575,8 @@ theorem proportional_sharp (hA : A.Nonempty) (hcard : Fintype.card ι = A.card ^
     field_simp
     ring
 
-/-- **The guarantee for equal percentages is attained.** With `2k - 1` equal plants, `k` of them on a
-line of their own, the largest common share is `1 / k` and keeps exactly the guaranteed total. -/
+/-- **The guarantee for equal percentages is attained.** With `2k - 1` equal plants, `k` of them
+on a line of their own, the largest common share is `1 / k` and keeps exactly the guaranteed total. -/
 theorem equal_sharp (hA : A.Nonempty) (hcard : Fintype.card ι + 1 = 2 * A.card) :
     IsEqualShare (Segments A) (fun _ => 1) (1 / A.card) ∧ ∃ u ∈ Segments A, 0 < ∑ j, u j ∧
       ∑ _j : ι, 1 / (A.card : ℝ) * 1
@@ -589,7 +593,8 @@ theorem equal_sharp (hA : A.Nonempty) (hcard : Fintype.card ι + 1 = 2 * A.card)
     ring
   rw [hk]
   refine ⟨⟨⟨fun j => ?_, fun i => ?_⟩, fun t ht => ?_⟩, _, indicator_mem_segments A, ?_, ?_⟩
-  · rw [mul_one]
+  · beta_reduce
+    rw [mul_one]
     exact ⟨by positivity, (div_le_one hk0).2 hk1⟩
   · rw [segment_sum, Finset.sum_const, nsmul_eq_mul, hc]
     apply le_of_eq
