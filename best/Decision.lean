@@ -119,7 +119,8 @@ theorem exists_whole_iff (R : X → Y → Prop) (g : X → ℝ) {C : ℝ} (hC : 
     · by_cases hy : ∃ x, R x y ∧ C < g x
       · exact Or.inr (ite_eq_left hy)
       · exact Or.inl (ite_eq_right hy)
-    · by_cases hy : ∃ z, R z y ∧ C < g z
+    · beta_reduce
+      by_cases hy : ∃ z, R z y ∧ C < g z
       · rw [ite_eq_left hy]
         obtain ⟨z, hz, hgz⟩ := hy
         have hx' := (h z x y hz hx).resolve_left (not_le.mpr hgz)
@@ -303,11 +304,13 @@ theorem exists_share_iff_clipped (hK : Convex ℝ K) (hB : Convex ℝ B) {x₀ :
     have h := share_of_recovers (c := c) (mul_pos two_pos hC) hw
     rw [mul_div_cancel_left₀ C (two_ne_zero' ℝ)] at h
     refine ⟨(1 / (2 * (2 * C))) • w, (b - c + 2 * C) / (2 * (2 * C)), fun x y hxy => ?_⟩
-    have := h x y hxy
-    rw [share] at this
-    convert this using 5
-    rw [LinearMap.smul_apply, smul_eq_mul]
-    ring
+    have key : ((1 / (2 * (2 * C))) • w) y + (b - c + 2 * C) / (2 * (2 * C)) =
+        (w y + b - c + 2 * C) / (2 * (2 * C)) := by
+      rw [LinearMap.smul_apply, smul_eq_mul]
+      ring
+    beta_reduce
+    rw [key]
+    exact h x y hxy
   · rintro ⟨w, b, h⟩
     exact ⟨_, fun y => ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩, h⟩
 
