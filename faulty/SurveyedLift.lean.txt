@@ -49,7 +49,11 @@ def Approves (G : SimpleGraph V) (η : Sym2 V → ℝ) (k : ℕ) (u v : V) (L δ
 theorem ReadsOutside.add {F : Set (Sym2 V)} {x : V → ℝ} {y : V → V → ℝ}
     (h : ReadsOutside G η F x y) (s : V → ℝ) :
     ReadsOutside G η F (fun a => x a + s a) fun a b => y a b + (s a - s b) :=
-  ⟨fun a b => by rw [h.1 a b]; ring, fun a b hab => by
+  ⟨fun a b => by
+    change y a b + (s a - s b) = -(y b a + (s b - s a))
+    rw [h.1 a b]
+    ring, fun a b hab => by
+    change |y a b + (s a - s b) - (x a + s a - (x b + s b))| ≤ η s(a, b)
     rw [show y a b + (s a - s b) - (x a + s a - (x b + s b)) = y a b - (x a - x b) by ring]
     exact h.2 a b hab⟩
 
@@ -59,19 +63,19 @@ theorem exists_approval_iff (huv : u ≠ v) (L : ℝ) :
     (∃ A, Approves G η k u v L δ A) ↔ ∃ D, RecoversBlind G η k u v D (δ / 2) := by
   classical
   refine ⟨fun ⟨A, hA⟩ => ?_, fun ⟨D, hD⟩ => ⟨fun y => D y ≤ L - δ / 2, fun F x y hF hy => ?_⟩⟩
-  · obtain ⟨D, hD⟩ := (exists_decoder_iff
+  · have key := (exists_decoder_iff
       (fun (x : V → ℝ) (y : V → V → ℝ) => ∃ F : Set (Sym2 V), F.encard ≤ k ∧ ReadsOutside G η F x y)
-      (fun x => x u - x v) (δ / 2)).mpr ?_
-    · exact ⟨D, fun F x y hF hy => hD x y ⟨F, hF, hy⟩⟩
-    · rintro x x' y ⟨F, hF, hy⟩ ⟨F', hF', hy'⟩
-      -- Raise the field until the lower of the two lifts just has to be approved.
-      let s : V → ℝ := fun a => if a = u then L - δ - (x' u - x' v) else 0
-      have hu : s u = L - δ - (x' u - x' v) := ite_eq_left rfl
-      have hv : s v = 0 := ite_eq_right huv.symm
-      have h₁ := (hA F' _ _ hF' (ReadsOutside.add hy' s)).2 (by simp only [hu, hv]; linarith)
-      have h₂ := (hA F _ _ hF (ReadsOutside.add hy s)).1 h₁
-      simp only [hu, hv] at h₂
-      linarith
+      (fun x => x u - x v) (δ / 2)).mpr fun x x' y ⟨F, hF, hy⟩ ⟨F', hF', hy'⟩ => by
+        -- Raise the field until the lower of the two lifts just has to be approved.
+        let s : V → ℝ := fun a => if a = u then L - δ - (x' u - x' v) else 0
+        have hu : s u = L - δ - (x' u - x' v) := ite_eq_left rfl
+        have hv : s v = 0 := ite_eq_right huv.symm
+        have h₁ := (hA F' _ _ hF' (ReadsOutside.add hy' s)).2 (by simp only [hu, hv]; linarith)
+        have h₂ := (hA F _ _ hF (ReadsOutside.add hy s)).1 h₁
+        simp only [hu, hv] at h₂
+        linarith
+    obtain ⟨D, hD⟩ := key
+    exact ⟨D, fun F x y hF hy => hD x y ⟨F, hF, hy⟩⟩
   · have h := abs_le.mp (hD F x y hF hy)
     exact ⟨fun hA => by linarith, fun hx => by linarith⟩
 
