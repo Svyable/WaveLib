@@ -1,0 +1,29 @@
+name: Faulty links trial
+on:
+  push:
+    branches: [scratch/mathfinlib-convex-decay]
+    paths: ["faulty/**", .github/workflows/faulty.yml]
+permissions:
+  contents: read
+concurrency:
+  group: scratch-faulty
+  cancel-in-progress: true
+jobs:
+  faulty:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, path: ci}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {repository: Svyable/WaveLib, ref: 730f9d7d5ea61465ef0294c438e75cdf83b7023e, persist-credentials: false, path: wl}
+      - run: |
+          set -euo pipefail
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          cp ci/faulty/*.lean wl/WaveLib/Sampling/
+          cd wl
+          lake update; lake exe cache get
+          lake build +WaveLib.Sampling.UnwrapNetwork
+          echo "== FaultyLinks"
+          lake env lean -DautoImplicit=false -DwarningAsError=true WaveLib/Sampling/FaultyLinks.lean
