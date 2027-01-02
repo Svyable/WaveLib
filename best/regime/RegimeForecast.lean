@@ -63,10 +63,10 @@ theorem exists_isLeast_loss [Nonempty Θ] {p : Θ → Ω → ℝ} (hp : ∀ θ, 
 /-- Some forecast loses at most the log of the number of regimes in every regime. -/
 theorem exists_forecast_loss_le [Nonempty Θ] {p : Θ → Ω → ℝ} (hp : ∀ θ, IsLaw (p θ)) :
     ∃ q, Serves p q ∧ ∀ θ, excess (p θ) q ≤ log (Fintype.card Θ) := by
-  obtain ⟨w, -, -, ⟨q, hq, hle⟩, hlow⟩ := exists_isLeast_loss hp
+  obtain ⟨w, hw, -, ⟨q, hq, hle⟩, -⟩ := exists_isLeast_loss hp
   obtain ⟨W, hW, hs, h⟩ :=
     exists_shortfall_le_log_card (price := fun _ : Ω ↦ (1 : ℝ)) (fun _ ↦ one_pos) hp
-  obtain ⟨θ, hθ⟩ := exists_information_le_shortfall (w := w) (fun _ ↦ one_pos) ‹_› hp hW hs
+  obtain ⟨θ, hθ⟩ := exists_information_le_shortfall (w := w) (fun _ ↦ one_pos) hw hp hW hs
   exact ⟨q, hq, fun θ' ↦ (hle θ').trans (hθ.trans (h θ))⟩
 
 /-- When no outcome is possible in two regimes, every forecast loses at least that in some regime. -/
