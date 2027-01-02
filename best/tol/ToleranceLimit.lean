@@ -27,6 +27,8 @@ chance that the limit then covers too little should be at most `δ`.
   `fewMisses n k p` is the chance that at most `k` of `n` independent cases lie outside a part of
   share `p`.
 * `isUpperLimit_largest_iff`: the largest sample does it whenever any rule does.
+* `isUpperLimit_of_card_le`, `fewMisses_le_of_leaves_out`: a rule that leaves out the `d` largest
+  samples needs as many as if `k + d` could be changed.
 * `isLeast_samples`: how to read off the fewest samples; `samples_95_95` gives 59 samples when none
   is changed, 93 when one may be, 124 when two may be.
 
@@ -42,7 +44,7 @@ namespace WaveLib.Recovery
 
 open Finset MeasureTheory Set Filter Topology
 
-variable {n k : ℕ} {p q δ : ℝ}
+variable {n k d : ℕ} {p q δ : ℝ}
 
 /-! ### The chance of few misses -/
 
@@ -220,69 +222,121 @@ theorem measureReal_low_le (μ : Measure ℝ) [IsProbabilityMeasure μ] (hp : 0 
   have h3 := (ENNReal.ofReal_lt_iff_lt_toReal hp (measure_ne_top _ _)).1 (hpK.trans_le h2)
   exact lt_asymm h1 h3
 
-/-- The largest sample is an upper limit as soon as `fewMisses n k p ≤ δ`. -/
-theorem isUpperLimit_largest (hp : 0 ≤ p) (hp1 : p ≤ 1) (h : fewMisses n k p ≤ δ) :
-    IsUpperLimit n k p δ fun y ↦ ⨆ i, y i := by
+/-- A rule whose limit at most `d` samples exceed is an upper limit as soon as
+`fewMisses n (k + d) p ≤ δ`. -/
+theorem isUpperLimit_of_card_le {U : (Fin n → ℝ) → ℝ} (hU : ∀ y, #{i | U y < y i} ≤ d)
+    (hp : 0 ≤ p) (hp1 : p ≤ 1) (h : fewMisses n (k + d) p ≤ δ) : IsUpperLimit n k p δ U := by
   classical
   intro μ hμ
   obtain ⟨hA, hle⟩ := measureReal_low_le μ hp
   calc (Measure.pi fun _ : Fin n ↦ μ).real _
       ≤ (Measure.pi fun _ : Fin n ↦ μ).real
-          {x | #{i | x i ∉ {t | μ.real (Iic t) < p}} ≤ k} := by
+          {x | #{i | x i ∉ {t | μ.real (Iic t) < p}} ≤ k + d} := by
         refine measureReal_mono ?_
         rintro x ⟨S, y, hS, hy, hlow⟩
-        refine (card_le_card fun i hi ↦ ?_).trans hS
-        by_contra hiS
-        refine (mem_filter.1 hi).2 (lt_of_le_of_lt (measureReal_mono (Iic_subset_Iic.2 ?_)) hlow)
-        rw [← hy i hiS]
-        exact le_ciSup (Set.finite_range y).bddAbove i
-    _ = fewMisses n k (μ.real {t | μ.real (Iic t) < p}) := measureReal_few_misses μ hA
-    _ ≤ fewMisses n k p := fewMisses_mono measureReal_nonneg hle hp1
+        refine (card_le_card (t := S ∪ {i | U y < y i}) fun i hi ↦ ?_).trans
+          ((card_union_le _ _).trans (add_le_add hS (hU y)))
+        by_contra hi'
+        rw [Finset.mem_union, not_or, Finset.mem_filter, not_and, not_lt] at hi'
+        refine (Finset.mem_filter.1 hi).2
+          (lt_of_le_of_lt (measureReal_mono (Iic_subset_Iic.2 ?_)) hlow)
+        rw [← hy i hi'.1]
+        exact hi'.2 (Finset.mem_univ i)
+    _ = fewMisses n (k + d) (μ.real {t | μ.real (Iic t) < p}) := measureReal_few_misses μ hA
+    _ ≤ fewMisses n (k + d) p := fewMisses_mono measureReal_nonneg hle hp1
     _ ≤ δ := h
 
-/-- A rule must survive a law that puts a share `q` just below `p` at `0` and the rest above the
-limit that the rule states when all samples are `0`. -/
-theorem fewMisses_le_of_isUpperLimit_of_lt {U : (Fin n → ℝ) → ℝ} (h : IsUpperLimit n k p δ U)
-    (hq : 0 ≤ q) (hqp : q < p) (hp1 : p ≤ 1) : fewMisses n k q ≤ δ := by
+/-- The largest sample is an upper limit as soon as `fewMisses n k p ≤ δ`. -/
+theorem isUpperLimit_largest (hp : 0 ≤ p) (hp1 : p ≤ 1) (h : fewMisses n k p ≤ δ) :
+    IsUpperLimit n k p δ fun y ↦ ⨆ i, y i := by
+  refine isUpperLimit_of_card_le (d := 0) (fun y ↦ ?_) hp hp1 h
+  rw [Nat.le_zero, card_eq_zero, filter_eq_empty_iff]
+  exact fun i _ ↦ not_lt.2 (le_ciSup (Set.finite_range y).bddAbove i)
+
+/-- There is a law with the share `q` at `a` and the rest at `b`. -/
+theorem exists_two_point_law {a b : ℝ} (hab : a ≠ b) (hq : 0 ≤ q) (hq1 : q ≤ 1) :
+    ∃ μ : Measure ℝ, IsProbabilityMeasure μ ∧ μ.real {a} = q ∧ μ.real {b} = 1 - q := by
+  refine ⟨ENNReal.ofReal q • Measure.dirac a + ENNReal.ofReal (1 - q) • Measure.dirac b,
+    ⟨?_⟩, ?_, ?_⟩
+  · simp only [Measure.add_apply, Measure.smul_apply, measure_univ, smul_eq_mul, mul_one]
+    rw [← ENNReal.ofReal_add hq (sub_nonneg.2 hq1), add_sub_cancel, ENNReal.ofReal_one]
+  · simp [measureReal_def, hab.symm, hq]
+  · simp [measureReal_def, hab, hq1]
+
+/-- A law with the share `q` at `0` and the rest at `M > 0` defeats every rule whose limit stays
+below `M` when at most `d` samples are not `0`. -/
+theorem fewMisses_le_of_lt {U : (Fin n → ℝ) → ℝ} {M : ℝ} (h : IsUpperLimit n k p δ U) (hM : 0 < M)
+    (hU : ∀ y : Fin n → ℝ, (∀ i, y i = 0 ∨ y i = M) → #{i | y i ≠ 0} ≤ d → U y < M)
+    (hq : 0 ≤ q) (hqp : q < p) (hp1 : p ≤ 1) : fewMisses n (k + d) q ≤ δ := by
   classical
   have hq1 : q ≤ 1 := hqp.le.trans hp1
-  set M : ℝ := max (U fun _ ↦ 0) 0 + 1 with hM
-  have hM0 : M ≠ 0 := by
-    have := le_max_right (U fun _ ↦ 0) 0
-    linarith
-  have hMU : U (fun _ ↦ 0) < M := by
-    have := le_max_left (U fun _ ↦ 0) 0
-    linarith
-  let μ : Measure ℝ := ENNReal.ofReal q • Measure.dirac 0 + ENNReal.ofReal (1 - q) • Measure.dirac M
-  have hμ : IsProbabilityMeasure μ := ⟨by
-    simp only [μ, Measure.add_apply, Measure.smul_apply, measure_univ, smul_eq_mul, mul_one]
-    rw [← ENNReal.ofReal_add hq (sub_nonneg.2 hq1), add_sub_cancel, ENNReal.ofReal_one]⟩
-  have h0 : μ.real {0} = q := by
-    simp only [μ, measureReal_def, Measure.add_apply, Measure.smul_apply, smul_eq_mul,
-      Measure.dirac_apply' _ (measurableSet_singleton _), Set.indicator_apply,
-      Set.mem_singleton_iff, hM0, ite_true, ite_false, Pi.one_apply, mul_one, mul_zero, add_zero]
-    exact ENNReal.toReal_ofReal hq
-  have hU : μ.real (Iic (U fun _ ↦ 0)) ≤ q := by
-    simp only [μ, measureReal_def, Measure.add_apply, Measure.smul_apply, smul_eq_mul,
-      Measure.dirac_apply' _ measurableSet_Iic, Set.indicator_apply, Set.mem_Iic, not_le.2 hMU,
-      ite_false, Pi.one_apply, mul_zero, add_zero]
-    refine ENNReal.toReal_le_of_le_ofReal hq ?_
-    split_ifs
-    · rw [mul_one]
-    · rw [mul_zero]; exact zero_le _
+  obtain ⟨μ, hμ, h0, h1⟩ := exists_two_point_law hM.ne hq hq1
+  have hae : ∀ᵐ x ∂Measure.pi fun _ : Fin n ↦ μ, ∀ i, x i = 0 ∨ x i = M := by
+    rw [ae_all_iff]
+    intro i
+    have h2 : ∀ᵐ t ∂μ, t = 0 ∨ t = M := by
+      have h3 : μ.real ({0} ∪ {M}) = 1 := by
+        rw [measureReal_union (Set.disjoint_singleton.2 hM.ne) (measurableSet_singleton _), h0, h1,
+          add_sub_cancel]
+      have h4 := (prob_compl_eq_zero_iff
+        ((measurableSet_singleton (0 : ℝ)).union (measurableSet_singleton M))).2
+          ((ENNReal.toReal_eq_one_iff _).1 h3)
+      exact h4
+    exact (Measure.quasiMeasurePreserving_eval (fun _ : Fin n ↦ μ) i).ae h2
+  have hlow : ∀ u < M, μ.real (Iic u) ≤ q := by
+    intro u hu
+    refine (measureReal_mono (t := {M}ᶜ) fun t ht hM' ↦ ?_).trans_eq ?_
+    · rw [Set.mem_singleton_iff.1 hM'] at ht
+      exact (ht.trans_lt hu).false
+    · rw [probReal_compl_eq_one_sub (measurableSet_singleton M), h1, sub_sub_cancel]
   rw [← h0, ← measureReal_few_misses μ (measurableSet_singleton 0)]
-  refine le_trans (measureReal_mono ?_) (h μ hμ)
-  intro x hx
-  refine ⟨({i | x i ∉ ({0} : Set ℝ)} : Finset (Fin n)), fun _ ↦ 0, hx, fun i hi ↦ ?_,
-    hU.trans_lt hqp⟩
-  simpa [eq_comm] using hi
+  refine le_trans ?_ (h μ hμ)
+  refine ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono_ae ?_)
+  filter_upwards [hae] with x hx hcard
+  obtain ⟨S, hS, hSk, hSd⟩ : ∃ S ⊆ ({i | x i ∉ ({0} : Set ℝ)} : Finset (Fin n)), #S ≤ k ∧
+      #(({i | x i ∉ ({0} : Set ℝ)} : Finset (Fin n)) \ S) ≤ d := by
+    obtain ⟨S, hS, hc⟩ := Finset.exists_subset_card_eq
+      (min_le_right k #({i | x i ∉ ({0} : Set ℝ)} : Finset (Fin n)))
+    have h5 : #({i | x i ∉ ({0} : Set ℝ)} : Finset (Fin n)) ≤ k + d := hcard
+    exact ⟨S, hS, by omega, by rw [card_sdiff_of_subset hS]; omega⟩
+  refine ⟨S, fun i ↦ if i ∈ S then 0 else x i, hSk, fun i hi ↦ by simp only [hi, ite_false],
+    (hlow _ (hU _ (fun i ↦ ?_) ((card_le_card fun i hi ↦ ?_).trans hSd))).trans_lt hqp⟩
+  · split_ifs
+    exacts [Or.inl rfl, hx i]
+  · have hi' := (Finset.mem_filter.1 hi).2
+    by_cases hiS : i ∈ S
+    · simp [hiS] at hi'
+    · rw [Finset.mem_sdiff, Finset.mem_filter]
+      simp only [hiS, ite_false] at hi'
+      exact ⟨⟨Finset.mem_univ i, hi'⟩, hiS⟩
+
+/-- What holds for every share just below `p` holds for `p`. -/
+theorem fewMisses_le_of_forall_lt (hp : 0 < p) (h : ∀ q, 0 ≤ q → q < p → fewMisses n k q ≤ δ) :
+    fewMisses n k p ≤ δ := by
+  refine le_of_tendsto (((continuous_fewMisses n k).tendsto p).mono_left nhdsWithin_le_nhds) ?_
+  filter_upwards [Ioo_mem_nhdsLT hp] with q hq
+  exact h q hq.1.le hq.2
 
 /-- **Few samples cannot be enough.** Any rule needs `fewMisses n k p ≤ δ`. -/
 theorem fewMisses_le_of_isUpperLimit {U : (Fin n → ℝ) → ℝ} (h : IsUpperLimit n k p δ U)
     (hp : 0 < p) (hp1 : p ≤ 1) : fewMisses n k p ≤ δ := by
-  refine le_of_tendsto (((continuous_fewMisses n k).tendsto p).mono_left nhdsWithin_le_nhds) ?_
-  filter_upwards [Ioo_mem_nhdsLT hp] with q hq
-  exact fewMisses_le_of_isUpperLimit_of_lt h hq.1.le hq.2 hp1
+  refine fewMisses_le_of_forall_lt hp fun q hq hqp ↦ ?_
+  have h1 := le_max_left (U fun _ ↦ 0) 0
+  have h2 := le_max_right (U fun _ ↦ 0) 0
+  refine fewMisses_le_of_lt (d := 0) (M := max (U fun _ ↦ 0) 0 + 1) h (by linarith)
+    (fun y _ hy ↦ ?_) hq hqp hp1
+  rw [Nat.le_zero, card_eq_zero, filter_eq_empty_iff] at hy
+  have : y = fun _ ↦ 0 := funext fun i ↦ not_not.1 (hy (Finset.mem_univ i))
+  rw [this]
+  linarith
+
+/-- **Leaving out the largest samples is not free.** A rule that answers `0` when at most `d`
+samples are not `0`, such as the largest sample but `d`, needs `fewMisses n (k + d) p ≤ δ`. -/
+theorem fewMisses_le_of_leaves_out {U : (Fin n → ℝ) → ℝ} (h : IsUpperLimit n k p δ U)
+    (hU : ∀ y : Fin n → ℝ, #{i | y i ≠ 0} ≤ d → U y ≤ 0) (hp : 0 < p) (hp1 : p ≤ 1) :
+    fewMisses n (k + d) p ≤ δ :=
+  fewMisses_le_of_forall_lt hp fun _ hq hqp ↦
+    fewMisses_le_of_lt h one_pos (fun y _ hy ↦ (hU y hy).trans_lt one_pos) hq hqp hp1
 
 /-- Some rule states an upper limit with `k` changed samples if and only if
 `fewMisses n k p ≤ δ`. -/
