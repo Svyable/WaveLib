@@ -576,7 +576,8 @@ theorem proportional_sharp (hA : A.Nonempty) (hcard : Fintype.card ι = A.card ^
     ring
 
 /-- **The guarantee for equal percentages is attained.** With `2k - 1` equal plants, `k` of them
-on a line of their own, the largest common share is `1 / k` and keeps exactly the guaranteed total. -/
+on a line of their own, the largest common share is `1 / k` and keeps exactly the guaranteed
+total. -/
 theorem equal_sharp (hA : A.Nonempty) (hcard : Fintype.card ι + 1 = 2 * A.card) :
     IsEqualShare (Segments A) (fun _ => 1) (1 / A.card) ∧ ∃ u ∈ Segments A, 0 < ∑ j, u j ∧
       ∑ _j : ι, 1 / (A.card : ℝ) * 1
