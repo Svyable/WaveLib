@@ -25,10 +25,10 @@ jobs:
           cp ci/best/*.lean wl/WaveLib/Recovery/
           cd wl
           lake update; lake exe cache get
-          lake build +WaveLib.Recovery.GrowthScans | tail -1
+          lake build +WaveLib.Recovery.WeightedSum | tail -1
           code=0
-          echo "== BadReadings"
-          lake build +WaveLib.Recovery.BadReadings || code=1
-          echo "== BadScan"
-          lake build +WaveLib.Recovery.BadScan || code=1
+          echo "== Decision"
+          lake build +WaveLib.Recovery.Decision || code=1
+          echo "== StripTrial"
+          lake env lean -DautoImplicit=false -DwarningAsError=true WaveLib/Recovery/StripTrial.lean || code=1
           exit $code
