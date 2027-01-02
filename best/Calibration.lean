@@ -22,8 +22,8 @@ standards may be badly wrong, and nothing says which ones.
 * `not_calibratesWithin`: an error below `(e + d) / m` is out of reach with any standards.
 * `isLeast_standards`: the fewest standards are `2 * k + 1` times
   `⌈(T - 2 * C) * (M - m) / (2 * ((M + m) * C - 2 * (e + d)))⌉₊`.
-* `isLeast_calibration_error`: with `n` standards, which make `N = ⌊n / (2 * k + 1)⌋` groups, the best
-  possible error is the larger of `(e + d) / m` and
+* `isLeast_calibration_error`: with `n` standards, which make `N = ⌊n / (2 * k + 1)⌋` groups, the
+  best possible error is the larger of `(e + d) / m` and
   `((M - m) * T + 4 * N * (e + d)) / (2 * (M - m) + 2 * N * (M + m))`.
 
 For exact readings and sequential questions, the best search for a root of a function with slopes
@@ -142,8 +142,8 @@ theorem sub_le_of_standard_near {a x x' : ℝ} (hm : 0 < m) (hmM : m ≤ M) (hC0
   by_contra! h
   have h1 : 0 < m * ((x - x') / 2 - C) := mul_pos hm (by linarith)
   have h2 := mul_le_mul_of_nonneg_right hmM (show 0 ≤ (x - x') / 2 - C by linarith)
-  have h3 := two_mul_le_sub (d := d + m * ((x - x') / 2 - C)) hmM (by linarith) (by linarith)
-    hf hg ha (by linarith)
+  have h3 := two_mul_le_sub (x := x) (x' := x') (d := d + m * ((x - x') / 2 - C)) hmM (by linarith)
+    (by linarith) hf hg ha (by linarith)
   have h4 := (abs_le.mp hx).2
   linarith
 
@@ -208,8 +208,8 @@ theorem exists_hiding_pair {h : ℝ} (hmM : m < M) (he : 0 ≤ e) (hd : 0 ≤ d)
     rw [h1, abs_le]
     constructor <;> linarith
 
-/-- **With at most `2 * k` standards near `c`, two inputs around `c` stay hidden**, although they are
-more than `2 * C` apart. -/
+/-- **With at most `2 * k` standards near `c`, two inputs around `c` stay hidden**, although they
+are more than `2 * C` apart. -/
 theorem exists_hidden_inputs [Fintype ι] (hm : 0 < m) (hmM : m < M) (he : 0 ≤ e) (hd : 0 ≤ d)
     (hC0 : 0 ≤ C) (hC : e + d ≤ m * C) {c τ : ℝ} (hτ : 0 < τ)
     (hlt : #{i | (M - m) * |c - s i| ≤ (M + m) * C - 2 * (e + d)} < 2 * k + 1) :
