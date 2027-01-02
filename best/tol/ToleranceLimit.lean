@@ -6,6 +6,7 @@ Authors: Sven Hardy Benson
 module
 
 public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Measure.Real
 public import Mathlib.MeasureTheory.Measure.Regular
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
 public import Mathlib.Algebra.BigOperators.Fin
@@ -258,10 +259,18 @@ theorem exists_two_point_law {a b : ℝ} (hab : a ≠ b) (hq : 0 ≤ q) (hq1 : q
     ∃ μ : Measure ℝ, IsProbabilityMeasure μ ∧ μ.real {a} = q ∧ μ.real {b} = 1 - q := by
   refine ⟨ENNReal.ofReal q • Measure.dirac a + ENNReal.ofReal (1 - q) • Measure.dirac b,
     ⟨?_⟩, ?_, ?_⟩
-  · simp only [Measure.add_apply, Measure.smul_apply, measure_univ, smul_eq_mul, mul_one]
+  · simp only [add_apply, smul_apply, measure_univ, smul_eq_mul, mul_one]
     rw [← ENNReal.ofReal_add hq (sub_nonneg.2 hq1), add_sub_cancel, ENNReal.ofReal_one]
-  · simp [measureReal_def, hab.symm, hq]
-  · simp [measureReal_def, hab, hq1]
+  · simp only [measureReal_def, add_apply, smul_apply, smul_eq_mul,
+      Measure.dirac_apply' _ (measurableSet_singleton _), Set.indicator_apply,
+      Set.mem_singleton_iff, hab.symm, ite_true, ite_false, Pi.one_apply, mul_one, mul_zero,
+      add_zero]
+    exact ENNReal.toReal_ofReal hq
+  · simp only [measureReal_def, add_apply, smul_apply, smul_eq_mul,
+      Measure.dirac_apply' _ (measurableSet_singleton _), Set.indicator_apply,
+      Set.mem_singleton_iff, hab, ite_true, ite_false, Pi.one_apply, mul_one, mul_zero,
+      zero_add]
+    exact ENNReal.toReal_ofReal (sub_nonneg.2 hq1)
 
 /-- A law with the share `q` at `0` and the rest at `M > 0` defeats every rule whose limit stays
 below `M` when at most `d` samples are not `0`. -/
@@ -313,7 +322,7 @@ theorem fewMisses_le_of_lt {U : (Fin n → ℝ) → ℝ} {M : ℝ} (h : IsUpperL
 /-- What holds for every share just below `p` holds for `p`. -/
 theorem fewMisses_le_of_forall_lt (hp : 0 < p) (h : ∀ q, 0 ≤ q → q < p → fewMisses n k q ≤ δ) :
     fewMisses n k p ≤ δ := by
-  refine le_of_tendsto (((continuous_fewMisses n k).tendsto p).mono_left nhdsWithin_le_nhds) ?_
+  refine le_of_tendsto (x := 𝓝[<] p) (((continuous_fewMisses n k).tendsto p).mono_left nhdsWithin_le_nhds) ?_
   filter_upwards [Ioo_mem_nhdsLT hp] with q hq
   exact h q hq.1.le hq.2
 
