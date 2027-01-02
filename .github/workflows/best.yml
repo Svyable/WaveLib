@@ -2,7 +2,7 @@ name: Best error trial
 on:
   push:
     branches: [scratch/mathfinlib-convex-decay]
-    paths: ["best/**", .github/workflows/best.yml]
+    paths: ["best/**", "en/**", .github/workflows/best.yml]
 permissions:
   contents: read
 concurrency:
@@ -26,5 +26,11 @@ jobs:
           cd wl
           lake update; lake exe cache get
           echo "== FaultyLinks"
-          lake build +WaveLib.Recovery.WeightedSum
-          lake env lean -DautoImplicit=false -DwarningAsError=true WaveLib/Recovery/GrowthScans.lean
+          lake build +WaveLib.Recovery.WeightedSum | tail -1
+          mkdir -p /tmp/o/EnergyLib/Foundations
+          code=0
+          lake env lean -DautoImplicit=false -DwarningAsError=true WaveLib/Recovery/GrowthScans.lean || code=1
+          echo "== FlowMeters"
+          lake env lean -R ../ci/en -o /tmp/o/EnergyLib/Foundations/Transmission.olean ../ci/en/EnergyLib/Foundations/Transmission.lean || code=1
+          LEAN_PATH="/tmp/o" lake env bash -c 'LEAN_PATH=/tmp/o:$LEAN_PATH lean -DautoImplicit=false -DwarningAsError=true WaveLib/Recovery/FlowMeters.lean' || code=1
+          exit $code

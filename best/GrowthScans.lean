@@ -167,8 +167,8 @@ theorem exists_scans_of_model [Fintype ι] {p : ℕ} (f : Fin p → ℝ → ℝ)
 /-- **When growth can look like no growth.** Some lesion that grows at rate `g` and some lesion that
 does not grow can give the same scans if and only if the growth between the first and the last scan
 is at most `4 * ε` on the logarithmic scale. -/
-theorem growing_looks_stable_iff (hε : 0 ≤ ε) (ha : ∀ i, t a ≤ t i) (hb : ∀ i, t i ≤ t b)
-    {g : ℝ} (hg : 0 ≤ g) :
+theorem growing_looks_stable_iff (ha : ∀ i, t a ≤ t i) (hb : ∀ i, t i ≤ t b) {g : ℝ}
+    (hg : 0 ≤ g) :
     (∃ v v' : ℝ, ∃ e ∈ box (fun _ : ι => ε), ∃ e' ∈ box (fun _ : ι => ε),
       ∀ i, logVolume (t i) (v, g) + e i = logVolume (t i) (v', 0) + e' i) ↔
       g * (t b - t a) ≤ 4 * ε := by
@@ -184,7 +184,7 @@ theorem growing_looks_stable_iff (hε : 0 ≤ ε) (ha : ∀ i, t a ≤ t i) (hb 
     have key := (forall_scans_iff (ε := ε) ha hb (-(t a + t b) / 2 * g, g) (0, 0)).mpr (by
       simp only [logVolume_apply, mul_zero, add_zero, sub_zero, abs_le]
       have h0 := mul_nonneg hg (sub_nonneg.mpr (ha b))
-      refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith only [h, h0, hε])
+      refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith only [h, h0])
     refine ⟨-(t a + t b) / 2 * g, 0, fun i => -(logVolume (t i) (-(t a + t b) / 2 * g, g)) / 2,
       fun i => ?_, fun i => logVolume (t i) (-(t a + t b) / 2 * g, g) / 2, fun i => ?_, fun i => ?_⟩
     · have := abs_le.mp (key i)
@@ -206,7 +206,7 @@ theorem doubling_looks_stable_iff {ρ τ : ℝ} (hρ : 1 ≤ ρ) (hτ : 0 < τ) 
       ∀ i, logVolume (t i) (v, Real.log 2 / τ) + e i = logVolume (t i) (v', 0) + e' i) ↔
       (2 : ℝ) ^ ((t b - t a) / τ) ≤ ρ ^ 4 := by
   have h2 : 0 ≤ Real.log 2 := Real.log_nonneg one_le_two
-  rw [growing_looks_stable_iff (Real.log_nonneg hρ) ha hb (div_nonneg h2 hτ.le),
+  rw [growing_looks_stable_iff ha hb (div_nonneg h2 hτ.le),
     ← Real.log_le_log_iff (Real.rpow_pos_of_pos two_pos _) (pow_pos (one_pos.trans_le hρ) 4),
     Real.log_rpow two_pos, Real.log_pow]
   have : Real.log 2 / τ * (t b - t a) = (t b - t a) / τ * Real.log 2 := by ring
