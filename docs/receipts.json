@@ -4983,6 +4983,187 @@
         "replay": "Focused warning-fatal source and fixture with fresh leanchecker of WaveLib.Seed.CosetProbes and tests.CosetProbesAudit, exit 0"
       },
       "sourceUrl": "https://github.com/Svyable/WaveLib/blob/2c605737f5ae43a417962bfdd75e35913ea766f1/WaveLib/Seed/CosetProbes.lean"
+    },
+    {
+      "module": "WaveLib.Forecasting.SmoothHorizon",
+      "source": "WaveLib/Forecasting/SmoothHorizon.lean",
+      "sourceBlob": "ea1fa8e6ddf5a7b20d05ac1e62b498ec613bb5a7",
+      "proofCommit": "e382028c756ac0123fee8d3dbc725eac31abf039",
+      "dependencyBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "5233d15dbc9643805cde86542ecf46607089641a"
+      },
+      "externalDependencyPins": {
+        "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "mathlibManifestBlob": "cfae335763cd8a978c9ea420c6c3998abf70acab",
+        "transitive": [
+          {
+            "name": "plausible",
+            "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+          },
+          {
+            "name": "LeanSearchClient",
+            "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+          },
+          {
+            "name": "importGraph",
+            "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+          },
+          {
+            "name": "proofwidgets",
+            "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+          },
+          {
+            "name": "aesop",
+            "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+          },
+          {
+            "name": "Qq",
+            "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+          },
+          {
+            "name": "batteries",
+            "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+          },
+          {
+            "name": "Cli",
+            "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+          }
+        ]
+      },
+      "build": {
+        "jobs": 7085,
+        "run": "https://github.com/Svyable/WaveLib/actions/runs/53231710177/job/164846095003",
+        "conclusion": "success"
+      },
+      "audit": {
+        "kind": "mixed",
+        "names": [
+          "WaveLib.SmoothHorizon.PastZero",
+          "WaveLib.SmoothHorizon.Admissible",
+          "WaveLib.SmoothHorizon.pastZero_jet",
+          "WaveLib.SmoothHorizon.admissible_secant_bound",
+          "WaveLib.SmoothHorizon.admissible_future_bound",
+          "WaveLib.SmoothHorizon.rate",
+          "WaveLib.SmoothHorizon.rate_smooth",
+          "WaveLib.SmoothHorizon.rate_bounds",
+          "WaveLib.SmoothHorizon.rise",
+          "WaveLib.SmoothHorizon.rise_hasDerivAt",
+          "WaveLib.SmoothHorizon.rise_smooth",
+          "WaveLib.SmoothHorizon.rise_pastZero",
+          "WaveLib.SmoothHorizon.rise_admissible",
+          "WaveLib.SmoothHorizon.admissible_neg",
+          "WaveLib.SmoothHorizon.rise_endpoint",
+          "WaveLib.SmoothHorizon.admissible_pair_near",
+          "WaveLib.SmoothHorizon.minimax_isLeast",
+          "WaveLib.SmoothHorizon.smooth_no_finite_predictor",
+          "WaveLib.SmoothHorizon.two_second_sensor"
+        ],
+        "allowed": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "axiomsByName": {
+          "WaveLib.SmoothHorizon.PastZero": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SmoothHorizon.Admissible": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SmoothHorizon.pastZero_jet": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SmoothHorizon.admissible_secant_bound": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SmoothHorizon.admissible_future_bound": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SmoothHorizon.rate": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SmoothHorizon.rate_smooth": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SmoothHorizon.rate_bounds": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SmoothHorizon.rise": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SmoothHorizon.rise_hasDerivAt": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SmoothHorizon.rise_smooth": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SmoothHorizon.rise_pastZero": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SmoothHorizon.rise_admissible": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SmoothHorizon.admissible_neg": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SmoothHorizon.rise_endpoint": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SmoothHorizon.admissible_pair_near": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SmoothHorizon.minimax_isLeast": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SmoothHorizon.smooth_no_finite_predictor": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "WaveLib.SmoothHorizon.two_second_sensor": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        "replay": "Focused native build and warning-fatal leaf; independent fresh leanchecker of WaveLib.Forecasting.SmoothHorizon exit 0"
+      },
+      "sourceUrl": "https://github.com/Svyable/WaveLib/blob/e382028c756ac0123fee8d3dbc725eac31abf039/WaveLib/Forecasting/SmoothHorizon.lean"
     }
   ]
 }

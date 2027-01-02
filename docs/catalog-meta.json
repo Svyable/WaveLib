@@ -1849,5 +1849,119 @@
     "family": "Adaptive design",
     "title": "Exact reference count for threshold chains",
     "summary": "On 2n ordered levels the smallest reference set contains n states. The even levels suffice."
+  },
+  "WaveLib.SmoothHorizon.PastZero": {
+    "family": "Smooth forecasting",
+    "title": "Zero observed history",
+    "statement": "∀ t≤0, f(t)=0",
+    "summary": "Signed scalar history through the boundary."
+  },
+  "WaveLib.SmoothHorizon.Admissible": {
+    "family": "Smooth forecasting",
+    "title": "Smooth bounded-rate continuation",
+    "statement": "C∞, zero past, and |f′(t)|≤L",
+    "summary": "Smoothness is not analyticity; rate bound is global."
+  },
+  "WaveLib.SmoothHorizon.pastZero_jet": {
+    "family": "Smooth forecasting",
+    "title": "Flat boundary jet",
+    "statement": "iteratedDeriv n f 0=0",
+    "summary": "Every boundary derivative vanishes under zero smooth history."
+  },
+  "WaveLib.SmoothHorizon.admissible_secant_bound": {
+    "family": "Smooth forecasting",
+    "title": "Sharp rate secant envelope",
+    "statement": "s≤t ⇒ |f(t)−f(s)|≤L(t−s)",
+    "summary": "Native mean-value comparison."
+  },
+  "WaveLib.SmoothHorizon.admissible_future_bound": {
+    "family": "Smooth forecasting",
+    "title": "Future horizon envelope",
+    "statement": "h>0 ⇒ |f(h)|≤Lh",
+    "summary": "Zero is a valid horizon forecast under the bound."
+  },
+  "WaveLib.SmoothHorizon.rate": {
+    "family": "Smooth forecasting",
+    "title": "Smooth transition velocity",
+    "statement": "L·smoothTransition(t/δ)",
+    "summary": "Classical Mathlib smooth transition."
+  },
+  "WaveLib.SmoothHorizon.rate_smooth": {
+    "family": "Smooth forecasting",
+    "title": "Smooth transition regularity",
+    "statement": "C∞ rate",
+    "summary": "The velocity is smooth across the entire line."
+  },
+  "WaveLib.SmoothHorizon.rate_bounds": {
+    "family": "Smooth forecasting",
+    "title": "Transition rate enclosure",
+    "statement": "0≤rate≤L for L≥0",
+    "summary": "Deterministic velocity cap."
+  },
+  "WaveLib.SmoothHorizon.rise": {
+    "family": "Smooth forecasting",
+    "title": "Integrated smooth continuation",
+    "statement": "rise(t)=∫₀ᵗ rate(u) du",
+    "summary": "An explicit classical smooth witness."
+  },
+  "WaveLib.SmoothHorizon.rise_hasDerivAt": {
+    "family": "Smooth forecasting",
+    "title": "Exact continuation derivative",
+    "statement": "rise′(t)=rate(t)",
+    "summary": "Native fundamental theorem of calculus."
+  },
+  "WaveLib.SmoothHorizon.rise_smooth": {
+    "family": "Smooth forecasting",
+    "title": "Integrated smoothness",
+    "statement": "C∞ rise",
+    "summary": "Smoothness of the actual integrated function."
+  },
+  "WaveLib.SmoothHorizon.rise_pastZero": {
+    "family": "Smooth forecasting",
+    "title": "All-past agreement",
+    "statement": "rise(t)=0 for every t≤0, δ>0",
+    "summary": "The witness has exactly zero observed past."
+  },
+  "WaveLib.SmoothHorizon.rise_admissible": {
+    "family": "Smooth forecasting",
+    "title": "Admissible positive witness",
+    "statement": "L≥0,δ>0 ⇒ Admissible L rise",
+    "summary": "Global derivative bound with flat past."
+  },
+  "WaveLib.SmoothHorizon.admissible_neg": {
+    "family": "Smooth forecasting",
+    "title": "Opposite admissible witness",
+    "statement": "Admissible L f ⇒ Admissible L (−f)",
+    "summary": "Signed symmetry, not a positivity claim."
+  },
+  "WaveLib.SmoothHorizon.rise_endpoint": {
+    "family": "Smooth forecasting",
+    "title": "Transition-loss certificate",
+    "statement": "0<δ≤h ⇒ rise(h)≥L(h−δ), L≥0",
+    "summary": "Explicit near-extremal bound, no limit integral."
+  },
+  "WaveLib.SmoothHorizon.admissible_pair_near": {
+    "family": "Smooth forecasting",
+    "title": "Sharp pairwise uncertainty",
+    "statement": "L,h,e>0 ⇒ ∃ f,g: f(h)−g(h)>2Lh−e",
+    "summary": "Near-attainment by opposite smooth continuations."
+  },
+  "WaveLib.SmoothHorizon.minimax_isLeast": {
+    "family": "Smooth forecasting",
+    "title": "Exact smooth-history minimax",
+    "statement": "L,h>0 ⇒ minimum uniform error=Lh",
+    "summary": "Zero forecast attains the guarantee; error is a supremum."
+  },
+  "WaveLib.SmoothHorizon.smooth_no_finite_predictor": {
+    "family": "Smooth forecasting",
+    "title": "No finite guarantee from smooth data alone",
+    "statement": "∀ z,r, h>0, ∃ smooth zero-past f: |f(h)−z|>r",
+    "summary": "Dropping the rate bound destroys finite worst-case prediction."
+  },
+  "WaveLib.SmoothHorizon.two_second_sensor": {
+    "family": "Smooth forecasting",
+    "title": "Unit-rate two-second sensor",
+    "statement": "Exact minimax error 2",
+    "summary": "Concrete abstract sensor application."
   }
 }
