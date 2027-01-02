@@ -89,18 +89,10 @@ theorem holdTime_logistic (hr : 0 < r) (h0 : 0 < R₀) (hL : L ≤ R₀) (hR : R
     have h1 := hroom s hs
     have h2 := ((((hasDerivAt_exp s).const_mul R₀).div_const C).const_sub 1).log h1.ne'
     refine (((hasDerivAt_id s).sub h2).div_const r).congr_deriv ?_
-    have h3 := h1.ne'
-    rw [mul_inv, div_eq_inv_mul]
-    congr 1
-    rw [eq_comm, inv_eq_iff_eq_inv, ← one_div, eq_div_iff]
-    · rw [mul_sub, mul_one, mul_div_cancel₀ _ h3]
+    have h3 : 1 - -(R₀ * exp s / C) / (1 - R₀ * exp s / C) = (1 - R₀ * exp s / C)⁻¹ := by
+      rw [eq_inv_iff_mul_eq_one₀ h1.ne', sub_mul, div_mul_cancel₀ _ h1.ne']
       ring
-    · intro h4
-      have h5 : 1 - -(R₀ * exp s / C) / (1 - R₀ * exp s / C) = (1 - R₀ * exp s / C)⁻¹ := by
-        rw [eq_inv_iff_mul_eq_one₀ h3, sub_mul, div_mul_cancel₀ _ h3]
-        ring
-      rw [h5] at h4
-      exact inv_ne_zero h3 h4
+    rw [h3, mul_inv, div_eq_inv_mul]
   have hint : holdTime (logisticRate r C) L R₀ K =
       ∫ s in (0 : ℝ)..log (K / R₀), (r * (1 - R₀ * exp s / C))⁻¹ := by
     refine intervalIntegral.integral_congr fun s hs ↦ ?_
@@ -113,13 +105,14 @@ theorem holdTime_logistic (hr : 0 < r) (h0 : 0 < R₀) (hL : L ≤ R₀) (hR : R
   rw [hint, intervalIntegral.integral_eq_sub_of_hasDerivAt hd hcont.intervalIntegrable, hexp,
     ← sub_div]
   congr 1
-  have h1 : 0 < 1 - K / C := sub_pos.2 ((div_lt_one hC).2 hK)
-  have h2 : 0 < 1 - R₀ / C := sub_pos.2 ((div_lt_one hC).2 (hR.trans_lt hK))
-  rw [exp_zero, mul_one, zero_sub, sub_neg_eq_add, ← sub_eq_iff_eq_add.symm.mpr rfl,
-    ← log_div (div_pos hK0 h0).ne' h1.ne', ← log_mul (by positivity) h2.ne']
-  congr 1
-  have h3 : C - K ≠ 0 := (sub_pos.2 hK).ne'
-  field_simp
+  have h1 : 0 < C - K := sub_pos.2 hK
+  have h2 : 0 < C - R₀ := sub_pos.2 (hR.trans_lt hK)
+  have h3 : 1 - K / C = (C - K) / C := by rw [sub_div, div_self hC.ne']
+  have h4 : 1 - R₀ / C = (C - R₀) / C := by rw [sub_div, div_self hC.ne']
+  rw [exp_zero, mul_one, h3, h4, log_div hK0.ne' h0.ne', log_div h1.ne' hC.ne',
+    log_div h2.ne' hC.ne', log_div (by positivity) (by positivity), log_mul hK0.ne' h2.ne',
+    log_mul h0.ne' h1.ne']
+  ring
 
 /-- **Killing all susceptible pests at once** leaves the field at or below the threshold for at most
 `log (K (C - R₀) / (R₀ (C - K))) / r` days. -/
