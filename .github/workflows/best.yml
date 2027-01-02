@@ -31,4 +31,6 @@ jobs:
           lake env lean -R src $strict -o .lake/build/lib/lean/MathFinLib/Choice/Performance/ScenarioCost.olean src/MathFinLib/Choice/Performance/ScenarioCost.lean || code=1
           echo "== Regime"
           lake env lean -R ../ci/best/regime $strict ../ci/best/regime/RegimeForecast.lean || code=1
+          echo "== Tol"
+          lake env lean -R ../ci/best/tol $strict ../ci/best/tol/ToleranceLimit.lean || code=1
           exit $code
