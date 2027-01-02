@@ -52,6 +52,9 @@ jobs:
           try '/^theorem two_pow_le_abs_det_attained/,/:= by/s/(2 : ℝ) ^ (q \* (Fintype.card (Fin R ⊕ Fin k) - R)) =/(2 : ℝ) ^ (q * (Fintype.card (Fin R ⊕ Fin k) - R) + 1) =/'
           try '/^theorem two_pow_le_abs_det_attained/,/:= by/s/rank = R ∧/rank = R + 1 ∧/'
           try '/^theorem rank_eq_card_of_add_eq_one/s/ (hq : 1 ≤ q)//'
+          try '/^theorem det_ne_zero_of_add_eq/s/ (hq : 1 ≤ q)//'
+          try '/^theorem one_le_abs_error/s/ (hq : 1 ≤ q)//'
+          try '/^theorem exists_det_eq_zero_of_small_error/,/:= by/s/|E i k| ≤ (2 ^ (j + 1) : ℝ)⁻¹/|E i k| ≤ (2 ^ (j + 2) : ℝ)⁻¹/'
           try '/^theorem mul_sub_le_of_add_eq_one/,/:= by/s/    q \* (Fintype.card n - R) ≤ b \* R := by/    q * Fintype.card n ≤ b * R := by/'
       - name: Audit the axioms of every declaration
         if: matrix.check == 'controls'
@@ -62,7 +65,7 @@ jobs:
           src = open("WaveLib/Quantization/WrappedMinor.lean").read()
           assert not re.search(r"\b(sorry|admit|native_decide|axiom)\b", src)
           names = ["WaveLib.WrappedMinor." + x for x in re.findall(r"^(?:theorem|def|lemma) ([\w.]+)", src, re.M)]
-          assert len(names) == len(set(names)) == 6, (len(names), names)
+          assert len(names) == len(set(names)) == 9, (len(names), names)
           with open("/tmp/Audit.lean", "w") as f:
               print("import WaveLib.Quantization.WrappedMinor", file=f)
               for name in names:

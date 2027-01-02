@@ -94,7 +94,8 @@ theorem two_pow_le_abs_det (A B : Matrix n n ℤ) (b q R : ℕ)
         have hmap : (T.piecewise A' B' : Matrix n n ℝ) =
             (Int.castRingHom ℝ).mapMatrix (T.piecewise A B : Matrix n n ℤ) := by
           funext i j
-          by_cases hi : i ∈ T <;> simp [Finset.piecewise, hi, hA', hB']
+          by_cases hi : i ∈ T <;>
+            simp [Finset.piecewise, hi, hA', hB', RingHom.mapMatrix_apply, Matrix.map_apply]
         exact (congrArg Matrix.det hmap).trans (RingHom.map_det _ _).symm
       refine ⟨2 ^ (b * (R - T.card) + q * ((Fintype.card n - T.card) -
         (Fintype.card n - R))) * Matrix.det (T.piecewise A B : Matrix n n ℤ), ?_⟩
@@ -224,6 +225,70 @@ theorem mul_sub_le_of_add_eq_one (A B : Matrix n n ℤ) (b q R : ℕ)
   have := two_pow_le_abs_det A B b q R hR (by rw [h, det_one]; exact one_ne_zero)
   rw [h, det_one, abs_one, mul_one] at this
   exact (pow_le_pow_iff_right₀ one_lt_two).mp this
+
+/-- **Exact lifting with no real error.** If `Y` has odd determinant and `2⁻ᵇ A + 2 ^ q B = Y`
+with `q ≥ 1`, then `2⁻ᵇ A` is nonsingular: reduction mod 2 sees `Y` through the integer
+matrix `2⁻ᵇ A = Y - 2 ^ q B`. -/
+theorem det_ne_zero_of_add_eq (Y A B : Matrix n n ℤ) (b q : ℕ) (hq : 1 ≤ q)
+    (hY : ((Int.castRingHom (ZMod 2)).mapMatrix Y).det ≠ 0)
+    (h : (2 ^ b : ℝ)⁻¹ • A.map (Int.cast : ℤ → ℝ) + (2 ^ q : ℝ) • B.map Int.cast =
+      Y.map Int.cast) :
+    det ((2 ^ b : ℝ)⁻¹ • A.map (Int.cast : ℤ → ℝ)) ≠ 0 := by
+  set M : Matrix n n ℤ := Y - (2 ^ q : ℤ) • B with hM
+  have hZ : (2 ^ b : ℝ)⁻¹ • A.map (Int.cast : ℤ → ℝ) = (Int.castRingHom ℝ).mapMatrix M := by
+    rw [eq_sub_of_add_eq h]
+    ext i j
+    simp only [hM, RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.sub_apply,
+      Matrix.smul_apply, smul_eq_mul]
+    push_cast
+    ring
+  have h2z : (2 : ZMod 2) = 0 := by decide
+  have h2 : (Int.castRingHom (ZMod 2)).mapMatrix M = (Int.castRingHom (ZMod 2)).mapMatrix Y := by
+    obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
+    ext i j
+    simp only [hM, RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.sub_apply,
+      Matrix.smul_apply, smul_eq_mul]
+    push_cast
+    simp [pow_succ, h2z]
+  have hD : M.det ≠ 0 := by
+    intro h0
+    apply hY
+    rw [← h2, ← RingHom.map_det, h0, map_zero]
+  rw [hZ, ← RingHom.map_det]
+  exact (Int.cast_ne_zero).mpr hD
+
+/-- **No single-site drop.** On one site the only singular `Z` is `0`, and then the real error
+must carry the odd integer `1 - 2 ^ q B`, so it is at least `1`. -/
+theorem one_le_abs_error (B : ℤ) (q : ℕ) (hq : 1 ≤ q) (E : ℝ)
+    (h : (2 ^ q : ℝ) * B + E = 1) : 1 ≤ |E| := by
+  have hE : E = ((1 - 2 ^ q * B : ℤ) : ℝ) := by push_cast; linarith
+  have hne : (1 - 2 ^ q * B : ℤ) ≠ 0 := by
+    obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
+    intro h0
+    have h1 : (2 : ℤ) ∣ 1 := ⟨2 ^ r * B, by rw [pow_succ] at h0; linarith⟩
+    norm_num at h1
+  rw [hE, ← Int.cast_abs]
+  exact_mod_cast Int.one_le_abs hne
+
+/-- **Naive lifting fails from two sites.** For every `j`, a real error of size `2⁻⁽ʲ⁺¹⁾` lets a
+singular `Z = 2⁻⁽ʲ⁺¹⁾ A` stand in for the identity modulo `2`: `1 = Z + 2 B + E`. With `n = 2 ^ j`,
+`Z = !![1, 2n; 2n + 2⁻⁽ʲ⁺¹⁾, 4n² + 1]`. -/
+theorem exists_det_eq_zero_of_small_error (j : ℕ) :
+    ∃ (A B : Matrix (Fin 2) (Fin 2) ℤ) (E : Matrix (Fin 2) (Fin 2) ℝ),
+      (2 ^ (j + 1) : ℝ)⁻¹ • A.map (Int.cast : ℤ → ℝ) + (2 : ℝ) • B.map Int.cast + E = 1 ∧
+      (∀ i k, |E i k| ≤ (2 ^ (j + 1) : ℝ)⁻¹) ∧
+      det ((2 ^ (j + 1) : ℝ)⁻¹ • A.map (Int.cast : ℤ → ℝ)) = 0 := by
+  refine ⟨!![2 ^ (j + 1), 2 ^ (j + 1) * (2 * 2 ^ j); 2 ^ (j + 1) * (2 * 2 ^ j) + 1,
+      2 ^ (j + 1) * (4 * (2 ^ j) ^ 2 + 1)], !![0, -2 ^ j; -2 ^ j, -2 * (2 ^ j) ^ 2],
+    !![0, 0; -(2 ^ (j + 1) : ℝ)⁻¹, 0], ?_, ?_, ?_⟩
+  · ext i k
+    fin_cases i <;> fin_cases k <;> simp <;> (try field_simp) <;> ring
+  · intro i k
+    fin_cases i <;> fin_cases k <;> simp <;> positivity
+  · rw [Matrix.det_fin_two]
+    simp
+    field_simp
+    ring
 
 end
 
