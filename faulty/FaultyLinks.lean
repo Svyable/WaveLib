@@ -175,11 +175,11 @@ theorem exists_union_eq_of_encard_le (hF : F.encard ≤ (2 * k : ℕ)) :
   obtain hk | hk := le_total F.encard k
   · exact ⟨F, ∅, hk, by simp, by simp⟩
   · obtain ⟨A, hA, hAk⟩ := Set.exists_subset_encard_eq hk
-    refine ⟨A, F \ A, hAk.le, ?_, Set.union_diff_cancel hA⟩
+    refine ⟨A, F \ A, hAk.le, ?_, Set.union_sdiff_cancel hA⟩
     have h := Set.encard_sdiff_add_encard_of_subset hA
     rw [hAk] at h
     rw [← h, two_mul, Nat.cast_add] at hF
-    exact (ENat.add_le_add_iff_right (ENat.coe_ne_top k)).mp hF
+    exact (ENat.add_le_add_iff_right (ENat.natCast_ne_top k)).mp hF
 
 /-- **When the bad links are not known.** A decoder that is right within `C` exists if and only if
 `u` and `v` stay joined at distance at most `C` whichever `2 * k` links are deleted. -/
