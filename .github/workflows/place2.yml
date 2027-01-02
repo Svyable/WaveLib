@@ -1,0 +1,40 @@
+name: Place2 trial
+on:
+  push:
+    branches: [scratch/mathfinlib-convex-decay]
+    paths: ['place2/**', .github/workflows/place2.yml]
+permissions:
+  contents: read
+concurrency:
+  group: scratch-place2
+  cancel-in-progress: true
+jobs:
+  place2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, path: ci}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {repository: Svyable/WaveLib, ref: 6ad267dbd28fc1182add8660f97323de0b01a48b, persist-credentials: false, path: wl}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {repository: Svyable/EnergyLib, ref: 4b651a507b5b992be491202cd303475025bd1dc2, persist-credentials: false, path: el}
+      - run: |
+          set -euo pipefail
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          cp ci/place2/NetworkError.lean wl/WaveLib/Sampling/
+          cd el
+          lake update; lake exe cache get
+          lake build EnergyLib.Foundations.Transmission
+          cat > /tmp/go.sh <<'S'
+          set -euo pipefail
+          mkdir -p /tmp/lib; export LEAN_PATH="/tmp/lib:$LEAN_PATH"
+          c() { mkdir -p "/tmp/lib/$(dirname "$2")"; echo "-- $2"; lean -R "$1" -DautoImplicit=false -DwarningAsError=true -o "/tmp/lib/$2.olean" "$1/$2.lean"; }
+          for m in WaveLib/Seed/Sampling WaveLib/Sampling/Slew WaveLib/Sampling/Unwrap WaveLib/Sampling/SlipRate WaveLib/Sampling/UnwrapNetwork WaveLib/Sampling/NetworkError; do c ../wl $m; done
+          c ../ci/place2 PhasorPlacement
+          echo "== PlacementError"
+          c ../ci/place2 PlacementError
+          echo "compiled"
+          S
+          lake env bash /tmp/go.sh
