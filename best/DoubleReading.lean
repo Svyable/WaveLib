@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 public import WaveLib.Recovery.Repeat
 
 /-!
@@ -132,11 +133,11 @@ theorem run_protocol {x : ι → ℝ} {L : List ι} (hL : L.Nodup) {g₀ g : ι 
   | cons i L ih =>
     obtain ⟨hi, hL⟩ := List.nodup_cons.mp hL
     rw [protocol] at h
-    obtain ⟨a, b₁, n₁, h, rfl, rfl⟩ := run_read h
-    obtain ⟨a', b₂, n₂, h, rfl, rfl⟩ := run_read h
+    obtain ⟨a, b₁, n₁, h₁, rfl, rfl⟩ := run_read h
+    obtain ⟨a', b₂, n₂, h₂, rfl, rfl⟩ := run_read h₁
     by_cases hab : |a - a'| ≤ 2 * ε
-    · rw [ite_eq_left hab] at h
-      obtain ⟨hout, hin⟩ := ih hL h
+    · rw [ite_eq_left hab] at h₂
+      obtain ⟨hout, hin⟩ := ih hL h₂
       refine ⟨fun j hj => ?_, fun j hj => ?_⟩
       · obtain ⟨hji, hjL⟩ := not_or.mp (List.mem_cons.not.mp hj)
         simpa [Pi.single_eq_of_ne hji, Function.update_of_ne hji] using hout j hjL
@@ -151,9 +152,9 @@ theorem run_protocol {x : ι → ℝ} {L : List ι} (hL : L.Nodup) {g₀ g : ι 
         omega
       · have hji : j ≠ i := fun e => hi (e ▸ hjL)
         simpa [Pi.single_eq_of_ne hji] using hin j hjL
-    · rw [ite_eq_right hab] at h
-      obtain ⟨c, b₃, n₃, h, rfl, rfl⟩ := run_read h
-      obtain ⟨hout, hin⟩ := ih hL h
+    · rw [ite_eq_right hab] at h₂
+      obtain ⟨c, b₃, n₃, h₃, rfl, rfl⟩ := run_read h₂
+      obtain ⟨hout, hin⟩ := ih hL h₃
       refine ⟨fun j hj => ?_, fun j hj => ?_⟩
       · obtain ⟨hji, hjL⟩ := not_or.mp (List.mem_cons.not.mp hj)
         simpa [Pi.single_eq_of_ne hji, Function.update_of_ne hji] using hout j hjL
@@ -218,6 +219,7 @@ theorem isLeast_readings_tight [Fintype ι] (hε : 0 < ε) :
   convert isLeast_total_tight (ι := ι) hε le_rfl (by linarith) 1 using 1
   ring
 
+omit [DecidableEq ι] in
 /-- **A fall by 30 percent, proved by the reports.** The sums of the reported diameters at two
 visits prove that the true sum fell by at least 30 percent once it does after every diameter is
 moved by `C` against the claim. -/
