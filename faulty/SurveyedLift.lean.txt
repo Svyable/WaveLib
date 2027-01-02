@@ -14,6 +14,8 @@ at most `ε`, but up to `k` sights are blunders, such as a misread staff, and no
 
 * `no_lift_from_loop`: one closed loop through all stations is not enough to repair a single
   blunder, however many stations it has. The loop does not close, and that is all it says.
+* `exists_lift_of_three_routes`: three routes that share no sight are enough for one blunder. The
+  error is at most that of carrying the level along the longest of them without any blunder.
 * `isLeast_energyError`: if every pair among `n ≥ 2 * k + 2` stations is sighted, the pumping energy
   is known within the energy of lifting the water by `2 * ε`, and no method does better.
 * `exists_approval_iff`: a rule that never approves a pump for a lift above its limit, and approves
@@ -91,6 +93,16 @@ theorem no_lift_from_loop {n : ℕ} {u v : Fin (n + 3)} (huv : u ≠ v) (hε : 0
     · exact Or.inr (by rw [Set.mem_singleton_iff, ← h]; simp)
     · exact Or.inl (by rw [← h]; simp)
 
+/-- **Three separate routes are enough.** If levels are carried from the source to the field along
+three routes that share no sight, of at most `n` sights each, the lift is known within `n * ε`
+although any one sight may be a blunder. -/
+theorem exists_lift_of_three_routes (hε : 0 ≤ ε) (n : ℕ) (p : Fin 3 → G.Walk u v)
+    (hp : Pairwise fun i j => (p i).edges.Disjoint (p j).edges) (hn : ∀ i, (p i).length ≤ n) :
+    ∃ D, RecoversBlind G (fun _ => ε) 1 u v D (n * ε) := by
+  refine exists_recoversBlind_of_routes (k := 1) (fun _ => hε) p hp fun i => ?_
+  rw [List.map_const', List.sum_replicate, nsmul_eq_mul, Walk.length_edges]
+  exact mul_le_mul_of_nonneg_right (by exact_mod_cast hn i) hε
+
 /-- **The pumping energy.** With every pair among at least `2 * k + 2` stations sighted and at most
 `k ≥ 1` blunders, the energy for lifting the volume `Q` is known within the energy of lifting it by
 `2 * ε`, and no method does better. -/
@@ -124,10 +136,10 @@ theorem exists_approval_of_all_pairs_iff [Fintype V] (huv : u ≠ v) (hk : 1 ≤
   rw [exists_approval_iff huv, exists_recoversBlind_top_iff huv hk hε]
   exact and_congr_right fun _ => ⟨fun h => by linarith, fun h => by linarith⟩
 
-/-- Four stations and six sights within 5 mm, one of which may be a blunder: a pump is approved
-safely with a margin of 20 mm, and with no smaller one. -/
+/-- Four stations and six sights within 50 mm, one of which may be a blunder: a pump is approved
+safely with a margin of 200 mm, and with no smaller one. -/
 theorem four_stations {u v : Fin 4} (huv : u ≠ v) (L : ℝ) :
-    IsLeast {δ | ∃ A, Approves (⊤ : SimpleGraph (Fin 4)) (fun _ => 5) 1 u v L δ A} 20 := by
+    IsLeast {δ | ∃ A, Approves (⊤ : SimpleGraph (Fin 4)) (fun _ => 50) 1 u v L δ A} 200 := by
   refine ⟨(exists_approval_of_all_pairs_iff huv le_rfl (by norm_num) L).mpr ⟨by simp, by norm_num⟩,
     fun δ hδ => ?_⟩
   linarith [((exists_approval_of_all_pairs_iff huv le_rfl (by norm_num) L).mp hδ).2]

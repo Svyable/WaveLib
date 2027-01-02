@@ -20,6 +20,8 @@ which ones they are. The quantity to recover is `x u - x v`.
   infinite networks, walks whose bounds come as close to `C` as you like).
 * `exists_recoversBlind_iff_informed`: so not knowing which `k` readings are bad costs exactly as
   much as losing twice as many links and knowing which.
+* `exists_recoversBlind_of_routes`: `2 * k + 1` routes that share no edge are enough, and the error
+  is then at most that of the longest one.
 * `isLeast_blindError`: the best worst-case error is the largest distance between `u` and `v` left
   after deleting `2 * k` edges.
 * `exists_bounded_iff_isEdgeReachable`: there is a finite error at all if and only if `u` and `v`
@@ -205,6 +207,26 @@ theorem exists_recoversBlind_iff (hη : ∀ e, 0 ≤ η e) :
 theorem exists_recoversBlind_iff_informed (hη : ∀ e, 0 ≤ η e) :
     (∃ D, RecoversBlind G η k u v D C) ↔ ∃ D, RecoversInformed G η (2 * k) u v D C :=
   (exists_recoversBlind_iff hη).trans (exists_recoversInformed_iff hη).symm
+
+/-- **Separate routes are enough.** With `2 * k + 1` routes from `u` to `v` that share no edge, each
+with total error bound at most `C`, some decoder is right within `C` despite `k` bad readings. -/
+theorem exists_recoversBlind_of_routes (hη : ∀ e, 0 ≤ η e) (p : Fin (2 * k + 1) → G.Walk u v)
+    (hp : Pairwise fun i j => (p i).edges.Disjoint (p j).edges)
+    (hC : ∀ i, ((p i).edges.map η).sum ≤ C) : ∃ D, RecoversBlind G η k u v D C := by
+  refine (exists_recoversBlind_iff hη).mpr fun F hF => ?_
+  obtain ⟨i, hi⟩ : ∃ i, ∀ e ∈ (p i).edges, e ∉ F := by
+    by_contra! hn
+    choose g hg hgF using hn
+    have hinj : Function.Injective g := fun i j hij => by
+      by_contra hne
+      exact hp hne (hg i) (hij ▸ hg j)
+    have h := (Set.encard_le_encard_of_injOn (s := Set.univ) (fun i _ => hgF i)
+      hinj.injOn).trans hF
+    rw [Set.encard_univ, ENat.card_eq_coe_fintype_card, Fintype.card_fin, Nat.cast_le] at h
+    omega
+  have hlen := stepDist_le hη ((p i).toDeleteEdges F hi)
+  rw [Walk.edges_transfer] at hlen
+  exact ⟨⟨(p i).toDeleteEdges F hi⟩, hlen.trans (hC i)⟩
 
 /-! ### The exact error -/
 

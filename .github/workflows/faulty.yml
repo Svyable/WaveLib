@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: scratch-faulty
+  group: scratch-faulty-${{ github.run_id }}
   cancel-in-progress: true
 jobs:
   faulty:
