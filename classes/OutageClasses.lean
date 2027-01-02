@@ -127,7 +127,8 @@ private lemma meanUnserved_three (r : Fin 3 → ℝ) :
   have h (i : Fin 3) (T : Finset (Fin 3)) (hi : i ∉ T) (x : ℝ) :=
     lossMean_insert (fun x ↦ max 0 x) (fun _ ↦ (100 : ℝ)) r hi x
   rw [sum_insert (by decide), sum_insert (by decide), sum_insert (by decide), sum_empty]
-  simp only [h 0 _ (by decide), h 1 _ (by decide), h 2 _ (by decide), lossMean_empty]
+  simp only [h 0 (insert 1 (insert 2 ∅)) (by decide), h 1 (insert 2 ∅) (by decide),
+    h 2 ∅ (by decide), lossMean_empty]
   norm_num
   ring
 
