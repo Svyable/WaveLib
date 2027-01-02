@@ -65,3 +65,4 @@ public import WaveLib.Seed.CosetProbes
 public import WaveLib.Seed.RedundantDrift
 
 public import WaveLib.Forecasting.SmoothHorizon
+public import WaveLib.Quantization.WrappedMinor
