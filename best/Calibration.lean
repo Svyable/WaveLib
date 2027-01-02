@@ -53,6 +53,27 @@ def CalibratesWithin (s : ι → ℝ) (m M e d : ℝ) (k : ℕ) (T C : ℝ) (D :
 
 /-! ### Two inputs with the same readings -/
 
+/-- If the values `u i` and `v i` are within `2 * e` of each other for `i` outside `A` and `B`, then
+one list of readings fits `u` outside `A` and `v` outside `B`. -/
+theorem exists_common_readings (he : 0 ≤ e) {u v : ι → ℝ} {A B : Finset ι}
+    (h : ∀ i, i ∉ A → i ∉ B → |u i - v i| ≤ 2 * e) :
+    ∃ y : ι → ℝ, (∀ i ∉ A, |y i - u i| ≤ e) ∧ ∀ i ∉ B, |y i - v i| ≤ e := by
+  classical
+  refine ⟨fun i => if i ∈ A then v i else if i ∈ B then u i else (u i + v i) / 2,
+    fun i hi => ?_, fun i hi => ?_⟩
+  · by_cases hiB : i ∈ B
+    · simpa only [hi, hiB, ite_true, ite_false, sub_self, abs_zero] using he
+    · have h1 := abs_le.mp (h i hi hiB)
+      simp only [hi, hiB, ite_false]
+      rw [abs_le]
+      constructor <;> linarith
+  · by_cases hiA : i ∈ A
+    · simpa only [hiA, ite_true, sub_self, abs_zero] using he
+    · have h1 := abs_le.mp (h i hiA hi)
+      simp only [hi, hiA, ite_false]
+      rw [abs_le]
+      constructor <;> linarith
+
 /-- A rule exists if and only if two inputs further than `2 * C` apart never give the same
 readings. -/
 theorem exists_calibratesWithin_iff_pairs (he : 0 ≤ e) :
@@ -60,7 +81,6 @@ theorem exists_calibratesWithin_iff_pairs (he : 0 ≤ e) :
       ∀ f g, RisesWithin m M f → RisesWithin m M g → ∀ A B : Finset ι, #A ≤ k → #B ≤ k →
         (∀ i, i ∉ A → i ∉ B → |f (s i) - g (s i)| ≤ 2 * e) →
           ∀ x ∈ Set.Icc 0 T, ∀ x' ∈ Set.Icc 0 T, |f x - g x'| ≤ 2 * d → x - x' ≤ 2 * C := by
-  classical
   let R : (ℝ → ℝ) × ℝ → (ι → ℝ) × ℝ → Prop := fun p r =>
     RisesWithin m M p.1 ∧ p.2 ∈ Set.Icc 0 T ∧ (∃ S : Finset ι, #S ≤ k ∧
       ∀ i ∉ S, |r.1 i - p.1 (s i)| ≤ e) ∧ |r.2 - p.1 p.2| ≤ d
@@ -76,78 +96,56 @@ theorem exists_calibratesWithin_iff_pairs (he : 0 ≤ e) :
   rw [hR, exists_decoder_iff R fun p => p.2]
   constructor
   · intro h f g hf hg A B hA hB hfg x hx x' hx' hxx'
-    -- the readings in `A` are wrong about `f` and those in `B` are wrong about `g`
-    let y : ι → ℝ := fun i => if i ∈ A then g (s i) else if i ∈ B then f (s i) else
-      (f (s i) + g (s i)) / 2
+    obtain ⟨y, hy, hy'⟩ := exists_common_readings he hfg
     have hz := abs_le.mp hxx'
-    refine h (f, x) (g, x') (y, (f x + g x') / 2) ⟨hf, hx, ⟨A, hA, fun i hi => ?_⟩, ?_⟩
-      ⟨hg, hx', ⟨B, hB, fun i hi => ?_⟩, ?_⟩
-    · by_cases hiB : i ∈ B
-      · have hy : y i = f (s i) := by simp only [y, hi, hiB, ite_true, ite_false]
-        change |y i - f (s i)| ≤ e
-        rwa [hy, sub_self, abs_zero]
-      · have hy : y i = (f (s i) + g (s i)) / 2 := by simp only [y, hi, hiB, ite_false]
-        have h1 := abs_le.mp (hfg i hi hiB)
-        change |y i - f (s i)| ≤ e
-        rw [hy, abs_le]
-        constructor <;> linarith
-    · change |(f x + g x') / 2 - f x| ≤ d
-      rw [abs_le]
-      constructor <;> linarith
-    · by_cases hiA : i ∈ A
-      · have hy : y i = g (s i) := by simp only [y, hiA, ite_true]
-        change |y i - g (s i)| ≤ e
-        rwa [hy, sub_self, abs_zero]
-      · have hy : y i = (f (s i) + g (s i)) / 2 := by simp only [y, hi, hiA, ite_false]
-        have h1 := abs_le.mp (hfg i hiA hi)
-        change |y i - g (s i)| ≤ e
-        rw [hy, abs_le]
-        constructor <;> linarith
-    · change |(f x + g x') / 2 - g x'| ≤ d
-      rw [abs_le]
-      constructor <;> linarith
+    exact h (f, x) (g, x') (y, (f x + g x') / 2)
+      ⟨hf, hx, ⟨A, hA, hy⟩, abs_le.mpr ⟨by linarith, by linarith⟩⟩
+      ⟨hg, hx', ⟨B, hB, hy'⟩, abs_le.mpr ⟨by linarith, by linarith⟩⟩
   · rintro h ⟨f, x⟩ ⟨g, x'⟩ ⟨y, z⟩ ⟨hf, hx, ⟨A, hA, hy⟩, hz⟩ ⟨hg, hx', ⟨B, hB, hy'⟩, hz'⟩
-    refine h f g hf hg A B hA hB (fun i hi hi' => ?_) x hx x' hx' ?_
-    · have h1 := abs_le.mp (hy i hi)
-      have h2 := abs_le.mp (hy' i hi')
-      change -e ≤ y i - f (s i) ∧ y i - f (s i) ≤ e at h1
-      change -e ≤ y i - g (s i) ∧ y i - g (s i) ≤ e at h2
-      rw [abs_le]
-      constructor <;> linarith
-    · have h1 := abs_le.mp hz
-      have h2 := abs_le.mp hz'
-      change -d ≤ z - f x ∧ z - f x ≤ d at h1
-      change -d ≤ z - g x' ∧ z - g x' ≤ d at h2
-      rw [abs_le]
-      constructor <;> linarith
+    have key : ∀ {r u v c : ℝ}, |r - u| ≤ c → |r - v| ≤ c → |u - v| ≤ 2 * c := by
+      intro r u v c h1 h2
+      have h1 := abs_le.mp h1
+      have h2 := abs_le.mp h2
+      exact abs_le.mpr ⟨by linarith, by linarith⟩
+    exact h f g hf hg A B hA hB (fun i hi hi' => key (hy i hi) (hy' i hi')) x hx x' hx'
+      (key hz hz')
+
+/-- **One good standard near the middle of two inputs keeps their answers `2 * d` apart.** Near
+means the same as in `exists_calibratesWithin_iff`, with half the distance of the inputs as `C`. -/
+theorem two_mul_le_sub {a x x' : ℝ} (hmM : m ≤ M) (hxx' : x' ≤ x)
+    (hC : e + d ≤ m * ((x - x') / 2)) (hf : RisesWithin m M f) (hg : RisesWithin m M g)
+    (ha : |f a - g a| ≤ 2 * e)
+    (hnear : (M - m) * |(x + x') / 2 - a| ≤ (M + m) * ((x - x') / 2) - 2 * (e + d)) :
+    2 * d ≤ f x - g x' := by
+  have ha := abs_le.mp ha
+  have h0 := le_abs_self ((x + x') / 2 - a)
+  have h1 := mul_le_mul_of_nonneg_left h0 (sub_nonneg.mpr hmM)
+  have h2 := neg_abs_le ((x + x') / 2 - a)
+  have h3 := mul_le_mul_of_nonneg_left h2 (sub_nonneg.mpr hmM)
+  rcases le_total a x' with h4 | h4
+  · have h5 := (hf a x (h4.trans hxx')).1
+    have h6 := (hg a x' h4).2
+    linarith
+  · rcases le_total a x with h6 | h6
+    · have h5 := (hf a x h6).1
+      have h7 := (hg x' a h4).1
+      linarith
+    · have h5 := (hf x a h6).2
+      have h7 := (hg x' a h4).1
+      linarith
 
 /-- **One good standard near the middle of two inputs tells them apart.** -/
-theorem sub_le_of_standard_near {a x x' : ℝ} (hm : 0 < m) (hmM : m ≤ M) (he : 0 ≤ e) (hd : 0 ≤ d)
+theorem sub_le_of_standard_near {a x x' : ℝ} (hm : 0 < m) (hmM : m ≤ M) (hC0 : 0 ≤ C)
     (hC : e + d ≤ m * C) (hf : RisesWithin m M f) (hg : RisesWithin m M g)
     (ha : |f a - g a| ≤ 2 * e) (hx : |f x - g x'| ≤ 2 * d)
     (hnear : (M - m) * |(x + x') / 2 - a| ≤ (M + m) * C - 2 * (e + d)) : x - x' ≤ 2 * C := by
   by_contra! h
-  have hC0 : 0 ≤ C := by
-    by_contra! h0
-    have := mul_neg_of_pos_of_neg hm h0
-    linarith
-  have ha := abs_le.mp ha
-  have hx := abs_le.mp hx
-  have h1 : m * (2 * C) < m * (x - x') := mul_lt_mul_of_pos_left h hm
-  have h2 : (M + m) * (2 * C) < (M + m) * (x - x') := mul_lt_mul_of_pos_left h (by linarith)
-  rcases le_total a x' with h3 | h3
-  · have h4 := (hf a x (by linarith)).1
-    have h5 := (hg a x' h3).2
-    rw [abs_of_nonneg (by linarith)] at hnear
-    linarith
-  · rcases le_total a x with h6 | h6
-    · have h4 := (hf a x h6).1
-      have h5 := (hg x' a h3).1
-      linarith
-    · have h4 := (hf x a h6).2
-      have h5 := (hg x' a h3).1
-      rw [abs_of_nonpos (by linarith)] at hnear
-      linarith
+  have h1 : 0 < m * ((x - x') / 2 - C) := mul_pos hm (by linarith)
+  have h2 := mul_le_mul_of_nonneg_right hmM (show 0 ≤ (x - x') / 2 - C by linarith)
+  have h3 := two_mul_le_sub (d := d + m * ((x - x') / 2 - C)) hmM (by linarith) (by linarith)
+    hf hg ha (by linarith)
+  have h4 := (abs_le.mp hx).2
+  linarith
 
 /-! ### Two responses that hide a difference -/
 
@@ -210,6 +208,42 @@ theorem exists_hiding_pair {h : ℝ} (hmM : m < M) (he : 0 ≤ e) (hd : 0 ≤ d)
     rw [h1, abs_le]
     constructor <;> linarith
 
+/-- **With at most `2 * k` standards near `c`, two inputs around `c` stay hidden**, although they are
+more than `2 * C` apart. -/
+theorem exists_hidden_inputs [Fintype ι] (hm : 0 < m) (hmM : m < M) (he : 0 ≤ e) (hd : 0 ≤ d)
+    (hC0 : 0 ≤ C) (hC : e + d ≤ m * C) {c τ : ℝ} (hτ : 0 < τ)
+    (hlt : #{i | (M - m) * |c - s i| ≤ (M + m) * C - 2 * (e + d)} < 2 * k + 1) :
+    ∃ t, 0 < t ∧ t ≤ τ ∧ ∀ b, |b - c| ≤ t → ∃ f g, RisesWithin m M f ∧ RisesWithin m M g ∧
+      |f (b + (C + t)) - g (b - (C + t))| ≤ 2 * d ∧ ∃ A B : Finset ι, #A ≤ k ∧ #B ≤ k ∧
+        ∀ i, i ∉ A → i ∉ B → |f (s i) - g (s i)| ≤ 2 * e := by
+  classical
+  obtain ⟨A, B, hA, hB, hAB⟩ := exists_union_eq_of_card_le
+    (S := ({i | (M - m) * |c - s i| ≤ (M + m) * C - 2 * (e + d)} : Finset ι)) (k := k) (by omega)
+  obtain ⟨w, hw, hwN⟩ := exists_gt_forall_le
+    (({i | (M - m) * |c - s i| ≤ (M + m) * C - 2 * (e + d)} : Finset ι)ᶜ)
+    (g := fun i => (M - m) * |c - s i|) (C := (M + m) * C - 2 * (e + d))
+    fun i hi => by simpa using hi
+  have hM : 0 < 2 * M := by linarith
+  have h1 := min_le_left τ ((w - ((M + m) * C - 2 * (e + d))) / (2 * M))
+  have h2 := min_le_right τ ((w - ((M + m) * C - 2 * (e + d))) / (2 * M))
+  rw [le_div_iff₀ hM] at h2
+  have h0 : 0 < min τ ((w - ((M + m) * C - 2 * (e + d))) / (2 * M)) :=
+    lt_min hτ (div_pos (by linarith) hM)
+  generalize min τ ((w - ((M + m) * C - 2 * (e + d))) / (2 * M)) = t at h0 h1 h2
+  refine ⟨t, h0, h1, fun b hb => ?_⟩
+  have hmt := mul_pos hm h0
+  obtain ⟨f, g, hf, hg, hfg, hfar⟩ := exists_hiding_pair (h := C + t) hmM he hd
+    (by linarith) (by linarith) b
+  refine ⟨f, g, hf, hg, hfg, A, B, hA, hB, fun i hiA hiB => hfar _ ?_⟩
+  have hi : w ≤ (M - m) * |c - s i| :=
+    hwN i (by rw [mem_compl, ← hAB, mem_union, not_or]; exact ⟨hiA, hiB⟩)
+  have h3 : |c - s i| ≤ |b - s i| + t := by
+    have h4 := abs_sub_le c b (s i)
+    rw [abs_sub_comm c b] at h4
+    linarith
+  have h5 := mul_le_mul_of_nonneg_left h3 (sub_pos.mpr hmM).le
+  linarith
+
 /-- **No standards give an error below `(e + d) / m`.** -/
 theorem not_calibratesWithin (hm : 0 < m) (hmM : m ≤ M) (he : 0 ≤ e) (hd : 0 ≤ d) (hT0 : 0 ≤ T)
     (hC : m * C < e + d) (hT : 2 * C < T) : ¬ ∃ D, CalibratesWithin s m M e d k T C D := by
@@ -258,21 +292,9 @@ theorem exists_calibratesWithin_iff [Fintype ι] (hm : 0 < m) (hmM : m < M) (he 
   constructor
   · intro H c hc
     by_contra! hlt
-    obtain ⟨A, B, hA, hB, hAB⟩ := exists_union_eq_of_card_le
-      (S := ({i | (M - m) * |c - s i| ≤ (M + m) * C - 2 * (e + d)} : Finset ι)) (k := k) (by omega)
-    obtain ⟨w, hw, hwN⟩ := exists_gt_forall_le
-      (({i | (M - m) * |c - s i| ≤ (M + m) * C - 2 * (e + d)} : Finset ι)ᶜ)
-      (g := fun i => (M - m) * |c - s i|) (C := (M + m) * C - 2 * (e + d))
-      fun i hi => by simpa using hi
-    have hM : 0 < M := hm.trans hmM
     -- a little more than `C`, and a centre with that much room on both sides
-    obtain ⟨t, ht0, ht1, ht2⟩ : ∃ t, 0 < t ∧ 2 * t ≤ T - 2 * C ∧
-        2 * M * t ≤ w - ((M + m) * C - 2 * (e + d)) := by
-      have h1 := min_le_left ((T - 2 * C) / 2) ((w - ((M + m) * C - 2 * (e + d))) / (2 * M))
-      have h2 := min_le_right ((T - 2 * C) / 2) ((w - ((M + m) * C - 2 * (e + d))) / (2 * M))
-      rw [le_div_iff₀ (by linarith)] at h2
-      exact ⟨_, lt_min (by linarith) (div_pos (by linarith) (by linarith)), by linarith,
-        by linarith⟩
+    obtain ⟨t, ht0, ht1, hpair⟩ := exists_hidden_inputs (τ := (T - 2 * C) / 2) hm hmM he hd hC0 hC
+      (by linarith) hlt
     obtain ⟨b, hb1, hb2, hb3⟩ : ∃ b, C + t ≤ b ∧ b ≤ T - C - t ∧ |b - c| ≤ t := by
       obtain ⟨h1, h2⟩ := hc
       rcases le_total c (C + t) with h3 | h3
@@ -280,20 +302,10 @@ theorem exists_calibratesWithin_iff [Fintype ι] (hm : 0 < m) (hmM : m < M) (he 
       · rcases le_total c (T - C - t) with h4 | h4
         · exact ⟨c, h3, h4, by rw [sub_self, abs_zero]; exact ht0.le⟩
         · exact ⟨T - C - t, by linarith, le_rfl, abs_le.mpr ⟨by linarith, by linarith⟩⟩
-    have hmt := mul_pos hm ht0
-    obtain ⟨f, g, hf, hg, hfg, hfar⟩ := exists_hiding_pair (h := C + t) hmM he hd
-      (by linarith) (by linarith) b
-    have key := H f g hf hg A B hA hB (fun i hiA hiB => hfar _ ?_) (b + (C + t))
-      ⟨by linarith, by linarith⟩ (b - (C + t)) ⟨by linarith, by linarith⟩ hfg
-    · linarith
-    · have hi : w ≤ (M - m) * |c - s i| :=
-        hwN i (by rw [mem_compl, ← hAB, mem_union, not_or]; exact ⟨hiA, hiB⟩)
-      have h1 : |c - s i| ≤ |b - s i| + t := by
-        have h2 := abs_sub_le c b (s i)
-        rw [abs_sub_comm c b] at h2
-        linarith
-      have h3 := mul_le_mul_of_nonneg_left h1 (sub_pos.mpr hmM).le
-      linarith
+    obtain ⟨f, g, hf, hg, hfg, A, B, hA, hB, hfar⟩ := hpair b hb3
+    have key := H f g hf hg A B hA hB hfar (b + (C + t)) ⟨by linarith, by linarith⟩
+      (b - (C + t)) ⟨by linarith, by linarith⟩ hfg
+    linarith
   · intro h f g hf hg A B hA hB hfg x hx x' hx' hxx'
     by_contra! hlt
     obtain ⟨i, hi, hiAB⟩ : ∃ i ∈ ({i | (M - m) * |(x + x') / 2 - s i|
@@ -304,7 +316,7 @@ theorem exists_calibratesWithin_iff [Fintype ι] (hm : 0 < m) (hmM : m < M) (he 
       have h3 := h ((x + x') / 2) ⟨by linarith [hx'.1], by linarith [hx.2]⟩
       omega
     rw [mem_union, not_or] at hiAB
-    have := sub_le_of_standard_near hm hmM.le he hd hC hf hg (hfg i hiAB.1 hiAB.2) hxx'
+    have := sub_le_of_standard_near hm hmM.le hC0 hC hf hg (hfg i hiAB.1 hiAB.2) hxx'
       (by simpa using hi)
     linarith
 

@@ -29,4 +29,6 @@ jobs:
           code=0
           echo "== Calibration"
           lake env lean -R . -DautoImplicit=false -DwarningAsError=true -o lib/WaveLib/Recovery/Calibration.olean WaveLib/Recovery/Calibration.lean || code=1
+          echo "== FilmDose"
+          lake env bash -c 'export LEAN_PATH=$PWD/lib:$LEAN_PATH; lean -R ../ci/best -DautoImplicit=false -DwarningAsError=true -o lib/FilmDose.olean ../ci/best/FilmDose.lean' || code=1
           exit $code
