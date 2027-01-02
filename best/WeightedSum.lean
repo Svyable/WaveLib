@@ -533,7 +533,7 @@ theorem no_bound_without_reading {n : ℕ} (j : Fin n) {ε : Fin n → ℝ} (hε
       2 * |C| + 1 := by
     simp [LinearMap.sum_apply]
   rw [hs] at h2
-  rw [map_zero] at h1
+  simp only [map_zero] at h1 h2
   have h3 := le_abs_self C
   linarith only [(abs_le.mp h1).2, (abs_le.mp h2).1, h3]
 
