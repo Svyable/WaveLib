@@ -29,7 +29,9 @@ Two signals with the same readings differ, in periods, by a function that stays 
 Each starting value asks for a shortest path in which an edge acts by a monotone map instead of
 adding a length. Such problems are classical: D. E. Knuth, *A generalization of Dijkstra's
 algorithm*, Inform. Process. Lett. 6 (1977). The walk that limits the climb may depend on `a`, so
-that several walks together can beat each single one.
+that several walks together can beat each single one. In a ring of four vertices the error is at
+most `1` with both routes (`exists_recovers_ring`) and at least `3 / 2` with either one alone
+(`three_halves_le_viaOne`, `three_halves_le_viaTwo`).
 -/
 
 @[expose] public section
@@ -131,7 +133,8 @@ theorem crest_near (hσ : ∀ e, 0 ≤ σ e) (hw : 0 ≤ w) (ha : ∃ m : ℤ, |
     ∃ m : ℤ, |crest G σ w v a u - m| ≤ w := by
   obtain h | h := isEmpty_or_nonempty (G.Walk v u)
   · exact ⟨0, by rw [crest, Real.iInf_of_isEmpty]; simpa using hw⟩
-  · refine (isClosed_near w).csInf_mem (Set.range_nonempty _) (bddBelow_climb hσ ha v u) ?_
+  · refine closure_minimal ?_ (isClosed_near w)
+      (csInf_mem_closure (Set.range_nonempty _) (bddBelow_climb hσ ha v u))
     rintro _ ⟨p, rfl⟩
     exact climb_near hw ha p
 
@@ -215,8 +218,8 @@ def networkError (G : SimpleGraph V) (s : Sym2 V → ℝ) (P ε : ℝ) (u v : V)
   P / 2 * ⨆ a : Set.Icc (-(2 * ε / P)) (2 * ε / P),
     (crest G (fun e => 2 * s e / P) (2 * ε / P) v a u - a)
 
-/-- **The exact error of a network.** If `u` and `v` are connected, by edges of any quality, the best
-worst-case error of any decoder for `x u - x v` is `networkError G s P ε u v`. -/
+/-- **The exact error of a network.** If edges of any quality connect `u` and `v`, the best error
+that any decoder for `x u - x v` can guarantee is `networkError G s P ε u v`. -/
 theorem isLeast_networkError (hP : 0 < P) (hs : ∀ e, 0 ≤ s e) (hε : 0 ≤ ε) (h : G.Reachable u v) :
     IsLeast {C | ∃ D, RecoversDifference G s P ε u v D C} (networkError G s P ε u v) := by
   set σ : Sym2 V → ℝ := fun e => 2 * s e / P with hσdef
@@ -278,5 +281,121 @@ theorem half_sub_le_networkError (hP : 0 < P) (hs : ∀ e, 0 ≤ s e) (hε : 0 �
     P / 2 - 2 * ε ≤ networkError G s P ε u v := by
   obtain ⟨D, hD⟩ := (isLeast_networkError hP hs hε h).1
   exact half_sub_le_of_not_reachable hs hε h' hD
+
+/-! ### Two routes together can beat each of them
+
+Four vertices in a ring, `0 - 1 - 3` and `0 - 2 - 3`, read modulo `4` within `1 / 2`. On each route
+one edge allows a change of `1 / 2` and the other a change of `1`, in opposite order. No reliable
+edges join `0` to `3`. -/
+
+/-- The step bounds of the ring. -/
+def ringStep (e : Sym2 (Fin 4)) : ℝ := if e = s(0, 2) ∨ e = s(1, 3) then 1 else 1 / 2
+
+/-- The route through vertex `1`. -/
+def viaOne : SimpleGraph (Fin 4) := fromEdgeSet {s(0, 1), s(1, 3)}
+
+/-- The route through vertex `2`. -/
+def viaTwo : SimpleGraph (Fin 4) := fromEdgeSet {s(0, 2), s(2, 3)}
+
+theorem ringStep_nonneg (e : Sym2 (Fin 4)) : 0 ≤ ringStep e := by
+  unfold ringStep
+  split_ifs <;> norm_num
+
+theorem viaOne_adj {b c : Fin 4} (h : viaOne.Adj b c) :
+    (b = 0 ∧ c = 1 ∨ b = 1 ∧ c = 0) ∨ (b = 1 ∧ c = 3 ∨ b = 3 ∧ c = 1) := by
+  simpa [Sym2.eq_iff] using ((fromEdgeSet_adj _).mp h).1
+
+theorem viaTwo_adj {b c : Fin 4} (h : viaTwo.Adj b c) :
+    (b = 0 ∧ c = 2 ∨ b = 2 ∧ c = 0) ∨ (b = 2 ∧ c = 3 ∨ b = 3 ∧ c = 2) := by
+  simpa [Sym2.eq_iff] using ((fromEdgeSet_adj _).mp h).1
+
+/-- With the first route alone, every decoder can be wrong by `3 / 2`. -/
+theorem three_halves_le_viaOne {D : (Fin 4 → AddCircle (4 : ℝ)) → ℝ}
+    (h : RecoversDifference viaOne ringStep 4 (1 / 2) 3 0 D C) : 3 / 2 ≤ C := by
+  have h₁ := h.mul_sub_le (d := ![0, 1 / 4, 0, 3 / 4]) (by norm_num)
+    (fun b c hbc => by
+      obtain (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) := viaOne_adj hbc <;>
+        norm_num [ringStep, Sym2.eq_iff, abs_le])
+    (fun b => by
+      fin_cases b
+      · exact ⟨0, by norm_num⟩
+      · exact ⟨0, by norm_num [abs_le]⟩
+      · exact ⟨0, by norm_num⟩
+      · exact ⟨1, by norm_num [abs_le]⟩)
+  have h₂ : (![0, 1 / 4, 0, 3 / 4] : Fin 4 → ℝ) 3 = 3 / 4 := rfl
+  have h₃ : (![0, 1 / 4, 0, 3 / 4] : Fin 4 → ℝ) 0 = 0 := rfl
+  rw [h₂, h₃] at h₁
+  linarith
+
+/-- With the second route alone, every decoder can be wrong by `3 / 2`. -/
+theorem three_halves_le_viaTwo {D : (Fin 4 → AddCircle (4 : ℝ)) → ℝ}
+    (h : RecoversDifference viaTwo ringStep 4 (1 / 2) 3 0 D C) : 3 / 2 ≤ C := by
+  have h₁ := h.mul_sub_le (d := ![1 / 4, 0, 3 / 4, 1]) (by norm_num)
+    (fun b c hbc => by
+      obtain (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) := viaTwo_adj hbc <;>
+        norm_num [ringStep, Sym2.eq_iff, abs_le])
+    (fun b => by
+      fin_cases b
+      · exact ⟨0, by norm_num [abs_le]⟩
+      · exact ⟨0, by norm_num⟩
+      · exact ⟨1, by norm_num [abs_le]⟩
+      · exact ⟨1, by norm_num⟩)
+  have h₂ : (![1 / 4, 0, 3 / 4, 1] : Fin 4 → ℝ) 3 = 1 := rfl
+  have h₃ : (![1 / 4, 0, 3 / 4, 1] : Fin 4 → ℝ) 0 = 1 / 4 := rfl
+  rw [h₂, h₃] at h₁
+  linarith
+
+/-- **With both routes, some decoder is never wrong by more than `1`.** -/
+theorem exists_recovers_ring :
+    ∃ D, RecoversDifference (viaOne ⊔ viaTwo) ringStep 4 (1 / 2) 3 0 D 1 := by
+  have h₀₁ : (viaOne ⊔ viaTwo).Adj 0 1 := Or.inl (by simp [viaOne])
+  have h₁₃ : (viaOne ⊔ viaTwo).Adj 1 3 := Or.inl (by simp [viaOne])
+  have h₀₂ : (viaOne ⊔ viaTwo).Adj 0 2 := Or.inr (by simp [viaTwo])
+  have h₂₃ : (viaOne ⊔ viaTwo).Adj 2 3 := Or.inr (by simp [viaTwo])
+  let p : (viaOne ⊔ viaTwo).Walk 0 3 := .cons h₀₁ (.cons h₁₃ .nil)
+  let q : (viaOne ⊔ viaTwo).Walk 0 3 := .cons h₀₂ (.cons h₂₃ .nil)
+  obtain ⟨D, hD⟩ := (isLeast_networkError (P := 4) (ε := 1 / 2) (by norm_num) ringStep_nonneg
+    (by norm_num) ⟨p.reverse⟩).1
+  have hσ : ∀ e, 0 ≤ 2 * ringStep e / 4 := fun e => by linarith [ringStep_nonneg e]
+  have : Nonempty (Set.Icc (-(2 * (1 / 2 : ℝ) / 4)) (2 * (1 / 2) / 4)) := ⟨⟨0, by norm_num⟩⟩
+  have hsup : ⨆ a : Set.Icc (-(2 * (1 / 2 : ℝ) / 4)) (2 * (1 / 2) / 4),
+      (crest (viaOne ⊔ viaTwo) (fun e => 2 * ringStep e / 4) (2 * (1 / 2) / 4) 0 a 3 - a) ≤
+        1 / 2 := by
+    refine ciSup_le fun ⟨a, ha₁, ha₂⟩ => ?_
+    have near : ∃ m : ℤ, |a - m| ≤ 2 * (1 / 2 : ℝ) / 4 := ⟨0, by simpa using abs_le.mpr ⟨ha₁, ha₂⟩⟩
+    have hb := bddBelow_climb (G := viaOne ⊔ viaTwo) hσ near 0 3
+    have hp := ciInf_le hb p
+    have hq := ciInf_le hb q
+    change crest _ _ _ _ _ _ ≤ slipMap (2 * ringStep s(1, 3) / 4) _
+      (slipMap (2 * ringStep s(0, 1) / 4) _ a) at hp
+    change crest _ _ _ _ _ _ ≤ slipMap (2 * ringStep s(2, 3) / 4) _
+      (slipMap (2 * ringStep s(0, 2) / 4) _ a) at hq
+    have e₁ : ringStep s(1, 3) = 1 := by simp [ringStep]
+    have e₂ : ringStep s(0, 1) = 1 / 2 := by simp [ringStep, Sym2.eq_iff]
+    have e₃ : ringStep s(2, 3) = 1 / 2 := by simp [ringStep, Sym2.eq_iff]
+    have e₄ : ringStep s(0, 2) = 1 := by simp [ringStep]
+    rw [e₁, e₂] at hp
+    rw [e₃, e₄] at hq
+    change crest _ _ _ _ a _ - a ≤ 1 / 2
+    -- A climb that starts below `1` has to stop near `0` unless it reaches `3 / 4`.
+    have stop : ∀ t b : ℝ, b + t + 2 * (1 / 2) / 4 < 1 →
+        slipMap t (2 * (1 / 2) / 4) b ≤ 1 / 4 := fun t b hb => by
+      have h₁ : ⌊b + t + 2 * (1 / 2) / 4⌋ ≤ 0 :=
+        Int.lt_add_one_iff.mp (Int.floor_lt.mpr (by push_cast; linarith))
+      have h₂ : (⌊b + t + 2 * (1 / 2) / 4⌋ : ℝ) ≤ 0 := by exact_mod_cast h₁
+      rw [slipMap_apply]
+      exact (min_le_right _ _).trans (by linarith)
+    obtain h | h := lt_or_ge a (1 / 4)
+    · have h₁ := stop (2 * 1 / 4) a (by linarith)
+      have h₂ := stop (2 * (1 / 2) / 4) _ (by linarith)
+      linarith
+    · have h₁ := stop (2 * (1 / 2) / 4) a (by linarith)
+      have h₂ := slipMap_le (2 * 1 / 4) (2 * (1 / 2) / 4)
+        (slipMap (2 * (1 / 2) / 4) (2 * (1 / 2) / 4) a)
+      linarith
+  have hle : networkError (viaOne ⊔ viaTwo) ringStep 4 (1 / 2) 3 0 ≤ 1 := by
+    unfold networkError
+    linarith
+  exact ⟨D, fun x y hx hy => (hD x y hx hy).trans hle⟩
 
 end WaveLib.Sampling
