@@ -23,14 +23,12 @@ jobs:
           export PATH="$HOME/.elan/bin:$PATH"
           cd wl
           lake exe cache get
-          mkdir -p src/CancerLib/Resistance .lake/build/lib/lean/CancerLib/Resistance
-          cp ../ci/best/Containment.lean src/CancerLib/Resistance/
+          mkdir -p src/MathFinLib/Choice/Performance .lake/build/lib/lean/MathFinLib/Choice/Performance
+          cp ../ci/best/ScenarioCost.lean src/MathFinLib/Choice/Performance/
           strict="-DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true"
           code=0
-          echo "== Containment"
-          lake env lean -R src $strict -o .lake/build/lib/lean/CancerLib/Resistance/Containment.olean src/CancerLib/Resistance/Containment.lean || code=1
-          echo "== Pest"
-          lake env lean -R ../ci/best/pest $strict ../ci/best/pest/PestContainment.lean || code=1
           echo "== Scenario"
-          lake env lean -R ../ci/best $strict ../ci/best/ScenarioCost.lean || code=1
+          lake env lean -R src $strict -o .lake/build/lib/lean/MathFinLib/Choice/Performance/ScenarioCost.olean src/MathFinLib/Choice/Performance/ScenarioCost.lean || code=1
+          echo "== Regime"
+          lake env lean -R ../ci/best/regime $strict ../ci/best/regime/RegimeForecast.lean || code=1
           exit $code
